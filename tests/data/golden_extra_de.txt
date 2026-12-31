@@ -1,0 +1,52 @@
+# Sentences written for the golden test of textblob-de (see tests/golden.py).
+# One paragraph per line; every paragraph is processed as one text.
+# Empty lines and lines starting with "#" are ignored.
+# The six characters \u00ad stand for a soft hyphen (U+00AD).
+
+# school and everyday life
+Heute ist Montag, der 4. Januar 2027. Die Schule beginnt um 7.45 Uhr und endet am Nachmittag. In der 1. Stunde haben wir Deutsch bei Frau Dr. Huber. Sie ist eine sehr freundliche Lehrerin. Ich mag ihren Unterricht.
+Mein Bruder besucht die 9. Klasse. Seine Noten sind gut, aber Mathematik fällt ihm schwer. Gestern hat er drei Stunden gelernt. Trotzdem war die Prüfung ein Misserfolg. Das hat ihn ziemlich geärgert!
+Ich bin müde. Du bist wach. Er ist krank. Wir sind zu Hause. Ihr seid in der Stadt. Sie sind im Kino.
+Hast du heute Zeit? Wir könnten ins Schwimmbad gehen. Nimmst du deine Schwester mit? Ich weiß nicht, ob sie Lust hat. Sag mir bitte bis 16 Uhr Bescheid.
+Peter hat einen schönen Hund. Der Hund heißt Bello und ist sehr brav. Er frisst am liebsten Würste. Die kleine Katze der Nachbarn mag er nicht. Trotzdem spielen die beiden Tiere manchmal zusammen.
+
+# sentiment
+Das ist ein hässliches Auto. Das ist ein schönes Auto. Sie fährt ein grünes Auto. Der Film war ein großer Erfolg. Das war kein Erfolg.
+Das Essen in diesem Restaurant ist ausgezeichnet. Die Bedienung war leider unfreundlich und langsam. Wir haben trotzdem einen wunderbaren Abend verbracht. Der Nachtisch war eine Katastrophe. Ich würde das Lokal nicht empfehlen.
+Ich liebe dieses Buch. Mein Freund hasst es. Er findet die Geschichte langweilig und die Figuren dumm. Mir gefällt besonders das überraschende Ende. Über Geschmack lässt sich nicht streiten.
+Was für ein herrlicher Tag! Die Sonne scheint, die Vögel singen und alle sind fröhlich. Nur der Nachbar schimpft wieder über den Lärm. Sein Ärger ist verständlich, aber übertrieben. Morgen soll es leider regnen.
+Die Mannschaft hat das Spiel verloren. Die Niederlage war verdient, denn der Gegner spielte besser. Der Trainer lobte dennoch den Einsatz seiner Spieler. Die Fans waren enttäuscht und traurig. Nächste Woche gibt es eine neue Chance.
+
+# abbreviations, ordinals and numbers
+Die Sitzung findet am 5. Juli statt, ggf. auch später. In der Regel, d.h. i.d.R., dauert sie zwei Stunden. Siehe dazu Abb. 3 in Abschn. 2.1 auf S. 14. Bitte bringen Sie u.a. Ihren Ausweis mit. Weitere Informationen folgen per E-Mail bzw. per Post.
+Mein 1. Hauptfach war doof mein 2. Versuch war etwas besser. Am 24. Dezember feiern wir Weihnachten. Ludwig XIV. war König von Frankreich. Sie wohnt im 3. Stock eines alten Hauses. Der 100. Besucher erhielt einen Preis.
+Das Buch kostet 12,50 Euro, also ca. 13 Franken. Die Firma Meier & Söhne GmbH wurde 1998 gegründet. Sie beschäftigt z.B. 1.200 Personen in Zürich, Bern usw. Der Umsatz stieg um 3,5 Prozent auf 40 Mio. Franken. Das entspricht dem Ziel des Jahres.
+Prof. Dr. med. Anna Keller hält den Vortrag. Er beginnt um 18.30 Uhr im Raum Nr. 12. Der Eintritt beträgt 5 Fr. pro Person, inkl. Getränk. Anmeldungen bitte bis Fr., 15. Jan., an das Sekretariat. Die Plätze sind begrenzt (max. 80 Personen).
+Die Temperatur liegt bei -3 Grad. Um 6.42 Uhr fährt der Zug nach St. Gallen ab. Er hat ca. 10 Min. Verspätung. Die Strecke ist 85,7 km lang. In der 2. Klasse sind noch Plätze frei.
+
+# quotations and punctuation
+„Kommst du mit?“, fragte sie. „Nein“, antwortete er, „ich habe keine Zeit.“ Sie zuckte mit den Schultern. „Dann gehe ich eben allein.“ Er sagte nichts mehr.
+Er sagte: »Das stimmt nicht.« Sie widersprach ihm sofort. »Doch, es stimmt!«, rief sie. »Ich habe es selbst gesehen.« Danach schwiegen beide.
+"Wo ist mein Schlüssel?", rief der Vater. "Auf dem Tisch", sagte das Kind. "Dort habe ich schon gesucht ..." Dann fand er ihn in seiner Tasche. Alle lachten!
+Ich weiß es nicht ... Vielleicht kommt sie morgen. Oder übermorgen? Wer kann das schon sagen! Wir warten einfach ab.
+Folgende Dinge brauchen wir: Brot, Käse und Äpfel. Milch (zwei Liter) ist schon da; Butter fehlt noch. Kauf bitte auch Tee/Kaffee. Das Geschäft schließt um 19 Uhr - beeil dich! Danke :-)
+
+# news and factual style
+Die Stadt Zürich plant einen neuen Park. Der Stadtrat hat das Projekt am Dienstag vorgestellt. Die Kosten werden auf rund zwei Millionen Franken geschätzt. Kritiker halten das für zu teuer. Die Bevölkerung stimmt im Herbst darüber ab.
+Forscher der Universität Bern haben eine wichtige Entdeckung gemacht. Sie fanden heraus, dass Bienen einfache Zahlen unterscheiden können. Die Ergebnisse wurden in einer Fachzeitschrift veröffentlicht. Andere Wissenschaftler reagierten begeistert. Weitere Versuche sind geplant.
+Der Rhein ist einer der längsten Flüsse Europas. Er entspringt in den Schweizer Alpen und mündet in die Nordsee. An seinen Ufern liegen viele bekannte Städte. Früher war das Wasser stark verschmutzt. Heute schwimmen dort wieder Lachse.
+Das Unternehmen meldete gestern einen Verlust. Wegen der schwachen Nachfrage sank der Gewinn um die Hälfte. Rund 200 Angestellte könnten ihre Stelle verlieren. Die Gewerkschaft kritisierte die Entscheidung scharf. Die Aktie fiel um 4 Prozent.
+Die Bibliothek ist von Montag bis Freitag geöffnet. Bücher können vier Wochen lang ausgeliehen werden. Wer ein Buch zu spät zurückbringt, zahlt eine Gebühr. Im Lesesaal ist Essen verboten. Fragen beantwortet das Personal gerne.
+
+# word forms, compounds and special characters
+Die Kinder spielten im Garten, während die Eltern kochten. Der älteste Sohn hatte den Tisch gedeckt. Die Großmutter brachte selbstgebackenen Kuchen mit. Nach dem Essen wurde gesungen und gelacht. Es war das schönste Fest seit Jahren.
+Die Donau\u00addampf\u00adschiff\u00adfahrt ist ein langes Wort. Die Straße ist nass, und der Fluss fließt schnell. Mit dem Fahrrad fuhren wir über die Brücke. Größere Häuser stehen am Stadtrand. Übung macht den Meister.
+Willst du ein Eis? Ich nehme lieber einen Kaffee. Wollt ihr auch etwas trinken? Du siehst müde aus. Gibst du mir bitte das Wasser?
+Das Handy ist kaputt. Der Akku hält nur noch zwei Stunden. Ich habe mir im Internet ein neues Modell angesehen (www.example.org). Es kostet weniger als 300 Euro. Die Bewertungen sind überwiegend positiv.
+Wir fahren im Sommer ans Meer. Meine Schwester möchte lieber in die Berge. Schließlich einigten wir uns auf eine Woche am See. Dort kann man schwimmen und wandern. Alle freuen sich auf die Ferien.
+
+# headings and fragments
+Kapitel 1
+Ein kurzer Titel ohne Punkt
+Erstens: Ruhe bewahren. Zweitens: Hilfe holen. Drittens: warten.
+Achtung! Betreten verboten. Eltern haften für ihre Kinder.

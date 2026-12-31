@@ -53,7 +53,8 @@ def main():
 def get_argv():
     # --traverse-namespace: without it, pynose finds no tests on Windows. It
     # compares a lower-cased path with a path that has its capitals restored.
-    args = [sys.argv[0], "--traverse-namespace"]
+    # test_golden.py is a pytest module (fixtures); pynose cannot run it.
+    args = [sys.argv[0], "--traverse-namespace", "--exclude=test_golden"]
     attr_conditions = []  # Use nose's attribselect plugin to filter tests
     if "force-all" in sys.argv:
         # Don't exclude any tests
