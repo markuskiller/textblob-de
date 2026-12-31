@@ -5,6 +5,7 @@ from __future__ import unicode_literals, print_function
 import os
 import re
 import subprocess
+import tempfile
 import time
 
 from textblob_de.compat import _open, get_external_executable
@@ -35,7 +36,7 @@ def get_credits():
     return credits
 
 
-def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc"):
+def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc", replace=True):
     """
     Converts ``rst`` to **markdown_github**, using :program:`pandoc`
 
@@ -46,6 +47,11 @@ def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc"):
     **Output**
 
         * ``FILE.md``
+
+    The result is written to a temporary file with a name of its own, next to
+    ``FILE.md``. With ``replace=True`` it then takes the place of ``FILE.md``
+    in one step. With ``replace=False`` the temporary file is left for the
+    caller to put in place, and its path is returned.
 
     """
     _proc = subprocess.Popen([pandoc, "-f", "rst",
@@ -63,7 +69,10 @@ def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc"):
     # The Markdown file is part of the package description. It is written to
     # a temporary file and then put in place in one step, so that it is never
     # empty or half written.
-    _tmp = path_to_md + ".tmp"
+    _fd, _tmp = tempfile.mkstemp(
+        prefix=os.path.basename(path_to_md) + ".", suffix=".tmp",
+        dir=os.path.dirname(os.path.abspath(path_to_md)))
+    os.close(_fd)
     with _open(_tmp, "w", encoding="utf-8") as _md:
         _skip_newline = False
         for line in _stdout.decode('utf-8').split(os.linesep):
@@ -79,13 +88,14 @@ def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc"):
             else:
                 _md.write(line)
                 _md.write("\n")
-    os.replace(_tmp, path_to_md)
-
     if _stderr:
         print("pandoc.exe STDERR: ", _stderr)
-    if os.path.isfile(path_to_md) and os.stat(path_to_md).st_size > 0:
-        print("{} converted and saved as: {}".format(
-            os.path.basename(path_to_rst), path_to_md))
+    if not replace:
+        return _tmp
+    os.replace(_tmp, path_to_md)
+    print("{} converted and saved as: {}".format(
+        os.path.basename(path_to_rst), path_to_md))
+    return path_to_md
 
 
 def console_help2rst(cwd, help_cmd, path_to_rst, rst_title,
@@ -170,10 +180,22 @@ def update_docs(readme=True, makefiles=True):
     if readme:
         _pandoc = get_external_executable("pandoc")
         # README.md and HISTORY.md together are the description on PyPI.
-        for name in ("README", "HISTORY"):
-            rst2markdown_github(os.path.join(_HERE, name + ".rst"),
-                                os.path.join(_HERE, name + ".md"),
-                                pandoc=_pandoc)
+        # Both are converted before either is replaced: if one conversion
+        # fails, both files stay as they were.
+        _converted = []
+        try:
+            for name in ("README", "HISTORY"):
+                _md = os.path.join(_HERE, name + ".md")
+                _converted.append((rst2markdown_github(
+                    os.path.join(_HERE, name + ".rst"), _md,
+                    pandoc=_pandoc, replace=False), _md))
+        except Exception:
+            for _tmp, _md in _converted:
+                os.remove(_tmp)
+            raise
+        for _tmp, _md in _converted:
+            os.replace(_tmp, _md)
+            print("Saved: {}".format(_md))
 
     if makefiles:
         _make = get_external_executable("make")

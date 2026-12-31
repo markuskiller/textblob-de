@@ -3,7 +3,8 @@
 
 Both are Markdown copies of the ``.rst`` files (``make docs`` generates them).
 These tests fail when a ``.rst`` file was edited and its copy was not: the two
-files of a pair must consist of the same words.
+files of a pair must consist of the same words, and have the same number of
+headings, code blocks, list items and images.
 
 """
 import collections
@@ -46,6 +47,37 @@ def md_words(text):
     return words
 
 
+UNDERLINE = re.compile(r"^([=\-+~^])\1{2,}\s*$")
+
+
+def underlined(lines):
+    """Number of lines that have an underline below them: headings."""
+    return sum(1 for above, line in zip(lines, lines[1:])
+               if UNDERLINE.match(line) and above.strip()
+               and not UNDERLINE.match(above))
+
+
+def rst_structure(text):
+    return {
+        "headings": underlined(text.splitlines()),
+        "code blocks": len(re.findall(r"^\s*\.\. code-block::", text, re.M)),
+        "list items": len(re.findall(r"^\s*[*-] ", text, re.M)),
+        "images": len(re.findall(r"^\s*\.\. image::", text, re.M)),
+    }
+
+
+def md_structure(text):
+    fences = re.findall(r"^\s*```", text, re.M)
+    prose = re.sub(r"^\s*```.*?^\s*```", "", text, flags=re.M | re.S)
+    return {
+        "headings": (len(re.findall(r"^#{1,6} ", prose, re.M))
+                     + underlined(prose.splitlines())),
+        "code blocks": len(fences) // 2,
+        "list items": len(re.findall(r"^\s*- ", text, re.M)),
+        "images": len(re.findall(r"!\[", text)),
+    }
+
+
 def only_in_first(first, second):
     """Words that the first list has more often than the second."""
     return sorted((collections.Counter(first) - collections.Counter(second)).elements())
@@ -67,6 +99,14 @@ class TestMarkdownCopies(unittest.TestCase):
         rst, md = rst_words(read("README.rst")), md_words(read("README.md"))
         assert_equal(only_in_first(rst, md), [], "only in README.rst")
         assert_equal(only_in_first(md, rst), [], "only in README.md")
+
+    def test_same_structure(self):
+        # Same words are not enough: a heading, list or code block that lost
+        # its markup would still have them.
+        for name in ("README", "HISTORY"):
+            rst = rst_structure(read(name + ".rst"))
+            assert_true(rst["headings"] > 0 and rst["list items"] > 0)
+            assert_equal(md_structure(read(name + ".md")), rst, name)
 
     def test_package_version_has_a_changelog_entry(self):
         release = re.match(r"\d+\.\d+\.\d+", textblob_de.__version__).group(0)
