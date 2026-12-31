@@ -39,7 +39,7 @@ def find_version(fname):
 
     """
     version = ''
-    with open(fname, 'r') as fp:
+    with open(fname, 'r', encoding='utf-8') as fp:
         reg = re.compile(r'__version__ = [\'"]([^\'"]*)[\'"]')
         for line in fp:
             m = reg.match(line)
@@ -105,7 +105,7 @@ if 'run_tests' in sys.argv:
 
 
 def read(fname):
-    with open(fname) as fp:
+    with open(fname, encoding='utf-8') as fp:
         content = fp.read()
     return content
 
