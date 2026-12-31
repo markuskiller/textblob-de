@@ -61,6 +61,9 @@ jobs:
         with:
           path: nltk_data
           key: nltk-data-punkt_tab-wordnet-v1
+      # punkt_tab is enough: NLTK >= 3.9 serves 'tokenizers/punkt/german.pickle'
+      # (requested in textblob_de/tokenizers.py) from punkt_tab and no longer
+      # loads the pickle files of the old 'punkt' package.
       - name: Download NLTK data
         if: steps.nltk-cache.outputs.cache-hit != 'true'
         run: python -m nltk.downloader -d nltk_data punkt_tab wordnet

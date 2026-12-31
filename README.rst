@@ -68,6 +68,12 @@ Or the latest development release (apparently this does not always work on Windo
    ``pip install``. The second line (``python -m textblob.download_corpora``) 
    downloads/updates nltk corpora and language models used in ``TextBlob``.
 
+.. note::
+
+   On Python 3.8, or with ``TextBlob`` older than 0.19, one more download can be
+   necessary. If you get ``LookupError: Resource punkt_tab not found``, run
+   ``python -m nltk.downloader punkt_tab``.
+
 
 Usage
 -----
