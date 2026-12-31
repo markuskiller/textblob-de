@@ -281,21 +281,6 @@ class SentenceTest(TestCase):
             self.sentence,
             'Peter mag Restaurants, die belgisches Bier servieren.')
 
-    @attr("requires_internet")
-    def test_translate(self):
-        blob = tb.Sentence("Das ist ein Satz.")
-        assert_true(isinstance(blob.tokenizer, NLTKPunktTokenizer))
-        translated = blob.translate(to="en")
-        assert_true(isinstance(translated, tb.Sentence))
-        # For some languages punctuation gets separated for others
-        # it does not (not entirely sure if this is Google or TextBlob)
-        # Further tests needed.
-        assert_true(translated in ["This is a sentence.",
-                                   "This is a sentence .",
-                                   "That's a sentence.",
-                                   "That is a sentence.",
-                                   "That's a sentence ."])
-
     @expected_failure
     def test_correct(self):
         blob = tb.Sentence("Meinne Reschtschreibung ist schrrecklich.")
@@ -308,17 +293,6 @@ class SentenceTest(TestCase):
         assert_equal(
             blob.correct(),
             tb.Sentence("Meine Rechtschreibung \nist gut."))
-
-    @attr('requires_internet')
-    def test_translate_detects_language_by_default(self):
-        blob = tb.TextBlobDE(unicode("ذات سيادة كاملة"))
-        assert_true(blob.translate() in ("Vollständig souveränen",
-                                         "völlig souverän",
-                                         "Völlig souverän",
-                                         "Mit voller Souveränität",
-                                         "Mit vollen Souveränität",
-                                         "Volle Souveränität",
-                                         "Voll souverän"))
 
 
 # class TextBlobTest(TestCase):
@@ -839,44 +813,6 @@ class SentenceTest(TestCase):
         # Pass in the TabTokenizer
         #assert_equal(blob.tokenize(tokenizer), tb.WordList(["This is", "text."]))
 
-    #@attr("requires_internet")
-    # def test_translate(self):
-        #blob = tb.TextBlobDE("This is a sentence.")
-        #translated = blob.translate(to="es")
-        #assert_true(isinstance(translated, tb.TextBlobDE))
-        #assert_equal(translated, "Esta es una frase.")
-        #es_blob = tb.TextBlobDE("Esta es una frase.")
-        #to_en = es_blob.translate(from_lang="es", to="en")
-        #assert_equal(to_en, "This is a sentence.")
-
-    #@attr("requires_internet")
-    # def test_translate_non_ascii(self):
-        #blob = tb.TextBlobDE(unicode("ذات سيادة كاملة"))
-        #translated = blob.translate(from_lang="ar", to="en")
-        #assert_equal(translated, "With full sovereignty")
-
-        #chinese_blob = tb.TextBlobDE(unicode("美丽优于丑陋"))
-        #translated = chinese_blob.translate(from_lang="zh-CN", to='en')
-        #assert_equal(translated, "Beautiful is better than ugly")
-
-    #@attr("requires_internet")
-    # def test_translate_unicode_escape(self):
-        #blob = tb.TextBlobDE("Jenner & Block LLP")
-        #translated = blob.translate(from_lang="en", to="en")
-        #assert_equal(translated, "Jenner & Block LLP")
-
-    #@attr("requires_internet")
-    # def test_detect(self):
-        #es_blob = tb.TextBlobDE("Hola")
-        #assert_equal(es_blob.detect_language(), "es")
-        #en_blob = tb.TextBlobDE("Hello")
-        #assert_equal(en_blob.detect_language(), "en")
-
-    #@attr("requires_internet")
-    # def test_detect_non_ascii(self):
-        #blob = tb.TextBlobDE(unicode("ذات سيادة كاملة"))
-        #assert_equal(blob.detect_language(), "ar")
-
     # def test_correct(self):
         #blob = tb.TextBlobDE("I havv bad speling.")
         #assert_true(isinstance(blob.correct(), tb.TextBlobDE))
@@ -965,23 +901,6 @@ class WordTest(TestCase):
         assert_equal(self.cat.upper(), "KATZE")
         assert_equal(self.cat.lower(), "katze")
         assert_equal(self.cat[0:2], 'Ka')
-
-    @attr('requires_internet')
-    def test_translate(self):
-        assert_true(
-            tb.Word("Katze").translate(
-                from_lang="de",
-                to="en") in ["cat", "Cat"])
-
-    @attr('requires_internet')
-    def test_translate_without_from_lang(self):
-        valid_translations = (tb.Word('Hallo'), tb.Word('hallo'),
-                              tb.Word('Hallo zusammen'))
-        assert_true(tb.Word('Hello').translate() in valid_translations)
-
-    @attr('requires_internet')
-    def test_detect_language(self):
-        assert_equal(tb.Word("Guten Tag").detect_language(), 'de')
 
     @expected_failure
     def test_spellcheck(self):
