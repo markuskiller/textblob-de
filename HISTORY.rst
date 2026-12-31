@@ -4,9 +4,13 @@ Changelog
 0.4.4 (unreleased)
 ++++++++++++++++++
 
-* TODO: fix docs build on RTD
-* adapted setup.py to reflect only python versions on which the tests are run
-* Updated tox/Travis-CI config files to test only on python3 versions that are still supported (>=3.6) and on python2.7 / pypy for legacy support
+* Fixed installation with ``TextBlob`` 0.18 and later (``ModuleNotFoundError: No module named 'textblob.translate'``, `Issue #24 <https://github.com/markuskiller/textblob-de/issues/24>`_). Merged `Pull Request #25 <https://github.com/markuskiller/textblob-de/pull/25>`_ (thanks @fmos)
+* Removed ``translate()`` and ``detect_language()``, following their removal from ``TextBlob``
+* Supported Python versions: 3.8 to 3.15 (``python_requires='>=3.8'``). Python 2 and Python < 3.8 are no longer supported; use ``textblob-de==0.4.3`` there
+* Minimum ``TextBlob`` version is now 0.15.3
+* Fixed invalid escape sequences in the bundled ``pattern`` code (``SyntaxWarning`` on Python 3.12 and later)
+* Tests run on GitHub Actions (replaces Travis-CI); ``pynose`` replaces ``nose`` as test runner
+* Fixed docs build on `RTD <http://textblob-de.readthedocs.org>`_ (``.readthedocs.yaml``, theme installed from PyPI)
 * Merged `Pull Request #21 <https://github.com/markuskiller/textblob-de/pull/21>`_ (thanks @anetschka)
 * Fixed tests
 * Extended list of abbreviations

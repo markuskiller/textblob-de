@@ -14,14 +14,10 @@ from nose.tools import *  # PEP8 asserts
 
 from textblob_de import NLTKPunktTokenizer, PatternTokenizer
 from textblob_de.tokenizers import WordTokenizer, word_tokenize
-from textblob.compat import PY2
 
 
 def is_generator(obj):
-    if PY2:
-        return hasattr(obj, 'next')
-    else:
-        return hasattr(obj, '__next__')
+    return hasattr(obj, '__next__')
 
 
 class TestNLTKPunktTokenizer(unittest.TestCase):
