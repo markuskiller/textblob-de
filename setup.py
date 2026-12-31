@@ -13,8 +13,15 @@ import subprocess
 import re
 from setuptools import setup
 
-packages = ['textblob_de']
-requires = ["textblob>=0.9.0"]
+packages = [
+    'textblob_de',
+    'textblob_de.data',
+    'textblob_de.ext',
+    'textblob_de.ext._pattern',
+    'textblob_de.ext._pattern.text',
+    'textblob_de.ext._pattern.text.de',
+]
+requires = ["textblob>=0.15.3"]
 
 
 BUILD_CMD = "python setup.py sdist bdist_wheel"
@@ -90,7 +97,7 @@ if 'run_tests' in sys.argv:
     try:
         __import__('nose')
     except ImportError:
-        print('nose required. Run `pip install nose`.')
+        print('pynose required. Run `pip install pynose`.')
         sys.exit(1)
 
     status = subprocess.call(TEST_CMD, shell=True)
@@ -108,6 +115,7 @@ setup(
     description='German language support for TextBlob.',
     long_description=('\n' +
         read("README.rst") + '\n\n' + read("HISTORY.rst")),
+    long_description_content_type='text/x-rst',
     author='Markus Killer',
     author_email='m.killer@langui.ch',
     url='https://github.com/markuskiller/textblob-de',
@@ -116,14 +124,11 @@ setup(
         'textblob_de': 'textblob_de'},
     include_package_data=True,
     package_data={
-        "textblob_de": [
-            "data/*.*",
-            "ext/*.*",
-            "ext/_pattern/*.*",
-            "ext/_pattern/text/*.*",
-            "ext/_pattern/text/de/*.*",
-        ]},
+        'textblob_de.data': ['*.xml'],
+        'textblob_de.ext._pattern.text.de': ['*.txt'],
+    },
     install_requires=requires,
+    python_requires='>=3.8',
     license='MIT',
     zip_safe=False,
     keywords=[
@@ -139,15 +144,18 @@ setup(
         'Intended Audience :: Education',
         'Intended Audience :: Information Technology',
         'Intended Audience :: Science/Research',
-        'License :: OSI Approved :: MIT License',
         'Natural Language :: German',
         'Operating System :: OS Independent',
         'Programming Language :: Python',
         'Programming Language :: Python :: 3',
-        'Programming Language :: Python :: 3.6',
-        'Programming Language :: Python :: 3.7',
         'Programming Language :: Python :: 3.8',
         'Programming Language :: Python :: 3.9',
+        'Programming Language :: Python :: 3.10',
+        'Programming Language :: Python :: 3.11',
+        'Programming Language :: Python :: 3.12',
+        'Programming Language :: Python :: 3.13',
+        'Programming Language :: Python :: 3.14',
+        'Programming Language :: Python :: 3.15',
         'Programming Language :: Python :: Implementation :: CPython',
         'Programming Language :: Python :: Implementation :: PyPy',
         'Topic :: Scientific/Engineering',
@@ -155,6 +163,4 @@ setup(
         'Topic :: Text Processing',
         'Topic :: Text Processing :: Linguistic',
     ],
-    test_suite='tests',
-    tests_require=['nose'],
 )
