@@ -1,7 +1,7 @@
 Changelog
 ---------
 
-0.4.4 (31/12/2026)
+0.4.4 (unreleased)
 ++++++++++++++++++
 
 * Fixed installation with ``TextBlob`` 0.18 and later (``ModuleNotFoundError: No module named 'textblob.translate'``, `Issue #24 <https://github.com/markuskiller/textblob-de/issues/24>`_). Merged `Pull Request #25 <https://github.com/markuskiller/textblob-de/pull/25>`_ (thanks @fmos)
