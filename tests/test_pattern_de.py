@@ -1,10 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Tests for the bundled ``pattern.text.de`` API (``textblob_de.packages.pattern_de``)."""
+"""Tests for the bundled ``pattern.text.de`` code in ``textblob_de/ext/_pattern``.
+
+``textblob_de.packages`` prefers an installed ``pattern`` package over the
+bundled copy, so these tests import the bundled module directly.
+"""
 from __future__ import unicode_literals
 
 from unittest import TestCase
 
-from textblob_de.packages import pattern_de
+from textblob_de.ext._pattern.text import de as pattern_de
 
 
 class TestTenses(TestCase):
