@@ -93,9 +93,9 @@ WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen'
 ``` python
 >>> blob = TextBlob("Das Auto ist sehr schön.")
 >>> blob.parse()
-'Das/DT/B-NP/O Auto/NN/I-NP/O ist/VB/B-VP/O sehr/RB/B-ADJP/O schön/JJ/I-ADJP/O'
+'Das/DT/B-NP/O Auto/NN/I-NP/O ist/VB/B-VP/O sehr/RB/B-ADJP/O schön/JJ/I-ADJP/O ././O/O'
 >>> from textblob_de import PatternParser
->>> blob = TextBlobDE("Das ist ein schönes Auto.", parser=PatternParser(pprint=True, lemmata=True))
+>>> blob = TextBlob("Das ist ein schönes Auto.", parser=PatternParser(pprint=True, lemmata=True))
 >>> blob.parse()
       WORD   TAG    CHUNK   ROLE   ID     PNP    LEMMA   
 
@@ -106,7 +106,8 @@ WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen'
       Auto   NN     NP ^    -      -      -      auto    
          .   .      -       -      -      -      .       
 >>> from textblob_de import PatternTagger
->>> blob = TextBlob(text, pos_tagger=PatternTagger(include_punc=True))
+>>> blob = TextBlob("Das Auto ist sehr schön.", pos_tagger=PatternTagger(include_punc=True))
+>>> blob.tags
 [('Das', 'DT'), ('Auto', 'NN'), ('ist', 'VB'), ('sehr', 'RB'), ('schön', 'JJ'), ('.', '.')]
 ```
 
@@ -185,7 +186,7 @@ License
 -------
 
 MIT licensed. See the bundled
-[LICENSE](https://github.com/markuskiller/textblob-de/blob/master/LICENSE)
+[LICENSE](https://github.com/markuskiller/textblob-de/blob/main/LICENSE)
 file for more details.
 
 Thanks
