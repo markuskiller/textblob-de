@@ -19,7 +19,6 @@ Code imported from ``textblob-fr`` sample extension.
 """
 from __future__ import unicode_literals
 import nose
-import subprocess
 import sys
 
 from nose.plugins import Plugin
@@ -49,8 +48,8 @@ def main():
         print("No tests were run.")
         success = False
     # The golden test is a pytest module (fixtures), which pynose cannot run.
-    golden = subprocess.call(
-        [sys.executable, "-m", "pytest", "-q", "tests/test_golden.py"])
+    import pytest
+    golden = pytest.main(["-q", "tests/test_golden.py"])
     sys.exit(0) if success and golden == 0 else sys.exit(1)
 
 
