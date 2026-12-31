@@ -113,9 +113,10 @@ setup(
     name='textblob-de',
     version=__version__,
     description='German language support for TextBlob.',
-    long_description=('\n' +
-        read("README.rst") + '\n\n' + read("HISTORY.rst")),
-    long_description_content_type='text/x-rst',
+    # Markdown: PyPI does not render reStructuredText descriptions of new
+    # uploads at present (https://github.com/pypi/warehouse/issues/21102).
+    long_description=read("README.md") + '\n\n' + read("HISTORY.md"),
+    long_description_content_type='text/markdown',
     author='Markus Killer',
     author_email='m.killer@langui.ch',
     url='https://github.com/markuskiller/textblob-de',

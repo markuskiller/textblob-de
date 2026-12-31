@@ -12,7 +12,7 @@ textblob-de README
     :alt: Tests
     
 .. image:: https://readthedocs.org/projects/textblob-de/badge/?version=latest
-    :target: http://textblob-de.readthedocs.org/en/latest/
+    :target: https://textblob-de.readthedocs.io/en/latest/?badge=latest
     :alt: Documentation Status
 
 .. image:: https://img.shields.io/pypi/dm/textblob-de.svg

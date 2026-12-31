@@ -9,7 +9,8 @@ Changelog
 * Supported Python versions: 3.8 to 3.15 (``python_requires='>=3.8'``). Python 2 and Python < 3.8 are no longer supported; use ``textblob-de==0.4.3`` there
 * Minimum ``TextBlob`` version is now 0.15.3
 * Fixed ``TypeError`` in ``pattern_de.tenses()`` for verb forms that are both past participle and finite form, e.g. ``entschieden`` (`Issue #23 <https://github.com/markuskiller/textblob-de/issues/23>`_, thanks @RajK853)
-* ``setup.py`` reads ``README.rst`` and ``HISTORY.rst`` as UTF-8, independent of the locale (`Issue #13 <https://github.com/markuskiller/textblob-de/issues/13>`_)
+* ``setup.py`` reads the README and the changelog as UTF-8, independent of the locale (`Issue #13 <https://github.com/markuskiller/textblob-de/issues/13>`_)
+* The package description on PyPI is Markdown now (``README.md`` and the new ``HISTORY.md``, which ``make docs`` generates from ``HISTORY.rst``). At present PyPI shows reStructuredText descriptions of new uploads as plain text
 * Fixed invalid escape sequences in the bundled ``pattern`` code (``SyntaxWarning`` on Python 3.12 and later)
 * Tests run on GitHub Actions (replaces Travis-CI); ``pynose`` replaces ``nose`` as test runner
 * ``python run_tests.py`` (used by ``tox`` and ``make test``) found no tests on Windows and reported success. It finds them now, and fails when no test runs
