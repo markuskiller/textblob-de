@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """The description on PyPI is ``README.md`` followed by ``HISTORY.md``.
 
-``HISTORY.md`` is generated from ``HISTORY.rst`` (``make docs``). These tests
-fail when the changelog was edited and the Markdown file was not generated
-again.
+Both are Markdown copies of the ``.rst`` files (``make docs`` generates them).
+These tests fail when a ``.rst`` file was edited and its copy was not: the two
+files of a pair must consist of the same words.
 
 """
+import collections
+import html
 import io
 import os
 import re
@@ -16,8 +18,7 @@ from nose.tools import *  # PEP8 asserts
 import textblob_de
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir)
-VERSION_RST = re.compile(r"^(\d+\.\d+\.\d+\S*) \(.*\)$", re.M)
-VERSION_MD = re.compile(r"^## (\d+\.\d+\.\d+\S*) \(.*\)$", re.M)
+WORD = re.compile(r"[^\W_]+")
 
 
 def read(name):
@@ -25,32 +26,52 @@ def read(name):
         return fp.read()
 
 
-def newest_section(text, pattern):
-    """The text between the first and the second version heading."""
-    first, second = list(pattern.finditer(text))[:2]
-    return text[first.end():second.start()]
+def rst_words(text):
+    """The words of a reStructuredText file, without directive and option names."""
+    words = []
+    for line in text.splitlines():
+        line = re.sub(r"^\s*\.\. [a-z-]+::", "", line)  # ".. image::"
+        line = re.sub(r"^\s*:[a-z]+:", "", line)        # ":target:"
+        words.extend(WORD.findall(line))
+    return words
+
+
+def md_words(text):
+    """The words of a Markdown file, without the titles of notes and warnings."""
+    words = []
+    for line in text.splitlines():
+        if line.strip() in ("Note", "Warning"):  # written by pandoc, not in the source
+            continue
+        words.extend(WORD.findall(html.unescape(line)))
+    return words
+
+
+def only_in_first(first, second):
+    """Words that the first list has more often than the second."""
+    return sorted((collections.Counter(first) - collections.Counter(second)).elements())
 
 
 @unittest.skipUnless(os.path.isfile(os.path.join(ROOT, "HISTORY.md")),
                      "needs the source tree")
-class TestChangelogFiles(unittest.TestCase):
+class TestMarkdownCopies(unittest.TestCase):
 
-    def setUp(self):
-        self.rst = read("HISTORY.rst")
-        self.md = read("HISTORY.md")
+    def test_changelog_has_the_same_words_in_the_same_order(self):
+        rst, md = rst_words(read("HISTORY.rst")), md_words(read("HISTORY.md"))
+        assert_equal(only_in_first(rst, md), [], "only in HISTORY.rst")
+        assert_equal(only_in_first(md, rst), [], "only in HISTORY.md")
+        assert_equal(md, rst)
 
-    def test_same_versions(self):
-        assert_equal(VERSION_MD.findall(self.md), VERSION_RST.findall(self.rst))
+    def test_readme_has_the_same_words(self):
+        # Not in the same order: a badge is written "image, target, text" in
+        # reStructuredText and "text, image, target" in Markdown.
+        rst, md = rst_words(read("README.rst")), md_words(read("README.md"))
+        assert_equal(only_in_first(rst, md), [], "only in README.rst")
+        assert_equal(only_in_first(md, rst), [], "only in README.md")
 
-    def test_same_number_of_entries_for_newest_version(self):
-        rst = re.findall(r"^\* ", newest_section(self.rst, VERSION_RST), re.M)
-        md = re.findall(r"^- ", newest_section(self.md, VERSION_MD), re.M)
-        assert_true(len(rst) > 0)
-        assert_equal(len(md), len(rst))
-
-    def test_package_version_has_an_entry(self):
+    def test_package_version_has_a_changelog_entry(self):
         release = re.match(r"\d+\.\d+\.\d+", textblob_de.__version__).group(0)
-        assert_in(release, VERSION_MD.findall(self.md))
+        headings = re.findall(r"^## (\S+) \(", read("HISTORY.md"), re.M)
+        assert_in(release, headings)
 
 
 if __name__ == '__main__':

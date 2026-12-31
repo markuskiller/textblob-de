@@ -57,7 +57,14 @@ def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc"):
     print("Converting {} to markdown_github, "
           "using 'pandoc' ...".format(os.path.basename(path_to_rst)))
     _stdout, _stderr = _proc.communicate()
-    with _open(path_to_md, "w", encoding="utf-8") as _md:
+    if _proc.returncode != 0 or not _stdout.strip():
+        raise RuntimeError("pandoc could not convert {}: {}".format(
+            path_to_rst, _stderr.decode("utf-8", "replace")))
+    # The Markdown file is part of the package description. It is written to
+    # a temporary file and then put in place in one step, so that it is never
+    # empty or half written.
+    _tmp = path_to_md + ".tmp"
+    with _open(_tmp, "w", encoding="utf-8") as _md:
         _skip_newline = False
         for line in _stdout.decode('utf-8').split(os.linesep):
             line = re.sub("``` sourceCode", "``` python", line)
@@ -72,6 +79,7 @@ def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc"):
             else:
                 _md.write(line)
                 _md.write("\n")
+    os.replace(_tmp, path_to_md)
 
     if _stderr:
         print("pandoc.exe STDERR: ", _stderr)
