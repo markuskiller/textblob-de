@@ -57,6 +57,10 @@ from textblob_de.sentiments import PatternAnalyzer
 _singularize = pattern_de.inflect.singularize
 _pluralize = pattern_de.inflect.pluralize
 
+_NO_TRANSLATION = (
+    "translate() and detect_language() were removed in textblob-de 0.4.4, "
+    "because TextBlob 0.18 removed the translation service they used.")
+
 
 class Word(unicode):
 
@@ -93,6 +97,22 @@ class Word(unicode):
     def pluralize(self):
         """Return the plural version of the word as a string."""
         return Word(_pluralize(self.string))
+
+    def translate(self, *args, **kwargs):
+        """Removed in 0.4.4: raises ``NotImplementedError``.
+
+        Without this method, ``Word("Haus").translate("en")`` would call
+        :meth:`str.translate` and return the word unchanged. A translation
+        table, as for :meth:`str.translate`, is still accepted.
+
+        """
+        if len(args) == 1 and not kwargs and not isinstance(args[0], basestring):
+            return super(Word, self).translate(args[0])
+        raise NotImplementedError(_NO_TRANSLATION)
+
+    def detect_language(self):
+        """Removed in 0.4.4: raises ``NotImplementedError``."""
+        raise NotImplementedError(_NO_TRANSLATION)
 
     def spellcheck(self):
         """Return a list of (word, confidence) tuples of spelling corrections.
@@ -474,6 +494,23 @@ class BaseBlob(_BaseBlob):
         for phrase in self.noun_phrases:
             counts[phrase] += 1
         return counts
+
+    def translate(self, *args, **kwargs):
+        """Removed in 0.4.4: raises ``NotImplementedError``.
+
+        Without this method, ``TextBlob`` versions before 0.18 would supply
+        their own ``translate()``, which sends the text to Google.
+
+        """
+        raise NotImplementedError(_NO_TRANSLATION)
+
+    def detect_language(self):
+        """Removed in 0.4.4: raises ``NotImplementedError``.
+
+        See :meth:`translate`.
+
+        """
+        raise NotImplementedError(_NO_TRANSLATION)
 
     def correct(self):
         """Attempt to correct the spelling of a blob.

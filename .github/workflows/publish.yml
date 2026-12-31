@@ -4,8 +4,11 @@
 #   GitHub stable release, tagged on main  ->  PyPI
 #
 # The files that are uploaded are the ones the test workflow built and tested.
-# After the upload, the index is checked: both files present, same SHA-256.
-# If an upload stops half-way, re-run the failed job.
+# After the upload, the index is checked: it holds exactly these two files,
+# with the same SHA-256.
+# If an upload stops half-way, use "Re-run failed jobs". Do not use "Re-run all
+# jobs": it builds the files again, and a second build has other hashes than
+# the file that is already on the index.
 #
 # One-time setup on pypi.org and test.pypi.org (project > Settings > Publishing):
 #   owner: markuskiller, repository: textblob-de, workflow: publish.yml,
@@ -57,6 +60,12 @@ jobs:
         with:
           name: dist
           path: dist/
+      - name: Check for exactly one wheel and one sdist
+        run: |
+          ls -l dist
+          test "$(ls dist | wc -l)" -eq 2
+          test "$(ls dist/*.whl | wc -l)" -eq 1
+          test "$(ls dist/*.tar.gz | wc -l)" -eq 1
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           repository-url: https://test.pypi.org/legacy/
@@ -78,6 +87,12 @@ jobs:
         with:
           name: dist
           path: dist/
+      - name: Check for exactly one wheel and one sdist
+        run: |
+          ls -l dist
+          test "$(ls dist | wc -l)" -eq 2
+          test "$(ls dist/*.whl | wc -l)" -eq 1
+          test "$(ls dist/*.tar.gz | wc -l)" -eq 1
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           attestations: true
