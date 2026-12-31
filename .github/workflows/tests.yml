@@ -1,0 +1,73 @@
+name: Tests
+
+on:
+  push:
+    branches: [dev, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build wheel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  tests:
+    name: Python ${{ matrix.python-version }}, TextBlob ${{ matrix.textblob }}
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        textblob: ["0.17.1", "latest"]
+    env:
+      NLTK_DATA: ${{ github.workspace }}/nltk_data
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Install the built wheel
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install dist/*.whl pytest pynose
+      - name: Pin TextBlob
+        if: matrix.textblob != 'latest'
+        run: python -m pip install "textblob==${{ matrix.textblob }}"
+      - name: Cache NLTK data
+        id: nltk-cache
+        uses: actions/cache@v4
+        with:
+          path: nltk_data
+          key: nltk-data-punkt_tab-wordnet-v1
+      - name: Download NLTK data
+        if: steps.nltk-cache.outputs.cache-hit != 'true'
+        run: python -m nltk.downloader -d nltk_data punkt_tab wordnet
+      - name: Test the installed wheel, not the checkout
+        run: |
+          rm -rf textblob_de
+          python -m pip list | grep -i -E "textblob|nltk"
+          python -W error::SyntaxWarning -c "import textblob_de; print(textblob_de.__version__)"
+          python -m pytest tests
+          python tests/check_baseline.py
