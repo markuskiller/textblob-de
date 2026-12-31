@@ -7,9 +7,9 @@ textblob-de README
     :target: https://pypi.python.org/pypi/textblob-de/
     :alt: textblob_de - latest PyPI version
 
-.. image:: https://travis-ci.org/markuskiller/textblob-de.png?branch=dev
-    :target: https://travis-ci.org/markuskiller/textblob-de
-    :alt: Travis-CI
+.. image:: https://github.com/markuskiller/textblob-de/actions/workflows/tests.yml/badge.svg?branch=dev
+    :target: https://github.com/markuskiller/textblob-de/actions/workflows/tests.yml
+    :alt: Tests
     
 .. image:: https://readthedocs.org/projects/textblob-de/badge/?version=latest
     :target: http://textblob-de.readthedocs.org/en/latest/
@@ -32,7 +32,7 @@ See `Extension Guidelines <https://textblob.readthedocs.org/en/dev/contributing.
 Features
 --------
 
-* **NEW:** Works with Python3.7
+* **NEW:** Works with Python 3.8 to 3.15 and with current ``TextBlob`` releases (0.18 and later)
 * All directly accessible ``textblob_de`` classes (e.g. ``Sentence()`` or ``Word()``) are initialized with default models for German
 * Properties or methods that do not yet work for German raise a ``NotImplementedError``
 * German sentence boundary detection and tokenization (``NLTKPunktTokenizer``)
@@ -44,7 +44,6 @@ Features
 * Lemmatization (``PatternParserLemmatizer``)
 * Polarity detection (``PatternAnalyzer``) - Still **EXPERIMENTAL**, does not yet have information on subjectivity
 * Full ``pattern.text.de`` API support on Python3
-* Supports Python 2 and 3
 * See `working features overview <http://langui.ch/nlp/python/textblob-de-dev/>`_ for details
 
 
@@ -146,12 +145,6 @@ Usage
     [('das', 'DT'), ('sein', 'VB'), ('ein', 'DT'), ('hässlich', 'JJ'), ('Auto', 'NN')]
 
 
-.. note::
-
-    Make sure that you use unicode strings on Python2 if your input contains
-    non-ascii characters (e.g. ``word = u"schön"``).
-
-
 Access to ``pattern`` API in Python3
 ------------------------------------
 
@@ -180,7 +173,8 @@ Documentation and API Reference
 Requirements
 ------------
 
-- Python >= 2.6 or >= 3.3
+- Python >= 3.8
+- `TextBlob <http://textblob.readthedocs.org/en/dev/>`_ >= 0.15.3
 
 TODO
 ----

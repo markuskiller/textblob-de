@@ -2,7 +2,7 @@ textblob-de README
 ==================
 
 [![textblob\_de - latest PyPI version](https://img.shields.io/pypi/v/textblob-de.svg)](https://pypi.python.org/pypi/textblob-de/)
-[![Build Status](https://travis-ci.com/markuskiller/textblob-de.svg?branch=dev)](https://travis-ci.com/markuskiller/textblob-de)
+[![Tests](https://github.com/markuskiller/textblob-de/actions/workflows/tests.yml/badge.svg?branch=dev)](https://github.com/markuskiller/textblob-de/actions/workflows/tests.yml)
 [![Documentation Status](https://readthedocs.org/projects/textblob-de/badge/?version=latest)](https://textblob-de.readthedocs.io/en/latest/?badge=latest)
 [![Number of PyPI downloads](https://img.shields.io/pypi/dm/textblob-de.svg)](https://pypi.python.org/pypi/textblob-de/)
 [![LICENSE info](https://img.shields.io/github/license/markuskiller/textblob-de.svg)](http://choosealicense.com/licenses/mit/)
@@ -159,7 +159,8 @@ Documentation and API Reference
 Requirements
 ------------
 
--   Python &gt;= 3.6
+-   Python &gt;= 3.8
+-   [TextBlob](http://textblob.readthedocs.org/en/dev/) &gt;= 0.15.3
 
 TODO
 ----
