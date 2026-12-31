@@ -77,3 +77,14 @@ def test_inflection_output(expected, current, function):
 @needs_recorded_nltk
 def test_no_unexpected_sections(expected, current):
     assert not golden.differences(expected, current)
+
+
+def test_differences_reports_missing_keys_and_sections():
+    old = {"texts": {"a": {"tags": None}}, "inflection": {"gender": {"x": "m"}}}
+    assert golden.differences(old, old) == []
+    assert golden.differences(old, {"texts": {"a": {}}, "inflection": old["inflection"]}) == [
+        ("texts", "a", "tags", None, "<missing>")]
+    new = dict(old, extra={"b": 1})
+    assert golden.differences(old, new) == [("extra", "b", "", "<missing>", 1)]
+    assert golden.differences(old, {"texts": old["texts"]}) == [
+        ("inflection", "gender", "", {"x": "m"}, "<missing>")]

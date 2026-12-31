@@ -19,6 +19,7 @@ paragraph per line.
 """
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -177,17 +178,28 @@ def load():
     return json.loads(GOLDEN.read_text(encoding="utf-8"))
 
 
+_MISSING = "<missing>"
+
+
 def differences(expected, current):
-    """Return a list of ``(section, name, field, expected, current)``."""
+    """Return a list of ``(section, name, field, expected, current)``.
+
+    Every top-level section is compared. A key that one side lacks is
+    reported with the value ``"<missing>"`` on that side.
+    """
     found = []
-    sections = (("texts", expected["texts"], current["texts"]),
-                ("inflection", expected["inflection"], current["inflection"]))
-    for section, old, new in sections:
+    for section in sorted(set(expected) | set(current)):
+        old, new = expected.get(section, {}), current.get(section, {})
         for name in sorted(set(old) | set(new)):
-            a, b = old.get(name, {}), new.get(name, {})
+            a, b = old.get(name, _MISSING), new.get(name, _MISSING)
+            if not (isinstance(a, dict) and isinstance(b, dict)):
+                if a != b:
+                    found.append((section, name, "", a, b))
+                continue
             for field in sorted(set(a) | set(b)):
-                if a.get(field) != b.get(field):
-                    found.append((section, name, field, a.get(field), b.get(field)))
+                x, y = a.get(field, _MISSING), b.get(field, _MISSING)
+                if x != y:
+                    found.append((section, name, field, x, y))
     return found
 
 
@@ -205,8 +217,12 @@ def main(argv=None):
           % (textblob_de.__version__, Path(textblob_de.__file__).parent,
              len(current["texts"]), sentences))
     if args.write:
-        with open(GOLDEN, "w", encoding="utf-8", newline="\n") as fp:
+        # Written next to the file and moved into place, so that an
+        # interrupted run cannot leave half a golden file behind.
+        temporary = GOLDEN.with_suffix(".json.tmp")
+        with open(temporary, "w", encoding="utf-8", newline="\n") as fp:
             fp.write(dumps(current))
+        os.replace(temporary, GOLDEN)
         print("written: %s" % GOLDEN)
         return 0
     found = differences(load(), current)
