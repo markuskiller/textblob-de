@@ -54,8 +54,8 @@ def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc"):
                               path_to_rst],
                              stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE)
-    print("Converting README.rst to markdown_github, "
-          "using 'pandoc' ...")
+    print("Converting {} to markdown_github, "
+          "using 'pandoc' ...".format(os.path.basename(path_to_rst)))
     _stdout, _stderr = _proc.communicate()
     with _open(path_to_md, "w", encoding="utf-8") as _md:
         _skip_newline = False
@@ -76,7 +76,8 @@ def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc"):
     if _stderr:
         print("pandoc.exe STDERR: ", _stderr)
     if os.path.isfile(path_to_md) and os.stat(path_to_md).st_size > 0:
-        print("README.rst converted and saved as: {}".format(path_to_md))
+        print("{} converted and saved as: {}".format(
+            os.path.basename(path_to_rst), path_to_md))
 
 
 def console_help2rst(cwd, help_cmd, path_to_rst, rst_title,
@@ -160,9 +161,11 @@ def update_docs(readme=True, makefiles=True):
     """
     if readme:
         _pandoc = get_external_executable("pandoc")
-        rst2markdown_github(os.path.join(_HERE, "README.rst"),
-                            os.path.join(_HERE, "README.md"),
-                            pandoc=_pandoc)
+        # README.md and HISTORY.md together are the description on PyPI.
+        for name in ("README", "HISTORY"):
+            rst2markdown_github(os.path.join(_HERE, name + ".rst"),
+                                os.path.join(_HERE, name + ".md"),
+                                pandoc=_pandoc)
 
     if makefiles:
         _make = get_external_executable("make")

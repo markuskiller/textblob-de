@@ -18,6 +18,8 @@ for details.
 Features
 --------
 
+-   **NEW:** Works with Python 3.8 to 3.15 and with current `TextBlob`
+    releases (0.18 and later)
 -   All directly accessible `textblob_de` classes (e.g. `Sentence()` or
     `Word()`) are initialized with default models for German
 -   Properties or methods that do not yet work for German raise a
