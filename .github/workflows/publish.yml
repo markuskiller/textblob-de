@@ -5,8 +5,9 @@
 #
 # Every job works on the commit of the release event (github.sha), not on the
 # tag name, so a tag that is moved during the run cannot change what is built.
-# Runs are queued one after the other, and before the upload the index is
-# checked: it must not hold files of this version that differ from this build.
+# Runs for the same tag are queued (the tag is the version, so they would
+# upload files of the same names). Before the upload the index is checked: it
+# must not hold files of this version that differ from this build.
 # The files that are uploaded are the ones the test workflow built and tested.
 # After the upload, the index is checked: it holds exactly these two files,
 # with the same SHA-256.
@@ -27,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish
+  group: publish-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:

@@ -2,6 +2,8 @@
 
 * The release tag is the package version, character for character (no
   leading "v"), so that two tags can never stand for the same version.
+* The release tag points to the commit that is checked out, the commit of the
+  release event. A tag that was moved after the release must not be published.
 * A GitHub pre-release has a pre-release version (e.g. 0.4.4rc1) and goes to
   TestPyPI; a stable release has a final version (e.g. 0.4.4) and goes to PyPI.
 * A pre-release is tagged on the ``dev`` branch, a stable release on the
@@ -27,6 +29,13 @@ def package_version(path="textblob_de/__init__.py"):
     return match.group(1)
 
 
+def commit(rev):
+    """The commit that rev stands for, or None."""
+    result = subprocess.run(["git", "rev-parse", "-q", "--verify", rev + "^{commit}"],
+                            stdout=subprocess.PIPE, universal_newlines=True)
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
 def on_branch(branch):
     ref = "refs/remotes/origin/%s" % branch
     if subprocess.call(["git", "rev-parse", "-q", "--verify", ref],
@@ -43,6 +52,9 @@ def main():
     if tag != version:
         errors.append("Release tag %r is not the package version %r."
                       % (tag, version))
+    if commit("refs/tags/" + tag) != commit("HEAD"):
+        errors.append("Release tag %r does not point to the commit of this run "
+                      "(%s). Was the tag moved?" % (tag, commit("HEAD")))
     if Version(version).is_prerelease != prerelease:
         if prerelease:
             errors.append("A GitHub pre-release needs a pre-release version such "

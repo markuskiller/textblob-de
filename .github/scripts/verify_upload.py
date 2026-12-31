@@ -13,6 +13,10 @@ may hold none, one or both of the files, but no file that differs from this
 build. A file on the index can never be replaced, so a build that differs from
 what is already there must not add its files to it.
 
+The index is asked twice, through its JSON API and through the simple API that
+installers use, and each answer is checked on its own. One of them may lag
+behind after an upload; a file that only one of them lists still counts.
+
 INDEX is https://pypi.org or https://test.pypi.org. Uses only the standard
 library.
 """
@@ -58,16 +62,42 @@ def local_problems(names):
     return found
 
 
-def index_digests(index, version):
-    url = "%s/pypi/%s/%s/json" % (index.rstrip("/"), PROJECT, version)
+def fetch_json(url, accept="application/json"):
+    """The JSON document at url, or None if the index answers 404."""
+    request = urllib.request.Request(url, headers={"Accept": accept})
     try:
-        with urllib.request.urlopen(url, timeout=30) as response:
-            data = json.load(response)
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
     except urllib.error.HTTPError as error:
         if error.code == 404:
-            return {}
+            return None
         raise
+
+
+def release_listing(index, version):
+    """Files of the version according to the JSON API: {name: sha256}."""
+    data = fetch_json("%s/pypi/%s/%s/json" % (index, PROJECT, version))
+    if data is None:
+        return {}
     return {f["filename"]: f["digests"]["sha256"] for f in data["urls"]}
+
+
+def simple_listing(index, version):
+    """Files of the version according to the simple API (PEP 691)."""
+    data = fetch_json("%s/simple/%s/" % (index, PROJECT),
+                      accept="application/vnd.pypi.simple.v1+json")
+    listing = {}
+    for f in (data or {}).get("files", []):
+        name = f["filename"]
+        try:
+            if name.endswith((WHEEL, SDIST)) and file_version(name) == version:
+                listing[name] = f["hashes"].get("sha256")
+        except IndexError:  # a file name of another form: not of this build
+            pass
+    return listing
+
+
+LISTINGS = (("JSON API", release_listing), ("simple API", simple_listing))
 
 
 def problems(local, remote, complete=True):
@@ -88,7 +118,7 @@ def problems(local, remote, complete=True):
 
 
 def main(dist_dir, before_upload=False):
-    index = os.environ.get("INDEX", "https://pypi.org")
+    index = os.environ.get("INDEX", "https://pypi.org").rstrip("/")
     attempts = int(os.environ.get("ATTEMPTS", "8"))
     wait = int(os.environ.get("WAIT_SECONDS", "15"))
     names = sorted(os.listdir(dist_dir))
@@ -105,15 +135,19 @@ def main(dist_dir, before_upload=False):
         # conflict will not go away, so only a failed request is tried again.
         retry = not before_upload
         try:
-            remote = index_digests(index, version)
-            found = problems(local, remote, complete=not before_upload)
-        except (OSError, ValueError) as error:  # network or JSON trouble: retry
+            found, there = [], set()
+            for label, listing in LISTINGS:
+                remote = listing(index, version)
+                there.update(remote)
+                found.extend("%s (%s)" % (problem, label) for problem
+                             in problems(local, remote, complete=not before_upload))
+        except (OSError, ValueError, KeyError) as error:  # network or JSON trouble: retry
             found = ["could not read the index: %s" % error]
             retry = True
         if not found and before_upload:
             print("OK: %s holds no files of %s %s that differ from this build "
                   "(%d of %d are already there, unchanged)"
-                  % (index, PROJECT, version, len(remote), len(local)))
+                  % (index, PROJECT, version, len(there), len(local)))
             return 0
         if not found:
             print("OK: %s holds exactly the %d files of %s %s, with matching SHA-256"
@@ -133,6 +167,7 @@ def main(dist_dir, before_upload=False):
     if before_upload:
         print("Files on the index cannot be replaced. Publish a new version.")
     return 1
+
 
 if __name__ == "__main__":
     arguments = [arg for arg in sys.argv[1:] if arg != "--before-upload"]
