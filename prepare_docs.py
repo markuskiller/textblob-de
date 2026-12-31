@@ -2,8 +2,10 @@
 """Prepare docs (usually called by Makefile)."""
 from __future__ import unicode_literals, print_function
 
+import io
 import os
 import re
+import shutil
 import subprocess
 import tempfile
 import time
@@ -36,6 +38,59 @@ def get_credits():
     return credits
 
 
+def _remove(path):
+    """Remove a temporary file. One that is not there is not an error."""
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def _copy_mode(target, tmp):
+    """Give ``tmp`` the permissions that ``target`` has, or would get.
+
+    ``mkstemp`` creates files that only their owner can read. Without this,
+    the Markdown file would have these permissions after it was replaced.
+
+    """
+    if os.path.exists(target):
+        shutil.copymode(target, tmp)
+    else:
+        _umask = os.umask(0)
+        os.umask(_umask)
+        os.chmod(tmp, 0o666 & ~_umask)
+
+
+def put_in_place(converted):
+    """Replace every Markdown file by its temporary file, or none of them.
+
+    ``converted`` is a list of ``(temporary file, Markdown file)``. If a
+    replacement fails, the files that were replaced before it get their
+    previous content back, the remaining temporary files are removed and the
+    error is raised again.
+
+    """
+    _replaced = []
+    try:
+        for _tmp, _md in converted:
+            _old = None
+            if os.path.exists(_md):
+                with io.open(_md, "rb") as _fp:
+                    _old = _fp.read()
+            os.replace(_tmp, _md)
+            _replaced.append((_md, _old))
+    except BaseException:
+        for _md, _old in _replaced:
+            if _old is None:
+                _remove(_md)
+            else:
+                with io.open(_md, "wb") as _fp:
+                    _fp.write(_old)
+        for _tmp, _md in converted:
+            _remove(_tmp)
+        raise
+
+
 def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc", replace=True):
     """
     Converts ``rst`` to **markdown_github**, using :program:`pandoc`
@@ -51,7 +106,8 @@ def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc", replace=True):
     The result is written to a temporary file with a name of its own, next to
     ``FILE.md``. With ``replace=True`` it then takes the place of ``FILE.md``
     in one step. With ``replace=False`` the temporary file is left for the
-    caller to put in place, and its path is returned.
+    caller to put in place, and its path is returned. If writing fails, the
+    temporary file is removed.
 
     """
     _proc = subprocess.Popen([pandoc, "-f", "rst",
@@ -72,27 +128,33 @@ def rst2markdown_github(path_to_rst, path_to_md, pandoc="pandoc", replace=True):
     _fd, _tmp = tempfile.mkstemp(
         prefix=os.path.basename(path_to_md) + ".", suffix=".tmp",
         dir=os.path.dirname(os.path.abspath(path_to_md)))
-    os.close(_fd)
-    with _open(_tmp, "w", encoding="utf-8") as _md:
-        _skip_newline = False
-        for line in _stdout.decode('utf-8').split(os.linesep):
-            line = re.sub("``` sourceCode", "``` python", line)
-            if line.startswith("[!["):
-                _md.write(line)
-                _md.write("\n")
-                if not line.startswith(("[![LICENSE")):
-                    _skip_newline = True
-            elif _skip_newline and line == "":
-                _skip_newline = False
-                continue
-            else:
-                _md.write(line)
-                _md.write("\n")
+    try:
+        # Written through the descriptor that mkstemp opened: the path is
+        # not opened a second time.
+        with io.open(_fd, "w", encoding="utf-8") as _md:
+            _skip_newline = False
+            for line in _stdout.decode('utf-8').split(os.linesep):
+                line = re.sub("``` sourceCode", "``` python", line)
+                if line.startswith("[!["):
+                    _md.write(line)
+                    _md.write("\n")
+                    if not line.startswith(("[![LICENSE")):
+                        _skip_newline = True
+                elif _skip_newline and line == "":
+                    _skip_newline = False
+                    continue
+                else:
+                    _md.write(line)
+                    _md.write("\n")
+        _copy_mode(path_to_md, _tmp)
+    except BaseException:
+        _remove(_tmp)
+        raise
     if _stderr:
         print("pandoc.exe STDERR: ", _stderr)
     if not replace:
         return _tmp
-    os.replace(_tmp, path_to_md)
+    put_in_place([(_tmp, path_to_md)])
     print("{} converted and saved as: {}".format(
         os.path.basename(path_to_rst), path_to_md))
     return path_to_md
@@ -180,8 +242,8 @@ def update_docs(readme=True, makefiles=True):
     if readme:
         _pandoc = get_external_executable("pandoc")
         # README.md and HISTORY.md together are the description on PyPI.
-        # Both are converted before either is replaced: if one conversion
-        # fails, both files stay as they were.
+        # Both are converted before either is replaced, and both are replaced
+        # or neither: if a step fails, both files are as they were.
         _converted = []
         try:
             for name in ("README", "HISTORY"):
@@ -189,12 +251,12 @@ def update_docs(readme=True, makefiles=True):
                 _converted.append((rst2markdown_github(
                     os.path.join(_HERE, name + ".rst"), _md,
                     pandoc=_pandoc, replace=False), _md))
-        except Exception:
+        except BaseException:
             for _tmp, _md in _converted:
-                os.remove(_tmp)
+                _remove(_tmp)
             raise
+        put_in_place(_converted)
         for _tmp, _md in _converted:
-            os.replace(_tmp, _md)
             print("Saved: {}".format(_md))
 
     if makefiles:
