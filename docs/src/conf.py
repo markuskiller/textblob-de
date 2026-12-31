@@ -22,7 +22,6 @@ print(project_dir)
 sys.path.insert(1, project_dir)
 import textblob_de
 sys.path.pop(1)
-sys.path.append(os.path.abspath("_themes"))
 
 # -- General configuration -----------------------------------------------------
 
@@ -113,7 +112,8 @@ html_theme = 'sphinx_rtd_theme'
 #html_theme_options = {}
 
 # Add any paths that contain custom themes here, relative to this directory.
-html_theme_path = ['_themes']
+# The theme is installed from PyPI (see requirements-dev.txt).
+#html_theme_path = []
 
 # The name for this set of Sphinx documents.  If None, it defaults to
 # "<project> v<release> documentation".

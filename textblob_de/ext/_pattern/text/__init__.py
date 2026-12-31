@@ -935,8 +935,8 @@ ABBREVIATIONS = abbreviations = set((
     "orig.", "pl.", "pred.", "pres.", "p.m.", "ref.", "v.", "vs.", "w/"
 ))
 
-RE_ABBR1 = re.compile("^[A-Za-z]\.$")       # single letter, "T. De Smedt"
-RE_ABBR2 = re.compile("^([A-Za-z]\.)+$")    # alternating letters, "U.S."
+RE_ABBR1 = re.compile("^[A-Za-z]\\.$")       # single letter, "T. De Smedt"
+RE_ABBR2 = re.compile("^([A-Za-z]\\.)+$")    # alternating letters, "U.S."
 RE_ABBR3 = re.compile("^[A-Z][" + "|".join( # capital followed by consonants, "Mr."
         "bcdfghjklmnpqrstvwxz") + "]+.$")
 
@@ -1785,7 +1785,8 @@ class Verbs(lazydict):
                     if id2 in a:
                         a.add(id1)
         a = (TENSES[id][:-2] for id in a)
-        a = Tenses(sorted(a))
+        # None sorts first, as on Python 2 (Python 3 cannot compare None with int).
+        a = Tenses(sorted(a, key=lambda t: [(x is not None, x) for x in t]))
         return a
 
     def find_lemma(self, verb):

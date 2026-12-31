@@ -1,8 +1,8 @@
-setuptools==39.2.0
+setuptools
 pep8==1.5.7
 autopep8
 flake8
-nose>=1.3.0
+pynose
 pytest
 tox>=1.5.0
 docformatter

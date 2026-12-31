@@ -1,6 +1,28 @@
 Changelog
 ---------
 
+0.4.4 (31/12/2026)
+++++++++++++++++++
+
+* Fixed installation with ``TextBlob`` 0.18 and later (``ModuleNotFoundError: No module named 'textblob.translate'``, `Issue #24 <https://github.com/markuskiller/textblob-de/issues/24>`_). Merged `Pull Request #25 <https://github.com/markuskiller/textblob-de/pull/25>`_ (thanks @fmos)
+* Removed ``translate()`` and ``detect_language()``, following their removal from ``TextBlob``. Both raise ``NotImplementedError`` on blobs, sentences and words, with every supported ``TextBlob`` version (without this, ``TextBlob`` < 0.18 would still send the text to Google)
+* Supported Python versions: 3.8 to 3.15 (``python_requires='>=3.8'``). Python 2 and Python < 3.8 are no longer supported; use ``textblob-de==0.4.3`` there
+* Minimum ``TextBlob`` version is now 0.15.3
+* Fixed ``TypeError`` in ``pattern_de.tenses()`` for verb forms that are both past participle and finite form, e.g. ``entschieden`` (`Issue #23 <https://github.com/markuskiller/textblob-de/issues/23>`_, thanks @RajK853)
+* ``setup.py`` reads ``README.rst`` and ``HISTORY.rst`` as UTF-8, independent of the locale (`Issue #13 <https://github.com/markuskiller/textblob-de/issues/13>`_)
+* Fixed invalid escape sequences in the bundled ``pattern`` code (``SyntaxWarning`` on Python 3.12 and later)
+* Tests run on GitHub Actions (replaces Travis-CI); ``pynose`` replaces ``nose`` as test runner
+* ``python run_tests.py`` (used by ``tox`` and ``make test``) found no tests on Windows and reported success. It finds them now, and fails when no test runs
+* Fixed docs build on `RTD <http://textblob-de.readthedocs.org>`_ (``.readthedocs.yaml``, theme installed from PyPI)
+* Merged `Pull Request #21 <https://github.com/markuskiller/textblob-de/pull/21>`_ (thanks @anetschka)
+* Fixed tests
+* ``PatternTokenizer``: extended list of abbreviations. New are legal abbreviations (``BGBl.``, ``ABl.``, ``Bundesgesetzbl.``, ``gem.``, ``v.``), spaced forms such as ``z. B.``, and the ordinals ``0.`` to ``31.``
+
+  * Changed behaviour: dates and ordinals no longer end a sentence. ``Heute ist der 3. Mai.`` and ``Er wohnt im 2. Stock.`` are one sentence each (0.4.3 split them after the number)
+  * Known limitation: a sentence that ends in a number from 0 to 31 or in one of the new abbreviations runs into the next sentence. ``Er ist 3. Sie ist 4.`` is one sentence now (two in 0.4.3). This also changes results that depend on sentence boundaries, for example the sentiment of a blob created with ``tokenizer=PatternTokenizer()``
+  * ``PatternTagger``, ``PatternParser``, ``PatternAnalyzer`` and ``PatternParserNPExtractor`` use ``PatternTokenizer`` when they are used on their own. The default tokenizer of ``TextBlobDE``, ``NLTKPunktTokenizer``, is not affected
+
+
 0.4.3 (03/01/2019)
 ++++++++++++++++++
 
@@ -8,7 +30,7 @@ Changelog
 * Fixed tests for Google translation examples
 * Updated tox/Travis-CI config files to include latest Python & pypy versions
 * Updated sphinx_rtd_theme to version 0.4.2 to fix rendering problems on `RTD <http://textblob-de.readthedocs.org>`_
-* Updated ``setup.py publish`` commands, ``Makefile`` & ``Manifest.in`` to new PiPy (using ``twine``)
+* Updated ``setup.py publish`` commands, ``Makefile`` & ``Manifest.in`` to new PyPI (using ``twine``)
 
 0.4.2 (02/05/2015)
 ++++++++++++++++++

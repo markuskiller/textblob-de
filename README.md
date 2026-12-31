@@ -2,8 +2,8 @@ textblob-de README
 ==================
 
 [![textblob\_de - latest PyPI version](https://img.shields.io/pypi/v/textblob-de.svg)](https://pypi.python.org/pypi/textblob-de/)
-[![Travis-CI](https://travis-ci.org/markuskiller/textblob-de.png?branch=dev)](https://travis-ci.org/markuskiller/textblob-de)
-[![Documentation Status](https://readthedocs.org/projects/textblob-de/badge/?version=latest)](http://textblob-de.readthedocs.org/en/latest/)
+[![Tests](https://github.com/markuskiller/textblob-de/actions/workflows/tests.yml/badge.svg?branch=dev)](https://github.com/markuskiller/textblob-de/actions/workflows/tests.yml)
+[![Documentation Status](https://readthedocs.org/projects/textblob-de/badge/?version=latest)](https://textblob-de.readthedocs.io/en/latest/?badge=latest)
 [![Number of PyPI downloads](https://img.shields.io/pypi/dm/textblob-de.svg)](https://pypi.python.org/pypi/textblob-de/)
 [![LICENSE info](https://img.shields.io/github/license/markuskiller/textblob-de.svg)](http://choosealicense.com/licenses/mit/)
 
@@ -18,7 +18,6 @@ for details.
 Features
 --------
 
--   **NEW:** Works with Python3.7
 -   All directly accessible `textblob_de` classes (e.g. `Sentence()` or
     `Word()`) are initialized with default models for German
 -   Properties or methods that do not yet work for German raise a
@@ -38,7 +37,6 @@ Features
 -   Polarity detection (`PatternAnalyzer`) - Still **EXPERIMENTAL**,
     does not yet have information on subjectivity
 -   Full `pattern.text.de` API support on Python3
--   Supports Python 2 and 3
 -   See [working features
     overview](http://langui.ch/nlp/python/textblob-de-dev/) for details
 
@@ -60,6 +58,12 @@ Note
 `TextBlob` will be installed/upgraded automatically when running
 `pip install`. The second line (`python -m textblob.download_corpora`)
 downloads/updates nltk corpora and language models used in `TextBlob`.
+
+Note
+
+On Python 3.8, or with `TextBlob` older than 0.19, one more download can
+be necessary. If you get `LookupError: Resource punkt_tab not found`, run
+`python -m nltk.downloader punkt_tab`.
 
 Usage
 -----
@@ -89,9 +93,9 @@ WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen'
 ``` python
 >>> blob = TextBlob("Das Auto ist sehr schön.")
 >>> blob.parse()
-'Das/DT/B-NP/O Auto/NN/I-NP/O ist/VB/B-VP/O sehr/RB/B-ADJP/O schön/JJ/I-ADJP/O'
+'Das/DT/B-NP/O Auto/NN/I-NP/O ist/VB/B-VP/O sehr/RB/B-ADJP/O schön/JJ/I-ADJP/O ././O/O'
 >>> from textblob_de import PatternParser
->>> blob = TextBlobDE("Das ist ein schönes Auto.", parser=PatternParser(pprint=True, lemmata=True))
+>>> blob = TextBlob("Das ist ein schönes Auto.", parser=PatternParser(pprint=True, lemmata=True))
 >>> blob.parse()
       WORD   TAG    CHUNK   ROLE   ID     PNP    LEMMA   
 
@@ -102,7 +106,8 @@ WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen'
       Auto   NN     NP ^    -      -      -      auto    
          .   .      -       -      -      -      .       
 >>> from textblob_de import PatternTagger
->>> blob = TextBlob(text, pos_tagger=PatternTagger(include_punc=True))
+>>> blob = TextBlob("Das Auto ist sehr schön.", pos_tagger=PatternTagger(include_punc=True))
+>>> blob.tags
 [('Das', 'DT'), ('Auto', 'NN'), ('ist', 'VB'), ('sehr', 'RB'), ('schön', 'JJ'), ('.', '.')]
 ```
 
@@ -134,11 +139,6 @@ WordList(['das', 'sein', 'ein', 'hässlich', 'Auto'])
 [('das', 'DT'), ('sein', 'VB'), ('ein', 'DT'), ('hässlich', 'JJ'), ('Auto', 'NN')]
 ```
 
-Note
-
-Make sure that you use unicode strings on Python2 if your input contains
-non-ascii characters (e.g. `word = u"schön"`).
-
 Access to `pattern` API in Python3
 ----------------------------------
 
@@ -166,7 +166,8 @@ Documentation and API Reference
 Requirements
 ------------
 
--   Python &gt;= 2.6 or &gt;= 3.3
+-   Python &gt;= 3.8
+-   [TextBlob](http://textblob.readthedocs.org/en/dev/) &gt;= 0.15.3
 
 TODO
 ----
@@ -185,7 +186,7 @@ License
 -------
 
 MIT licensed. See the bundled
-[LICENSE](https://github.com/markuskiller/textblob-de/blob/master/LICENSE)
+[LICENSE](https://github.com/markuskiller/textblob-de/blob/main/LICENSE)
 file for more details.
 
 Thanks

@@ -6,11 +6,10 @@ textblob-de
 
 Release |version| (:ref:`Changelog`)
 
-`TextBlob`_ is a Python (2 and 3) library for processing textual data. 
+`TextBlob`_ is a Python library for processing textual data. 
 It is being developed by `Steven Loria`_. It provides a simple API for diving into 
 common natural language processing (NLP) tasks such as part-of-speech tagging, 
-noun phrase extraction, sentiment analysis, classification, 
-translation, and more.
+noun phrase extraction, sentiment analysis, classification, and more.
 
 **`textblob-de`** is the **German language extension** for `TextBlob`_.
 
@@ -37,8 +36,6 @@ translation, and more.
         print(sentence.sentiment.polarity)
     # 1.0
     # 0.0
-
-    blob.translate(to="es")  # '" The Blob " hace a su manera ingenua...'
 
 
 For a complete overview of `TextBlob` 's features, see documentation of

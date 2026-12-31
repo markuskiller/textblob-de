@@ -1,0 +1,88 @@
+name: Tests
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  workflow_call:  # used by publish.yml before every upload
+    inputs:
+      ref:
+        description: Commit to build and test. Empty means the commit of the event.
+        type: string
+        default: ""
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build wheel
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+
+  tests:
+    name: Python ${{ matrix.python-version }}, TextBlob ${{ matrix.textblob }}
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        textblob: ["0.17.1", "latest"]
+    env:
+      NLTK_DATA: ${{ github.workspace }}/nltk_data
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Install the built wheel
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install dist/*.whl pytest pynose
+      - name: Pin TextBlob
+        if: matrix.textblob != 'latest'
+        run: python -m pip install "textblob==${{ matrix.textblob }}"
+      - name: Cache NLTK data
+        id: nltk-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: nltk_data
+          key: nltk-data-punkt_tab-wordnet-v1
+      # punkt_tab is enough: NLTK >= 3.9 serves 'tokenizers/punkt/german.pickle'
+      # (requested in textblob_de/tokenizers.py) from punkt_tab and no longer
+      # loads the pickle files of the old 'punkt' package.
+      - name: Download NLTK data
+        if: steps.nltk-cache.outputs.cache-hit != 'true'
+        run: python -m nltk.downloader -d nltk_data punkt_tab wordnet
+      - name: Test the installed wheel, not the checkout
+        run: |
+          rm -rf textblob_de
+          python -m pip list | grep -i -E "textblob|nltk"
+          python -W error::SyntaxWarning -c "import textblob_de; print(textblob_de.__version__)"
+          python -m pytest tests
+          python tests/check_baseline.py
+      - name: Run the tox and Makefile test command (fails if it runs no tests)
+        run: python run_tests.py

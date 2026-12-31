@@ -41,7 +41,6 @@ from collections import defaultdict, namedtuple
 
 from textblob.blob import _initialize_models
 from textblob.decorators import cached_property, requires_nltk_corpus
-from textblob.translate import Translator
 from textblob.utils import lowerstrip
 
 from textblob_de.base import BaseBlob as _BaseBlob
@@ -58,17 +57,19 @@ from textblob_de.sentiments import PatternAnalyzer
 _singularize = pattern_de.inflect.singularize
 _pluralize = pattern_de.inflect.pluralize
 
+_NO_TRANSLATION = (
+    "translate() and detect_language() were removed in textblob-de 0.4.4, "
+    "because TextBlob 0.18 removed the translation service they used.")
+
 
 class Word(unicode):
 
     """A simple word representation.
 
-    Includes methods for inflection, translation, and WordNet
+    Includes methods for inflection and WordNet
     integration.
 
     """
-
-    translator = Translator()
 
     def __new__(cls, string, pos_tag=None):
         """Return a new instance of the class.
@@ -97,24 +98,21 @@ class Word(unicode):
         """Return the plural version of the word as a string."""
         return Word(_pluralize(self.string))
 
-    def translate(self, from_lang=None, to="de"):
-        """Translate the word to another language using Google's Translate API.
+    def translate(self, *args, **kwargs):
+        """Removed in 0.4.4: raises ``NotImplementedError``.
 
-        .. versionadded:: 0.5.0 (``textblob``)
+        Without this method, ``Word("Haus").translate("en")`` would call
+        :meth:`str.translate` and return the word unchanged. A translation
+        table, as for :meth:`str.translate`, is still accepted.
 
         """
-        if from_lang is None:
-            from_lang = self.translator.detect(self.string)
-        return self.translator.translate(self.string,
-                                         from_lang=from_lang, to_lang=to)
+        if len(args) == 1 and not kwargs and not isinstance(args[0], basestring):
+            return super(Word, self).translate(args[0])
+        raise NotImplementedError(_NO_TRANSLATION)
 
     def detect_language(self):
-        """Detect the word's language using Google's Translate API.
-
-        .. versionadded:: 0.5.0 (``textblob``)
-
-        """
-        return self.translator.detect(self.string)
+        """Removed in 0.4.4: raises ``NotImplementedError``."""
+        raise NotImplementedError(_NO_TRANSLATION)
 
     def spellcheck(self):
         """Return a list of (word, confidence) tuples of spelling corrections.
@@ -497,15 +495,22 @@ class BaseBlob(_BaseBlob):
             counts[phrase] += 1
         return counts
 
-    def translate(self, from_lang=None, to="de"):
-        """Translate the blob to another language."""
-        if from_lang is None:
-            from_lang = self.translator.detect(self.string)
-        return self.__class__(
-            self.translator.translate(
-                self.raw,
-                from_lang=from_lang,
-                to_lang=to))
+    def translate(self, *args, **kwargs):
+        """Removed in 0.4.4: raises ``NotImplementedError``.
+
+        Without this method, ``TextBlob`` versions before 0.18 would supply
+        their own ``translate()``, which sends the text to Google.
+
+        """
+        raise NotImplementedError(_NO_TRANSLATION)
+
+    def detect_language(self):
+        """Removed in 0.4.4: raises ``NotImplementedError``.
+
+        See :meth:`translate`.
+
+        """
+        raise NotImplementedError(_NO_TRANSLATION)
 
     def correct(self):
         """Attempt to correct the spelling of a blob.

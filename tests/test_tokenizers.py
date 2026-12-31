@@ -14,14 +14,10 @@ from nose.tools import *  # PEP8 asserts
 
 from textblob_de import NLTKPunktTokenizer, PatternTokenizer
 from textblob_de.tokenizers import WordTokenizer, word_tokenize
-from textblob.compat import PY2
 
 
 def is_generator(obj):
-    if PY2:
-        return hasattr(obj, 'next')
-    else:
-        return hasattr(obj, '__next__')
+    return hasattr(obj, '__next__')
 
 
 class TestNLTKPunktTokenizer(unittest.TestCase):
@@ -191,7 +187,7 @@ class TestPatternTokenizer(unittest.TestCase):
     def setUp(self):
         self.tokenizer = PatternTokenizer()
         self.text = "Heute ist der 3. Mai 2014 und Dr. Meier feiert seinen 43. " \
-            "Geburtstag."
+            "Geburtstag. Er wünscht sich z. B. einen Pullover von Frau v. Stein."
         self.snt1 = "Heute ist der 3 ."
 
     def tearDown(self):
@@ -202,8 +198,7 @@ class TestPatternTokenizer(unittest.TestCase):
                      ['Heute',
                       'ist',
                       'der',
-                      '3',
-                      '.',
+                      '3.',
                       'Mai',
                       '2014',
                       'und',
@@ -214,6 +209,18 @@ class TestPatternTokenizer(unittest.TestCase):
                       '43',
                       '.',
                       'Geburtstag',
+                      '.',
+                      'Er',
+                      'wünscht',
+                      'sich',
+                      'z.',
+                      'B.',
+                      'einen',
+                      'Pullover',
+                      'von',
+                      'Frau',
+                      'v.',
+                      'Stein',
                       '.'])
 
     def test_exclude_punc(self):
@@ -231,12 +238,23 @@ class TestPatternTokenizer(unittest.TestCase):
                       'feiert',
                       'seinen',
                       '43',
-                      'Geburtstag'])
+                      'Geburtstag',
+                      'Er',
+                      'wünscht',
+                      'sich',
+                      'z',
+                      'B',
+                      'einen',
+                      'Pullover',
+                      'von',
+                      'Frau',
+                      'v',
+                      'Stein'])
 
     def test_tokenize_nested(self):
         assert_equal(self.tokenizer.tokenize(self.text, nested=True),
-                     [['Heute', 'ist', 'der', '3', '.'],
-                      ['Mai',
+                     [['Heute', 'ist', 'der', '3.',
+                      'Mai',
                        '2014',
                        'und',
                        'Dr.',
@@ -245,7 +263,9 @@ class TestPatternTokenizer(unittest.TestCase):
                        'seinen',
                        '43',
                        '.'],
-                      ['Geburtstag', '.']])
+                      ['Geburtstag', '.'],
+                      ['Er', 'wünscht', 'sich', 'z.', 'B.', 'einen', 'Pullover', 'von', 'Frau', 'v.', 'Stein', '.']
+                      ])
 
     def test_itokenize(self):
         gen = self.tokenizer.itokenize(self.text)
@@ -255,9 +275,32 @@ class TestPatternTokenizer(unittest.TestCase):
 
     def test_sent_tokenize(self):
         sents = self.tokenizer.sent_tokenize(self.text)
-        assert_equal(sents, ['Heute ist der 3 .',
-                             'Mai 2014 und Dr. Meier feiert seinen 43 .',
-                             'Geburtstag .'])
+        assert_equal(sents, ['Heute ist der 3. Mai 2014 und Dr. Meier feiert seinen 43 .',
+                             'Geburtstag .',
+                             'Er wünscht sich z. B. einen Pullover von Frau v. Stein .'
+                             ])
+
+    def test_ordinals_and_dates_do_not_end_a_sentence(self):
+        # Since 0.4.4, "0." to "31." are abbreviations (0.4.3 split after them).
+        assert_equal(self.tokenizer.sent_tokenize("Heute ist der 3. Mai 2014."),
+                     ['Heute ist der 3. Mai 2014 .'])
+        assert_equal(self.tokenizer.sent_tokenize("Er wohnt im 2. Stock. Sie auch."),
+                     ['Er wohnt im 2. Stock .', 'Sie auch .'])
+
+    def test_sentence_final_number_up_to_31_is_not_split(self):
+        # Known limitation of the ordinals: a sentence that ends in a number
+        # from 0 to 31 runs into the next sentence. Larger numbers are split.
+        assert_equal(self.tokenizer.sent_tokenize("Er ist 3. Sie ist 4."),
+                     ['Er ist 3. Sie ist 4.'])
+        assert_equal(self.tokenizer.sent_tokenize("Er ist 32. Sie ist 40."),
+                     ['Er ist 32 .', 'Sie ist 40 .'])
+
+    def test_legal_abbreviation_at_sentence_end_is_not_split(self):
+        # Same limitation for the abbreviations added in 0.4.4, e.g. "BGBl.".
+        assert_equal(self.tokenizer.sent_tokenize("Das steht im BGBl. Es gilt."),
+                     ['Das steht im BGBl. Es gilt .'])
+        assert_equal(self.tokenizer.sent_tokenize("Das steht im Gesetz. Es gilt."),
+                     ['Das steht im Gesetz .', 'Es gilt .'])
 
     def test_word_tokenize(self):
         tokens = self.tokenizer.word_tokenize(self.snt1)
