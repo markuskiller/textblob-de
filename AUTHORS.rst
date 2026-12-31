@@ -24,6 +24,7 @@ Contributors
 * andrewmfiorillo (Pull Request #18, Support for Python 3.7)
 * anetschka (Pull Request #21, extended list of abbreviations, fixed tests)
 * fmos (Pull Request #25, compatibility with TextBlob >= 0.18)
+* RajK853 (Issue #23, fix for ``tenses()``)
 
 .. _TextBlob: https://textblob.readthedocs.org/
 .. _textblob-de: https://github.com/markuskiller/textblob-de

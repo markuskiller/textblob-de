@@ -1785,7 +1785,8 @@ class Verbs(lazydict):
                     if id2 in a:
                         a.add(id1)
         a = (TENSES[id][:-2] for id in a)
-        a = Tenses(sorted(a))
+        # None sorts first, as on Python 2 (Python 3 cannot compare None with int).
+        a = Tenses(sorted(a, key=lambda t: [(x is not None, x) for x in t]))
         return a
 
     def find_lemma(self, verb):
