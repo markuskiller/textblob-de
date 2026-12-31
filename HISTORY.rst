@@ -1,6 +1,11 @@
 Changelog
 ---------
 
+0.5.0 (unreleased)
+++++++++++++++++++
+
+* ``CONTRIBUTING.rst`` describes how a release is published, and how a release tag is changed
+
 0.4.4 (31/12/2026)
 ++++++++++++++++++
 
