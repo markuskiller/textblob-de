@@ -902,6 +902,22 @@ class WordTest(TestCase):
         assert_equal(self.cat.lower(), "katze")
         assert_equal(self.cat[0:2], 'Ka')
 
+    def test_translate_and_detect_language_are_removed(self):
+        # Removed in 0.4.4. The call must fail on every TextBlob version:
+        # TextBlob < 0.18 has its own translate(), and str has one, too.
+        blob = tb.TextBlobDE("Das ist ein Satz. Das ist noch ein Satz.")
+        for obj in (blob, blob.sentences[0], self.cat):
+            assert_raises(NotImplementedError, obj.detect_language)
+            assert_raises(NotImplementedError, obj.translate)
+            assert_raises(NotImplementedError, obj.translate, "en")
+            assert_raises(NotImplementedError, obj.translate, to="en")
+            assert_raises(NotImplementedError, obj.translate,
+                          from_lang="de", to="en")
+
+    def test_translate_accepts_str_translation_table(self):
+        assert_equal(self.cat.translate(str.maketrans("K", "T")), "Tatze")
+        assert_equal(self.cat.translate({ord("e"): None}), "Katz")
+
     @expected_failure
     def test_spellcheck(self):
         blob = tb.Word("Reschtschreibung")

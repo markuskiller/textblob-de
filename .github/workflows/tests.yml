@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [dev, main, master]
+    branches: [dev, main]
   pull_request:
   workflow_call:  # used by publish.yml before every upload
   workflow_dispatch:
@@ -75,3 +75,5 @@ jobs:
           python -W error::SyntaxWarning -c "import textblob_de; print(textblob_de.__version__)"
           python -m pytest tests
           python tests/check_baseline.py
+      - name: Run the tox and Makefile test command (fails if it runs no tests)
+        run: python run_tests.py

@@ -4,7 +4,7 @@
 * A GitHub pre-release has a pre-release version (e.g. 0.4.4rc1) and goes to
   TestPyPI; a stable release has a final version (e.g. 0.4.4) and goes to PyPI.
 * A pre-release is tagged on the ``dev`` branch, a stable release on the
-  ``main`` (or ``master``) branch.
+  ``main`` branch.
 
 Reads TAG and PRERELEASE from the environment; run from the repository root.
 """
@@ -15,7 +15,7 @@ import sys
 
 from packaging.version import InvalidVersion, Version
 
-BRANCHES = {True: ["dev"], False: ["main", "master"]}
+BRANCHES = {True: ["dev"], False: ["main"]}
 
 
 def package_version(path="textblob_de/__init__.py"):
