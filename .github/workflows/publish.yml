@@ -1,79 +1,80 @@
-name: Publish
-
-# Publishes to PyPI when a GitHub release is published.
-# Manual runs ("Run workflow") publish to TestPyPI only.
+# Publishes textblob-de with PyPI Trusted Publishing (OIDC); no API token is stored.
 #
-# Uses PyPI Trusted Publishing: no API token is stored anywhere.
+#   GitHub pre-release, tagged on dev      ->  TestPyPI
+#   GitHub stable release, tagged on main  ->  PyPI
+#
+# The files that are uploaded are the ones the test workflow built and tested.
+#
 # One-time setup on pypi.org and test.pypi.org (project > Settings > Publishing):
-#   owner: markuskiller, repository: textblob-de,
-#   workflow: publish.yml, environment: pypi (or testpypi)
+#   owner: markuskiller, repository: textblob-de, workflow: publish.yml,
+#   environment: pypi (on pypi.org) or testpypi (on test.pypi.org)
+name: Publish to PyPI and Test PyPI
 
 on:
   release:
     types: [published]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build sdist and wheel
+  check:
+    name: Check tag, version and branch
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Build and check
+      - name: Check the release
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
         run: |
-          python -m pip install --upgrade build twine
-          python -m build
-          python -m twine check --strict dist/*
-      - name: Release tag must match the package version
-        if: github.event_name == 'release'
-        run: |
-          version=$(ls dist/*.tar.gz | sed -E 's#.*/textblob_de-(.*)\.tar\.gz#\1#')
-          tag="${GITHUB_REF_NAME#v}"
-          echo "package version: $version, release tag: $GITHUB_REF_NAME"
-          test "$version" = "$tag"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: dist
-          path: dist/
+          python -m pip install packaging
+          python .github/scripts/check_release.py
+
+  test:
+    name: Build and test
+    uses: ./.github/workflows/tests.yml
 
   testpypi:
     name: Publish to TestPyPI
-    if: github.event_name == 'workflow_dispatch'
-    needs: build
+    if: github.event.release.prerelease
+    needs: [check, test]
     runs-on: ubuntu-24.04
     environment:
       name: testpypi
       url: https://test.pypi.org/project/textblob-de/
     permissions:
-      id-token: write
+      id-token: write  # required for Trusted Publishing
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           repository-url: https://test.pypi.org/legacy/
+          attestations: true
 
   pypi:
     name: Publish to PyPI
-    if: github.event_name == 'release'
-    needs: build
+    if: ${{ !github.event.release.prerelease }}
+    needs: [check, test]
     runs-on: ubuntu-24.04
     environment:
       name: pypi
       url: https://pypi.org/project/textblob-de/
     permissions:
-      id-token: write
+      id-token: write  # required for Trusted Publishing
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          attestations: true
