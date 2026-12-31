@@ -4,6 +4,13 @@
 
 - `CONTRIBUTING.rst` describes how a release is published, and how a
   release tag is changed
+- Tests: `tests/test_golden.py` compares the output on a fixed German
+  text (46 texts, about 275 sentences, written for this project) with
+  `tests/data/golden.json`, which was recorded with release 0.4.4 as
+  installed from PyPI: sentences, tokens, tags, lemmas, noun phrases,
+  parse output and sentiment, and the bundled inflection functions on a
+  word list. `python tests/golden.py --write` regenerates the file. A
+  change that is not meant to alter output must leave it untouched
 
 ## 0.4.4 (31/12/2026)
 

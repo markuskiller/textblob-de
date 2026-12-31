@@ -47,13 +47,17 @@ def main():
     if success and not counter.tests_run:
         print("No tests were run.")
         success = False
-    sys.exit(0) if success else sys.exit(1)
+    # The golden test is a pytest module (fixtures), which pynose cannot run.
+    import pytest
+    golden = pytest.main(["-q", "tests/test_golden.py"])
+    sys.exit(0) if success and golden == 0 else sys.exit(1)
 
 
 def get_argv():
     # --traverse-namespace: without it, pynose finds no tests on Windows. It
     # compares a lower-cased path with a path that has its capitals restored.
-    args = [sys.argv[0], "--traverse-namespace"]
+    # test_golden.py is run with pytest, see main().
+    args = [sys.argv[0], "--traverse-namespace", "--exclude=test_golden"]
     attr_conditions = []  # Use nose's attribselect plugin to filter tests
     if "force-all" in sys.argv:
         # Don't exclude any tests

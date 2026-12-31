@@ -47,3 +47,6 @@ docs/src/_build
 
 # penv version file (platform dependent)
 .python-version
+
+# local, never committed: benchmark bundle, downloaded corpora, scratch files
+.local/
