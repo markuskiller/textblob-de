@@ -1,6 +1,9 @@
 """Checks run before a GitHub release is published to PyPI or TestPyPI.
 
-* The release tag equals the package version (a leading "v" is ignored).
+* The release tag is the package version, character for character (no
+  leading "v"), so that two tags can never stand for the same version.
+* The release tag points to the commit that is checked out, the commit of the
+  release event. A tag that was moved after the release must not be published.
 * A GitHub pre-release has a pre-release version (e.g. 0.4.4rc1) and goes to
   TestPyPI; a stable release has a final version (e.g. 0.4.4) and goes to PyPI.
 * A pre-release is tagged on the ``dev`` branch, a stable release on the
@@ -13,7 +16,7 @@ import re
 import subprocess
 import sys
 
-from packaging.version import InvalidVersion, Version
+from packaging.version import Version
 
 BRANCHES = {True: ["dev"], False: ["main"]}
 
@@ -24,6 +27,13 @@ def package_version(path="textblob_de/__init__.py"):
     if not match:
         sys.exit("Could not find __version__ in %s" % path)
     return match.group(1)
+
+
+def commit(rev):
+    """The commit that rev stands for, or None."""
+    result = subprocess.run(["git", "rev-parse", "-q", "--verify", rev + "^{commit}"],
+                            stdout=subprocess.PIPE, universal_newlines=True)
+    return result.stdout.strip() if result.returncode == 0 else None
 
 
 def on_branch(branch):
@@ -39,12 +49,12 @@ def main():
     prerelease = os.environ["PRERELEASE"].strip().lower() == "true"
     version = package_version()
     errors = []
-    try:
-        if Version(tag[1:] if tag.startswith("v") else tag) != Version(version):
-            errors.append("Release tag %r does not match the package version %r."
-                          % (tag, version))
-    except InvalidVersion:
-        errors.append("Release tag %r is not a valid version." % tag)
+    if tag != version:
+        errors.append("Release tag %r is not the package version %r."
+                      % (tag, version))
+    if commit("refs/tags/" + tag) != commit("HEAD"):
+        errors.append("Release tag %r does not point to the commit of this run "
+                      "(%s). Was the tag moved?" % (tag, commit("HEAD")))
     if Version(version).is_prerelease != prerelease:
         if prerelease:
             errors.append("A GitHub pre-release needs a pre-release version such "
