@@ -83,6 +83,7 @@ include = [
 minversion = "8.0"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
+markers = ["slow: tests that take longer (deselect with -m 'not slow')"]
 
 [tool.ruff]
 line-length = 99
