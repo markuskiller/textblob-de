@@ -39,6 +39,7 @@ from collections import namedtuple
 from pathlib import Path
 from typing import Any
 
+from textblob_de import lexicon_sentiment
 from textblob_de.base import CONTINUOUS, BaseSentimentAnalyzer
 from textblob_de.lemmatizers import PatternParserLemmatizer
 from textblob_de.packages import pattern_de, pattern_text
@@ -309,3 +310,82 @@ class PatternAnalyzer(BaseSentimentAnalyzer):
 
 
 #################### END PATTERN ANALYZER ################################
+
+
+class LexiconAnalyzer(BaseSentimentAnalyzer):
+    """Sentiment analyzer that looks each word up in the lexicon and adds the
+    values. No sentence is parsed: a tweet takes 0.04 to 0.1 ms, where
+    :class:`PatternAnalyzer` takes 2 ms. Emoticons, emoji and negations count.
+    Returns results as a tuple of the form:
+
+    ``(polarity, subjectivity)``
+
+    The polarity is -1.0 .. 1.0, and 0.0 (neutral) if the sum of the values
+    lies inside the threshold. The work is done by the plain functions of
+    :mod:`textblob_de.lexicon_sentiment`, where the method is described.
+
+    The analyzer is not the default of :class:`~textblob_de.blob.TextBlobDE`;
+    pass it to the blob or use it on its own::
+
+        >>> from textblob_de import LexiconAnalyzer, TextBlobDE
+        >>> LexiconAnalyzer().analyze("Das Essen war nicht gut.")
+        Sentiment(polarity=-1.0, subjectivity=0.0)
+        >>> TextBlobDE("Das war ein schöner Abend :-)", analyzer=LexiconAnalyzer()).sentiment
+        Sentiment(polarity=1.0, subjectivity=0.5)
+
+    :param lemmatize: Look a word that has no entry up by its base form
+        (``schönes`` as ``schön``). Default: ``True``.
+    :param negation: A negation (``nicht``, ``kein`` ...) reverses the value of
+        the word after it. Default: ``True``.
+    :param threshold: A sum of values inside ``-threshold .. +threshold`` is
+        reported as 0.0. Default:
+        :data:`textblob_de.lexicon_sentiment.THRESHOLD`.
+
+    .. versionadded:: 0.5.0
+    """
+
+    kind = CONTINUOUS
+    #: Return type declaration
+    RETURN_TYPE = namedtuple(  # type: ignore[name-match]
+        "Sentiment", ["polarity", "subjectivity"]
+    )
+    #: Return type of ``analyze(text, keep_assessments=True)``
+    RETURN_TYPE_ASSESSMENTS = namedtuple(  # type: ignore[name-match]
+        "Sentiment", ["polarity", "subjectivity", "assessments"]
+    )
+
+    def __init__(
+        self,
+        lemmatize: bool = True,
+        negation: bool = True,
+        threshold: float = lexicon_sentiment.THRESHOLD,
+    ) -> None:
+        self.lemmatize = lemmatize
+        self.negation = negation
+        self.threshold = threshold
+
+    def analyze(self, text: str, keep_assessments: bool = False) -> Any:
+        """Return the sentiment as a named tuple of the form:
+        ``Sentiment(polarity, subjectivity)``
+
+        :param str text: A string.
+        :param keep_assessments: Return ``Sentiment(polarity, subjectivity,
+            assessments)``, where ``assessments`` is the list of
+            :meth:`assessments`.
+        """
+        found = self.assessments(text)
+        polarity, subjectivity = lexicon_sentiment.summarize(found, self.threshold)
+        if keep_assessments:
+            return self.RETURN_TYPE_ASSESSMENTS(polarity, subjectivity, found)
+        return self.RETURN_TYPE(polarity, subjectivity)
+
+    def assessments(self, text: str) -> list[lexicon_sentiment.Assessment]:
+        """Return a ``(words, polarity, subjectivity, label)`` tuple for every
+        word, emoticon and emoji of the text that has a value.
+
+        >>> LexiconAnalyzer().assessments("Kein Problem, alles gut :)")
+        [(['Kein', 'Problem'], 1.0, 0.0, None), (['gut'], 1.0, 0.0, None), ([':)'], 1.0, 1.0, 'mood')]
+        """
+        return lexicon_sentiment.assessments(
+            text, lemmatize=self.lemmatize, negation=self.negation
+        )

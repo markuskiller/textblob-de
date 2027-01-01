@@ -21,6 +21,7 @@ __license__ = "MIT"
 
 __all__ = [
     "BlobberDE",
+    "LexiconAnalyzer",
     "NLTKPunktTokenizer",
     "PatternAnalyzer",
     "PatternParser",
@@ -44,6 +45,7 @@ _EXPORTS = {
     "PatternParserLemmatizer": "textblob_de.lemmatizers",
     "PatternParserNPExtractor": "textblob_de.np_extractors",
     "PatternParser": "textblob_de.parsers",
+    "LexiconAnalyzer": "textblob_de.sentiments",
     "PatternAnalyzer": "textblob_de.sentiments",
     "PatternTagger": "textblob_de.taggers",
     "NLTKPunktTokenizer": "textblob_de.tokenizers",
@@ -57,6 +59,7 @@ _SUBMODULES = frozenset(
         "classifiers",
         "ext",
         "lemmatizers",
+        "lexicon_sentiment",
         "np_extractors",
         "packages",
         "parsers",
@@ -84,7 +87,7 @@ if TYPE_CHECKING or sys.version_info >= (3, 15):
     from textblob_de.lemmatizers import PatternParserLemmatizer
     from textblob_de.np_extractors import PatternParserNPExtractor
     from textblob_de.parsers import PatternParser
-    from textblob_de.sentiments import PatternAnalyzer
+    from textblob_de.sentiments import LexiconAnalyzer, PatternAnalyzer
     from textblob_de.taggers import PatternTagger
     from textblob_de.tokenizers import NLTKPunktTokenizer, PatternTokenizer
 
