@@ -13,10 +13,10 @@ uv sync
 Creates `.venv`, installs the package in editable mode and the `dev` dependency group (tests, docs, lint, build). Nothing else is needed before running the tests, except the NLTK data below.
 
 ```
-uv run python -m nltk.downloader punkt_tab wordnet
+uv run python -m nltk.downloader punkt_tab
 ```
 
-The sentence splitter still loads NLTK's `punkt_tab`, and two tests use `wordnet`.
+The sentence splitter still loads NLTK's `punkt_tab`. No other NLTK data is needed.
 
 ## Tests
 
@@ -24,7 +24,10 @@ The sentence splitter still loads NLTK's `punkt_tab`, and two tests use `wordnet
 uv run pytest                       # whole suite
 uv run pytest tests/test_golden.py  # output on the fixed text only
 uv run pytest -k tokeniz            # by name
+uv run pytest -m "not slow"         # without the slow tests
 ```
+
+The tests are plain pytest: `assert`, `pytest.raises`, fixtures, markers. A test that is known to fail carries `@pytest.mark.xfail(strict=True, reason=...)` with the reason written out; there are no skipped tests without one.
 
 `tests/data/golden.json` records the output of the library on a fixed German text. A change that is not meant to alter output must leave it untouched. A change that is meant to alter output regenerates the file in the same pull request and reports what changed:
 
@@ -46,7 +49,7 @@ uv run ruff check
 uv run ruff format --check
 ```
 
-`src/` is clean and formatted. The tests are not yet: the remaining findings (`nose` star imports) disappear when the tests become plain pytest, and the checks then run in CI.
+Both must pass for the whole repository (package, tests, `tools/`, `.github/scripts`, `docs/src/conf.py`); the CI job *Lint and type check* runs them.
 
 ## Type check
 
@@ -68,16 +71,17 @@ uv run python -W error -m compileall -q -f src/textblob_de/ext
 uv run sphinx-build -b html docs/src docs/_build/html
 ```
 
-Open `docs/_build/html/index.html`. Read the Docs builds the published docs from `dev` with `.readthedocs.yaml`.
+Open `docs/_build/html/index.html`. CI builds with `-W` (a warning is an error). Read the Docs builds the published docs from `dev` with `.readthedocs.yaml`.
 
 ## Package build
 
 ```
 uv build
 uv run twine check --strict dist/*
+uv run python tools/check_dist.py
 ```
 
-`dist/` then holds one sdist and one wheel. The version is read from `__version__` in `src/textblob_de/__init__.py`; this is the only place where it is written.
+`dist/` then holds one sdist and one wheel. `tools/check_dist.py` compares the files in both with the expected list; a new module or data file must be added to that list (and a data file to `src/textblob_de/data/LICENSES.md`, which `tests/test_packaging.py` checks). The version is read from `__version__` in `src/textblob_de/__init__.py`; this is the only place where it is written.
 
 ## Preparing a release
 

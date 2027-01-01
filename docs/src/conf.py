@@ -3,6 +3,7 @@
 The pages about the project (README, changelog, authors, contributing) are
 included from the Markdown files in the repository root through MyST.
 """
+
 import datetime
 
 import textblob_de
@@ -10,7 +11,7 @@ import textblob_de
 project = "textblob-de"
 author = "Markus Killer"
 # The year of publication is computed: no hand-written end year.
-copyright = "2014-%d, Markus Killer (https://langui.ch)" % datetime.date.today().year
+copyright = f"2014-{datetime.date.today().year}, Markus Killer (https://langui.ch)"
 version = release = textblob_de.__version__
 
 extensions = [

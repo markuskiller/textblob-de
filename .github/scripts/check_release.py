@@ -11,6 +11,7 @@
 
 Reads TAG and PRERELEASE from the environment; run from the repository root.
 """
+
 import os
 import re
 import subprocess
@@ -25,21 +26,26 @@ def package_version(path="src/textblob_de/__init__.py"):
     with open(path, encoding="utf-8") as fp:
         match = re.search(r"^__version__ = ['\"]([^'\"]+)['\"]", fp.read(), re.M)
     if not match:
-        sys.exit("Could not find __version__ in %s" % path)
+        sys.exit(f"Could not find __version__ in {path}")
     return match.group(1)
 
 
 def commit(rev):
     """The commit that rev stands for, or None."""
-    result = subprocess.run(["git", "rev-parse", "-q", "--verify", rev + "^{commit}"],
-                            stdout=subprocess.PIPE, universal_newlines=True)
+    result = subprocess.run(
+        ["git", "rev-parse", "-q", "--verify", rev + "^{commit}"],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
     return result.stdout.strip() if result.returncode == 0 else None
 
 
 def on_branch(branch):
-    ref = "refs/remotes/origin/%s" % branch
-    if subprocess.call(["git", "rev-parse", "-q", "--verify", ref],
-                       stdout=subprocess.DEVNULL) != 0:
+    ref = f"refs/remotes/origin/{branch}"
+    if (
+        subprocess.call(["git", "rev-parse", "-q", "--verify", ref], stdout=subprocess.DEVNULL)
+        != 0
+    ):
         return False
     return subprocess.call(["git", "merge-base", "--is-ancestor", "HEAD", ref]) == 0
 
@@ -50,31 +56,37 @@ def main():
     version = package_version()
     errors = []
     if tag != version:
-        errors.append("Release tag %r is not the package version %r."
-                      % (tag, version))
+        errors.append(f"Release tag {tag!r} is not the package version {version!r}.")
     if commit("refs/tags/" + tag) != commit("HEAD"):
-        errors.append("Release tag %r does not point to the commit of this run "
-                      "(%s). Was the tag moved?" % (tag, commit("HEAD")))
+        errors.append(
+            "Release tag {!r} does not point to the commit of this run "
+            "({}). Was the tag moved?".format(tag, commit("HEAD"))
+        )
     if Version(version).is_prerelease != prerelease:
         if prerelease:
-            errors.append("A GitHub pre-release needs a pre-release version such "
-                          "as 0.4.4rc1, not %r." % version)
+            errors.append(
+                "A GitHub pre-release needs a pre-release version such "
+                f"as 0.4.4rc1, not {version!r}."
+            )
         else:
-            errors.append("A stable GitHub release needs a final version, not %r. "
-                          "Mark the release as pre-release to publish to TestPyPI."
-                          % version)
+            errors.append(
+                f"A stable GitHub release needs a final version, not {version!r}. "
+                "Mark the release as pre-release to publish to TestPyPI."
+            )
     branches = BRANCHES[prerelease]
     if not any(on_branch(b) for b in branches):
-        errors.append("The tagged commit is not on %s; a %s must be created from "
-                      "that branch." % (" or ".join(branches),
-                                        "pre-release" if prerelease else "stable release"))
+        errors.append(
+            "The tagged commit is not on {}; a {} must be created from that branch.".format(
+                " or ".join(branches), "pre-release" if prerelease else "stable release"
+            )
+        )
     target = "TestPyPI" if prerelease else "PyPI"
     if errors:
-        print("Not publishing %s to %s:" % (version, target))
+        print(f"Not publishing {version} to {target}:")
         for error in errors:
             print("  - " + error)
         return 1
-    print("OK: version %s, tag %s, target %s" % (version, tag, target))
+    print(f"OK: version {version}, tag {tag}, target {target}")
     return 0
 
 

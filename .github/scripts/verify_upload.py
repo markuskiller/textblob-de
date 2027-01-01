@@ -20,6 +20,7 @@ behind after an upload; a file that only one of them lists still counts.
 INDEX is https://pypi.org or https://test.pypi.org. Uses only the standard
 library.
 """
+
 import hashlib
 import json
 import os
@@ -42,7 +43,7 @@ def file_version(name):
     """Version in a file name: name-VERSION.tar.gz or name-VERSION-tags.whl."""
     if name.endswith(WHEEL):
         return name.split("-")[1]
-    return name[:-len(SDIST)].rsplit("-", 1)[1]
+    return name[: -len(SDIST)].rsplit("-", 1)[1]
 
 
 def local_problems(names):
@@ -51,14 +52,14 @@ def local_problems(names):
     for kind, suffix in (("wheel", WHEEL), ("sdist", SDIST)):
         count = len([name for name in names if name.endswith(suffix)])
         if count != 1:
-            found.append("expected one %s, found %d" % (kind, count))
+            found.append(f"expected one {kind}, found {count}")
     others = sorted(name for name in names if not name.endswith((WHEEL, SDIST)))
     if others:
-        found.append("unexpected files: %s" % ", ".join(others))
+        found.append("unexpected files: {}".format(", ".join(others)))
     if not found:
         versions = sorted(set(file_version(name) for name in names))
         if len(versions) != 1:
-            found.append("files of different versions: %s" % ", ".join(versions))
+            found.append("files of different versions: {}".format(", ".join(versions)))
     return found
 
 
@@ -76,7 +77,7 @@ def fetch_json(url, accept="application/json"):
 
 def release_listing(index, version):
     """Files of the version according to the JSON API: {name: sha256}."""
-    data = fetch_json("%s/pypi/%s/%s/json" % (index, PROJECT, version))
+    data = fetch_json(f"{index}/pypi/{PROJECT}/{version}/json")
     if data is None:
         return {}
     return {f["filename"]: f["digests"]["sha256"] for f in data["urls"]}
@@ -84,8 +85,7 @@ def release_listing(index, version):
 
 def simple_listing(index, version):
     """Files of the version according to the simple API (PEP 691)."""
-    data = fetch_json("%s/simple/%s/" % (index, PROJECT),
-                      accept="application/vnd.pypi.simple.v1+json")
+    data = fetch_json(f"{index}/simple/{PROJECT}/", accept="application/vnd.pypi.simple.v1+json")
     listing = {}
     for f in (data or {}).get("files", []):
         name = f["filename"]
@@ -109,11 +109,11 @@ def problems(local, remote, complete=True):
     for name, digest in sorted(local.items()):
         if name not in remote:
             if complete:
-                found.append("%s is not on the index" % name)
+                found.append(f"{name} is not on the index")
         elif remote[name] != digest:
-            found.append("%s differs from the file on the index" % name)
+            found.append(f"{name} differs from the file on the index")
     for name in sorted(set(remote) - set(local)):
-        found.append("%s is on the index, but not in this build" % name)
+        found.append(f"{name} is on the index, but not in this build")
     return found
 
 
@@ -124,7 +124,7 @@ def main(dist_dir, before_upload=False):
     names = sorted(os.listdir(dist_dir))
     found = local_problems(names)
     if found:
-        print("The files in %s are not one build of %s:" % (dist_dir, PROJECT))
+        print(f"The files in {dist_dir} are not one build of {PROJECT}:")
         for problem in found:
             print("  - " + problem)
         return 1
@@ -139,29 +139,32 @@ def main(dist_dir, before_upload=False):
             for label, listing in LISTINGS:
                 remote = listing(index, version)
                 there.update(remote)
-                found.extend("%s (%s)" % (problem, label) for problem
-                             in problems(local, remote, complete=not before_upload))
+                found.extend(
+                    f"{problem} ({label})"
+                    for problem in problems(local, remote, complete=not before_upload)
+                )
         except (OSError, ValueError, KeyError) as error:  # network or JSON trouble: retry
-            found = ["could not read the index: %s" % error]
+            found = [f"could not read the index: {error}"]
             retry = True
         if not found and before_upload:
-            print("OK: %s holds no files of %s %s that differ from this build "
-                  "(%d of %d are already there, unchanged)"
-                  % (index, PROJECT, version, len(there), len(local)))
+            print(
+                f"OK: {index} holds no files of {PROJECT} {version} that differ from this "
+                f"build ({len(there)} of {len(local)} are already there, unchanged)"
+            )
             return 0
         if not found:
-            print("OK: %s holds exactly the %d files of %s %s, with matching SHA-256"
-                  % (index, len(local), PROJECT, version))
+            print(
+                f"OK: {index} holds exactly the {len(local)} files of {PROJECT} {version}, "
+                "with matching SHA-256"
+            )
             return 0
         if not retry or attempt == attempts:
             break
         time.sleep(wait)
     if before_upload:
-        print("Not uploading: %s and this build of %s %s do not fit together:"
-              % (index, PROJECT, version))
+        print(f"Not uploading: {index} and this build of {PROJECT} {version} do not fit together:")
     else:
-        print("%s does not hold exactly the files of this build of %s %s:"
-              % (index, PROJECT, version))
+        print(f"{index} does not hold exactly the files of this build of {PROJECT} {version}:")
     for problem in found:
         print("  - " + problem)
     if before_upload:
@@ -171,5 +174,8 @@ def main(dist_dir, before_upload=False):
 
 if __name__ == "__main__":
     arguments = [arg for arg in sys.argv[1:] if arg != "--before-upload"]
-    sys.exit(main(arguments[0] if arguments else "dist",
-                  before_upload="--before-upload" in sys.argv[1:]))
+    sys.exit(
+        main(
+            arguments[0] if arguments else "dist", before_upload="--before-upload" in sys.argv[1:]
+        )
+    )

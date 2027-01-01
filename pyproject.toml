@@ -46,7 +46,7 @@ Issues = "https://github.com/markuskiller/textblob-de/issues"
 
 # Development dependencies (PEP 735). "uv sync" installs the "dev" group.
 [dependency-groups]
-test = ["pytest>=8", "pynose"] # pynose: tests still import nose.tools
+test = ["pytest>=8"]
 docs = ["sphinx>=8", "sphinx-rtd-theme>=3", "myst-parser>=4"]
 lint = ["ruff>=0.9", "mypy>=1.14"]
 build = ["build", "twine>=6.1", "packaging"]
