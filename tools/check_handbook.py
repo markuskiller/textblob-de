@@ -13,7 +13,8 @@ Then, in each browser:
   the keyboard; with the setting "reduce motion" there is no *Play*;
 * the language switch leads to the same page of the other edition and back;
 * the console of the page "textblob-de in the browser" loads nothing before
-  the click, then installs the wheel of the handbook and answers as the
+  the click, then installs the wheel of the handbook, names the next
+  statement of the first example below the input field and answers as the
   recording does; when the wheel is missing, it says so in one line
   and offers the button again.
 
@@ -259,17 +260,31 @@ def check_console(browser: Any, site: str) -> tuple[float, int]:
     assert watch.hosts <= PACKAGE_SERVERS | {"127.0.0.1"}, watch.hosts
     received = watch.received
 
-    # The first example of the handbook, typed line by line.
+    # The first example of the handbook. The console names the next statement
+    # below the input field; it stays there while something else is typed, and
+    # *Insert* puts it into the field. One statement is typed by hand.
     entry = root.get_by_label("Python input")
     log = root.get_by_role("log")
+    suggestion = root.locator(".console-next-code")
     steps = CASTS["start"]
-    assert entry.input_value() == steps[0]["in"]
+    assert entry.input_value() == steps[0]["in"] == suggestion.text_content()
     assert entry.evaluate("element => element === document.activeElement")
+    assert entry.get_attribute("placeholder") is None
     entry.press("Enter")
-    for step in steps[1:]:
-        entry.fill(step["in"])
+    for number, step in enumerate(steps[1:], start=1):
+        assert suggestion.text_content() == step["in"]
+        entry.press_sequentially("blob")
+        assert suggestion.text_content() == step["in"], "typing removed the suggestion"
+        if number == 2:
+            entry.fill(step["in"])
+        else:
+            root.get_by_role("button", name="Insert").click()
+            assert entry.evaluate("element => element === document.activeElement")
+        assert entry.input_value() == step["in"]
         entry.press("Enter")
     assert log.text_content() == transcript(steps), log.text_content()
+    assert root.get_by_role("button", name="Insert").count() == 0
+    assert "Those were the examples." in (root.locator(".console-next").text_content() or "")
 
     # A statement of several lines: an empty line completes it.
     entry.fill("for n in range(2):")

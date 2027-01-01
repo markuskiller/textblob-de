@@ -6,6 +6,7 @@ by ``tests/test_casts.py``), an example in a docstring of the API reference
 (run here), or one of the few command lines listed below.
 """
 
+import ast
 import doctest
 import importlib
 import json
@@ -188,6 +189,15 @@ def test_the_console_and_the_hand_out_page_load_the_same_python():
     assert '("console.js", {"data-wheel": WHEEL})' in (DOCS / "conf.py").read_text(
         encoding="utf-8"
     )
+
+
+def test_the_console_suggests_the_statements_of_the_first_example():
+    """The list in console.js is the input of the recording "start"."""
+    console = (DOCS / "_static" / "console.js").read_text(encoding="utf-8")
+    block = re.search(r"var EXAMPLE = (\[.*?\]);", console, re.DOTALL)
+    assert block, "console.js has no list EXAMPLE"
+    casts = json.loads((DOCS / "casts.json").read_text(encoding="utf-8"))
+    assert ast.literal_eval(block[1]) == [step["in"] for step in casts["start"]]
 
 
 @pytest.mark.parametrize("edition", EDITIONS)
