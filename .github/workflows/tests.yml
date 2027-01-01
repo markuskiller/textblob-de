@@ -194,7 +194,7 @@ jobs:
         run: uv sync --locked
       - name: The recorded examples of the handbook are up to date
         run: uv run --no-sync python tools/record_casts.py --check
-      - name: Build the handbook, warnings are errors
+      - name: Build both editions of the handbook, warnings are errors
         run: uv run --no-sync python docs/build.py
 
   gate:

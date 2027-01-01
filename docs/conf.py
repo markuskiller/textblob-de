@@ -1,9 +1,8 @@
 """Sphinx configuration of the textblob-de handbook.
 
-One configuration for every edition (a language): the sources are in
-``docs/LANGUAGE``, and an edition other than the English one is built with
-``-D language=...``. ``docs/build.py`` builds them; see there for the layout
-of the result.
+One configuration for both editions: English (``docs/en``) and German
+(``docs/de``, built with ``-D language=de``). ``docs/build.py`` builds both;
+see there for the layout of the result.
 """
 
 import datetime

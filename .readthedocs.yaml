@@ -11,7 +11,8 @@ build:
     install:
       - python -m pip install --upgrade pip
       - python -m pip install --group docs .
-    # The handbook, with warnings as errors; see docs/build.py.
+    # Both editions of the handbook (English, and German in the folder "de"),
+    # with warnings as errors; see docs/build.py.
     build:
       html:
         - python docs/build.py --out $READTHEDOCS_OUTPUT/html

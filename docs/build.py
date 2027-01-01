@@ -5,7 +5,10 @@
 
 Every edition (a language) is built from the same configuration
 (``docs/conf.py``) with warnings as errors: the sources ``docs/LANGUAGE``
-into the folder that ``EDITIONS`` names.
+into the folder that ``EDITIONS`` names. The layout of the result::
+
+    index.html, quickstart.html, ...       English (docs/en)
+    de/index.html, de/quickstart.html ...  German (docs/de), same page names
 
 After the build the script checks what Sphinx does not: that all editions
 have the same pages, that the addresses of the old documentation still exist,
@@ -23,7 +26,7 @@ from urllib.parse import unquote
 
 DOCS = Path(__file__).resolve().parent
 # Language and the folder of its edition in the result ("": the top folder).
-EDITIONS = {"en": ""}
+EDITIONS = {"en": "", "de": "de"}
 # Addresses of the documentation before 0.5.0. They must not disappear:
 # other sites link to them.
 OLD_ADDRESSES = (
