@@ -83,9 +83,9 @@ class TestWordList:
         wl = tb.WordList(["Hund", "Katze", "Büffel"])
         assert wl.pluralize() == tb.WordList(["Hunde", "Katzen", "Büffel"])
 
-    # @pytest.mark.slow
     @pytest.mark.xfail(
         strict=True,
+        raises=AssertionError,  # any other exception is a real failure
         reason="lemma quality: plural nouns are not reduced to the singular "
         "('Hunde' stays 'Hunde'); a better lemmatiser is planned after 0.5.0",
     )
@@ -396,7 +396,8 @@ class TestTextBlobDE:
 
     def test_hash(self):
         assert hash(tb.TextBlobDE("Apfel")) == hash("Apfel")
-        assert hash(tb.TextBlobDE("Apfel")) != hash("Birne")
+        assert hash(tb.TextBlobDE("Apfel")) == hash(tb.TextBlobDE("Apfel"))
+        assert len({tb.TextBlobDE("Apfel"), tb.TextBlobDE("Apfel"), tb.TextBlobDE("Birne")}) == 2
 
     def test_len(self):
         assert len(self.short) == len("Schön ist besser als hässlich.")
@@ -609,12 +610,39 @@ class TestTextBlobDE:
         assert blob.tags[3] == ("Satz", "NN")
         assert "ist/VB/B-VP/O/sein" in blob.parse()
 
+    def test_tags_in_the_universal_tag_set(self):
+        # pattern writes the universal tags with two letters: NN (noun), VB
+        # (verb), JJ (adjective), DT (determiner), PP (preposition). Unlike
+        # the default tag set, it has no tag of its own for names (NNP).
+        text = "Das ist ein schönes Auto. Peter wohnt in Zürich."
+        blob = tb.TextBlobDE(text, pos_tagger=PatternTagger(tagset="universal"))
+        assert blob.tags[:5] == [
+            ("Das", "DT"),
+            ("ist", "VB"),
+            ("ein", "DT"),
+            ("schönes", "JJ"),
+            ("Auto", "NN"),
+        ]
+        assert blob.tags[5] == ("Peter", "NN")
+        assert blob.tags[7:] == [("in", "PP"), ("Zürich", "NN")]
+        default = tb.TextBlobDE(text)
+        assert default.tags[5] == ("Peter", "NNP")
+        assert default.tags[7:] == [("in", "IN"), ("Zürich", "NNP")]
+
     def test_classify(self, classifier):
         blob = tb.TextBlobDE(
             "Dieser Ort ist wunderbar! Mein Vorgesetzter ist schrecklich.", classifier=classifier
         )
-        assert blob.classify() in ("pos", "neg")
         assert [s.classify() for s in blob.sentences] == ["pos", "neg"]
+        # whole blobs with one clear label each
+        assert (
+            tb.TextBlobDE("Dieser Ort ist wunderbar!", classifier=classifier).classify() == "pos"
+        )
+        assert (
+            tb.TextBlobDE("Mein Vorgesetzter ist schrecklich.", classifier=classifier).classify()
+            == "neg"
+        )
+        assert tb.TextBlobDE("Ich liebe dieses Auto.", classifier=classifier).classify() == "pos"
 
     def test_classify_without_classifier(self):
         with pytest.raises(NameError):
