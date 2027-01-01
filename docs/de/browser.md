@@ -30,7 +30,7 @@ In [JupyterLite](https://jupyter.org/try-jupyter/lab/) und anderen Notebooks, di
 %pip install textblob-de
 ```
 
-In einer einfachen Pyodide-Konsole braucht es dafür zwei Zeilen:
+In einer einfachen Pyodide-Konsole und in [WebTigerPython](https://webtigerpython.ethz.ch/) braucht es dafür zwei Zeilen. In WebTigerPython sind es die ersten zwei Zeilen des Programms:
 
 ```python
 import micropip
@@ -38,7 +38,7 @@ import micropip
 await micropip.install("textblob-de")
 ```
 
-Danach funktioniert alles in diesem Handbuch so, wie es dasteht, angefangen mit `from textblob_de import TextBlobDE`. Nötig ist Pyodide 0.28 oder neuer.
+Danach funktioniert alles in diesem Handbuch so, wie es dasteht, angefangen mit `from textblob_de import TextBlobDE`. Nötig ist Pyodide 0.28 oder neuer. Version 0.5.0 wurde in JupyterLite (Python 3.14) und in WebTigerPython (Python 3.13) getestet.
 
 ## Was im Browser anders ist
 
