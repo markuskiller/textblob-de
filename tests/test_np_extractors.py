@@ -14,7 +14,7 @@ class TestPatternParserNPExtractor:
         self.parsed_sentences_expected = [
             "Peter/NNP/B-NP/O hat/VB/B-VP/O ein/DT/B-NP/O "
             "schönes/JJ/I-NP/O Auto/NN/I-NP/O ././O/O",
-            "Er/PRP/B-NP/O wohnt/NN/I-NP/O in/IN/B-PP/B-PNP Zürich/NNP/B-NP/I-PNP ././O/O",
+            "Er/PRP/B-NP/O wohnt/VB/B-VP/O in/IN/B-PP/B-PNP Zürich/NNP/B-NP/I-PNP ././O/O",
             "Seine/PRP$/B-NP/O "
             "zwei/CD/I-NP/O Katzen/NNS/I-NP/O heissen/VB/B-VP/O "
             "Tim/NNP/B-NP/O und/CC/I-NP/O Struppi/NNP/I-NP/O ././O/O",

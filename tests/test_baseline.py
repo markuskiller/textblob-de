@@ -1,4 +1,6 @@
-"""Values shown in the README and kept stable since release 0.4.4."""
+"""Values of the README examples. A change of one of them is a change for every user."""
+
+import pytest
 
 from textblob_de import PatternTagger, TextBlobDE
 
@@ -36,8 +38,11 @@ def test_noun_phrases():
 
 def test_sentiment():
     blob = TextBlobDE(TEXT)
-    assert tuple(blob.sentiment) == (-0.5, 0.0)
     assert tuple(blob.sentences[1].sentiment) == (-1.0, 0.0)
+    # Since 0.5.0 the tagger knows "feiert": its lemma "feiern" is in the sentiment
+    # lexicon (0.7), so the first sentence is positive. The text has the mean of both.
+    assert tuple(blob.sentences[0].sentiment) == (0.7, 0.0)
+    assert tuple(blob.sentiment) == (pytest.approx(-0.15), 0.0)
 
 
 def test_pattern_tagger():

@@ -1,7 +1,7 @@
 """Tests for the bundled ``pattern.text.de`` code in ``textblob_de/ext/_pattern``.
 
-``textblob_de.packages`` prefers an installed ``pattern`` package over the
-bundled copy, so these tests import the bundled module directly.
+The tests import the bundled module directly (``textblob_de.packages`` exports
+the same module as ``pattern_de``).
 """
 
 from textblob_de.ext._pattern.text import de as pattern_de

@@ -182,7 +182,7 @@ class TestSentence:
         assert self.sentence.pos_tags is tagged
         assert tagged == [
             ("Peter", "NNP"),
-            ("mag", "VB"),
+            ("mag", "MD"),
             ("Restaurants", "NN"),
             ("die", "DT"),
             ("belgisches", "JJ"),
