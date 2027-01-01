@@ -84,6 +84,7 @@ SDIST_REQUIRED = {
     "docs/casts.json",
     "docs/en/index.md",
     "tools/record_casts.py",
+    "tools/check_handbook.py",
 }
 SDIST_FORBIDDEN_TOP = {"benchmarks", ".local", ".venv", "dist", ".github"}
 MAX_WHEEL_BYTES = 5 * 1024 * 1024

@@ -27,7 +27,8 @@ DIRECTIVES = {"{cast}", "{toctree}", "{include}", "{literalinclude}", "{eval-rst
 # The only lines that may stand in a code block of a page. They are commands
 # for a shell or a browser notebook, which cannot be recorded at the prompt.
 # The installation in a browser is run by the CI job "Pyodide" (micropip) and,
-# for the hand-out page, by tools/check_browser.py.
+# for the hand-out page and the console, by tools/check_browser.py and
+# tools/check_handbook.py.
 COMMANDS = {
     "console": {
         "pip install -U textblob-de",
@@ -170,6 +171,26 @@ def test_commands_of_the_pages_name_files_that_exist():
         for word in command.split():
             if word.startswith("benchmarks/"):
                 assert (ROOT / word).is_file(), command
+
+
+def test_the_console_and_the_hand_out_page_load_the_same_python():
+    """One Pyodide release and one integrity value, written in two files."""
+    console = (DOCS / "_static" / "console.js").read_text(encoding="utf-8")
+    page = (DOCS / "browser" / "textblob-de-im-browser.html").read_text(encoding="utf-8")
+    for name in ("PYODIDE", "PYODIDE_INTEGRITY"):
+        value = re.search(rf'{name} =\s*"([^"]+)"', console)
+        assert value and f'const {name} = "{value[1]}"' in page, name
+    assert '"textblob-de>=0.5.0"' in console and '"textblob-de>=0.5.0"' in page
+
+
+@pytest.mark.parametrize("edition", EDITIONS)
+def test_the_browser_page_has_the_console(edition):
+    text = (DOCS / edition / "browser.md").read_text(encoding="utf-8")
+    assert text.count('<div class="live-console">') == 1
+    # What the console says before it loads anything is also said on the page.
+    assert "9 MB" in text
+    for server in ("cdn.jsdelivr.net", "pypi.org", "files.pythonhosted.org"):
+        assert server in text
 
 
 def reference_modules() -> list[str]:

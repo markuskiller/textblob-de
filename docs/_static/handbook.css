@@ -122,3 +122,124 @@
     max-height: none;
   }
 }
+
+/* The Python prompt of the page "textblob-de in the browser" (console.js).
+   Before the click: a text and a button. After it: the look of the recorded
+   examples, with an input line. */
+.live-console {
+  margin: 1.25rem 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--sy-c-border, #d0d7de);
+  border-radius: 0.5rem;
+}
+.live-console .console-intro {
+  margin: 0 0 0.75rem;
+}
+.live-console .console-start {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: 0.375rem;
+  background: var(--accent-9, #12a594);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.live-console button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.live-console button:focus-visible,
+.live-console .console-input:focus-visible,
+.live-console .console-log:focus-visible {
+  outline: 2px solid #58a6ff;
+  outline-offset: 1px;
+}
+.live-console .console-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+}
+.live-console .console-status:empty {
+  display: none;
+}
+.live-console .console-error {
+  color: #cf222e;
+  font-weight: 600;
+}
+.live-console.console-open {
+  padding: 0;
+  border-color: #30363d;
+  background: #161b22;
+  color: #e6edf3;
+  overflow: hidden;
+}
+.console-open .console-log,
+.console-open .console-form {
+  font-family: var(--sy-f-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+.console-open .console-log {
+  margin: 0;
+  padding: 0.875rem 1rem 0;
+  min-height: 3rem;
+  max-height: 24rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+.console-open .console-in {
+  color: #e6edf3;
+  font-weight: 600;
+}
+.console-open .console-out {
+  color: #c9d1d9;
+}
+.console-open .console-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.25rem 1rem 0.75rem;
+}
+.console-open .console-prompt {
+  color: #8b949e;
+  white-space: pre;
+}
+.console-open .console-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  resize: none;
+}
+.console-open .console-run {
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid #484f58;
+  border-radius: 0.375rem;
+  background: #21262d;
+  color: #e6edf3;
+  font-family: var(--sy-f-text, sans-serif);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.console-open .console-hint,
+.console-open .console-status {
+  margin: 0;
+  padding: 0.375rem 1rem;
+  border-top: 1px solid #30363d;
+  background: #0d1117;
+  color: #8b949e;
+  font-size: 0.75rem;
+}
+.console-open .console-hint + .console-status {
+  border-top: 0;
+  padding-top: 0;
+}

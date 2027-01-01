@@ -2,13 +2,24 @@
 
 Python can run inside a web browser, with nothing installed on the computer. textblob-de works there as it does on a computer: one line installs it, and no data is downloaded afterwards. This is meant for classes in which the pupils have a browser and nothing else: a tablet, or a school computer on which nothing may be installed.
 
+## Try it here
+
+A Python prompt in this page. It is the prompt of the examples in this handbook: type a line, press Enter, and Python answers.
+
+<div class="live-console"><noscript>The console needs JavaScript.</noscript></div>
+
+- **Nothing is loaded before you press the button.** The button fetches Python for the browser, NLTK, TextBlob and textblob-de: about 9 MB, which takes 4 to 7 seconds on a fast line and longer on a slow one.
+- What you type runs in this tab and is not sent anywhere.
+- Start with `from textblob_de import TextBlobDE`, then try any example of the [quick-start](quickstart.md). *Copy input* under an example copies its lines; paste them here and press Enter.
+- A program that never ends stops this tab. Close the tab and open the page again.
+
 ## A page to hand out
 
 <a href="textblob-de-im-browser.html"><strong>textblob-de im Browser</strong></a> is a single page in German with a program field, a button *Ausführen* and an output field.
 
-- The page loads Python and textblob-de at the first click on the button, not before: about 9 MB, which takes 4 to 7 seconds on a fast line and up to a minute on a slow one. After that every program runs at once.
+- The page loads Python and textblob-de at the first click on the button, not before: about 9 MB, as the console above. After that every program runs at once.
 - The text that a pupil types is not sent anywhere. The program runs in the browser.
-- The page is one file. Save it (right click on the link, *Save link as*) and put it on the learning platform of the school, or send it to the class. It works from any web address. Opened as a file from the disk it works in most browsers too.
+- The page is one file. Save it (right click on the link, *Save link as*) and put it on the learning platform of the school. It works from any web address.
 - It is tested in Chrome, Firefox and Safari's engine with every change to the library.
 
 ## In a browser notebook
@@ -40,7 +51,7 @@ After that, everything in this handbook works as written, beginning with `from t
 
 ## When the school network blocks the download
 
-The page and the notebooks fetch Python and the packages from three servers:
+The console, the page to hand out and the notebooks fetch Python and the packages from three servers:
 
 | Server | What comes from it |
 |---|---|
@@ -48,7 +59,7 @@ The page and the notebooks fetch Python and the packages from three servers:
 | `pypi.org` | the list of files of TextBlob and textblob-de |
 | `files.pythonhosted.org` | TextBlob and textblob-de |
 
-If the page says that a file could not be loaded:
+If the console or the page says that loading failed:
 
 1. Try the page at home or on a phone's connection. If it works there, the school network blocks one of the servers.
 2. Ask the person who runs the school network to allow the three servers. They are the standard servers for Python packages; no account is needed and nothing is sent to them.
