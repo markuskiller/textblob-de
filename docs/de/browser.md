@@ -2,11 +2,22 @@
 
 Python kann in einem Webbrowser laufen, ohne dass auf dem Computer etwas installiert ist. textblob-de arbeitet dort wie auf einem Computer: Eine Zeile installiert es, und danach werden keine Daten mehr heruntergeladen. Gedacht ist das für Klassen, in denen die Schülerinnen und Schüler einen Browser haben und sonst nichts: ein Tablet oder einen Schulcomputer, auf dem nichts installiert werden darf.
 
+## Hier ausprobieren
+
+Eine Python-Eingabe in dieser Seite. Sie ist die Eingabe aus den Beispielen dieses Handbuchs: eine Zeile tippen, die Eingabetaste drücken, und Python antwortet.
+
+<div class="live-console"><noscript>Die Konsole braucht JavaScript.</noscript></div>
+
+- **Vor dem Klick auf den Knopf wird nichts geladen.** Der Knopf holt Python für den Browser, NLTK, TextBlob und textblob-de: etwa 9 MB. Das dauert mit einer schnellen Leitung 4 bis 7 Sekunden, mit einer langsamen länger.
+- Was du eintippst, läuft in diesem Tab und wird nirgendwohin geschickt.
+- Beginne mit `from textblob_de import TextBlobDE` und probier dann ein Beispiel aus dem [Schnellstart](quickstart.md). *Eingabe kopieren* unter einem Beispiel kopiert dessen Zeilen; füg sie hier ein und drücke die Eingabetaste.
+- Ein Programm, das nie endet, hält diesen Tab an. Schliess den Tab und öffne die Seite neu.
+
 ## Eine Seite zum Weitergeben
 
 <a href="textblob-de-im-browser.html"><strong>textblob-de im Browser</strong></a> ist eine einzelne Seite mit einem Programmfeld, einem Knopf *Ausführen* und einem Ausgabefeld.
 
-- Die Seite lädt Python und textblob-de beim ersten Klick auf den Knopf, nicht vorher: etwa 9 MB. Das dauert mit einer schnellen Leitung 4 bis 7 Sekunden, mit einer langsamen länger. Danach läuft jedes Programm sofort.
+- Die Seite lädt Python und textblob-de beim ersten Klick auf den Knopf, nicht vorher: etwa 9 MB, wie die Konsole oben. Danach läuft jedes Programm sofort.
 - Der Text, den jemand eintippt, wird nirgendwohin geschickt. Das Programm läuft im Browser.
 - Die Seite ist eine einzige Datei. Speichere sie (Rechtsklick auf den Link, *Link speichern unter*) und leg sie auf die Lernplattform der Schule. Sie funktioniert von jeder Webadresse aus.
 - Sie wird bei jeder Änderung der Bibliothek in Chrome, in Firefox und mit dem Browserkern von Safari getestet.
@@ -40,7 +51,7 @@ Danach funktioniert alles in diesem Handbuch so, wie es dasteht, angefangen mit 
 
 ## Wenn das Schulnetz den Download sperrt
 
-Die Seite und die Notebooks holen Python und die Pakete von drei Servern:
+Die Konsole, die Seite zum Weitergeben und die Notebooks holen Python und die Pakete von drei Servern:
 
 | Server | Was von dort kommt |
 |---|---|
@@ -48,7 +59,7 @@ Die Seite und die Notebooks holen Python und die Pakete von drei Servern:
 | `pypi.org` | die Liste der Dateien von TextBlob und textblob-de |
 | `files.pythonhosted.org` | TextBlob und textblob-de |
 
-Wenn die Seite meldet, dass eine Datei nicht geladen werden konnte:
+Wenn die Konsole oder die Seite meldet, dass das Laden fehlgeschlagen ist:
 
 1. Probier die Seite zu Hause oder über die Verbindung eines Handys aus. Wenn sie dort läuft, sperrt das Schulnetz einen der Server.
 2. Bitte die Person, die das Schulnetz betreut, die drei Server freizugeben. Es sind die üblichen Server für Python-Pakete; es braucht kein Konto, und es wird nichts an sie geschickt.
