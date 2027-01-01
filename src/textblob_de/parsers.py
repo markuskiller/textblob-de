@@ -32,8 +32,7 @@ PUNCTUATION = string.punctuation
 
 
 class PatternParser(BaseParser):
-
-    '''Parser that uses the implementation in Tom de Smedt's pattern library.
+    """Parser that uses the implementation in Tom de Smedt's pattern library.
     http://www.clips.ua.ac.be/pages/pattern-de#parser
 
 
@@ -49,7 +48,7 @@ class PatternParser(BaseParser):
     :param encoding: (optional) Input string encoding. (Default ``utf-8``)
     :param tagset: (optional) Penn Treebank II (default) or ('penn'|'universal'|'stts').
 
-    '''
+    """
 
     def __init__(
         self,
@@ -60,7 +59,7 @@ class PatternParser(BaseParser):
         chunks: bool = True,
         relations: bool = False,
         lemmata: bool = False,
-        encoding: str = 'utf-8',
+        encoding: str = "utf-8",
         tagset: str | None = None,
     ) -> None:
 
@@ -90,7 +89,7 @@ class PatternParser(BaseParser):
         #: Do not process strings consisting of a single punctuation mark (Issue #4)
         elif text.strip() in PUNCTUATION:
             _sym = text.strip()
-            if _sym in tuple('.?!'):
+            if _sym in tuple(".?!"):
                 _tag = "."
             else:
                 _tag = _sym
@@ -103,13 +102,18 @@ class PatternParser(BaseParser):
         else:
             _tokenized = text
 
-        _parsed = pattern_parse(_tokenized,
-                                # text is tokenized before it is passed on to
-                                # pattern.de.parse
-                                tokenize=False,
-                                tags=self.tags, chunks=self.chunks,
-                                relations=self.relations, lemmata=self.lemmata,
-                                encoding=self.encoding, tagset=self.tagset)
+        _parsed = pattern_parse(
+            _tokenized,
+            # text is tokenized before it is passed on to
+            # pattern.de.parse
+            tokenize=False,
+            tags=self.tags,
+            chunks=self.chunks,
+            relations=self.relations,
+            lemmata=self.lemmata,
+            encoding=self.encoding,
+            tagset=self.tagset,
+        )
         if self.pprint:
             _parsed = pattern_pprint(_parsed)
 
@@ -123,7 +127,7 @@ class PatternParser(BaseParser):
         #: Do not process strings consisting of a single punctuation mark (Issue #4)
         elif text.strip() in PUNCTUATION:
             _sym = text.strip()
-            if _sym in tuple('.?!'):
+            if _sym in tuple(".?!"):
                 _tag = "."
             else:
                 _tag = _sym
@@ -138,13 +142,18 @@ class PatternParser(BaseParser):
 
         print(_tokenized)
 
-        _parsed = pattern_parsetree(_tokenized,
-                                    # text is tokenized before it is passed on
-                                    # to pattern.de.parsetree
-                                    tokenize=False,
-                                    tags=self.tags, chunks=self.chunks,
-                                    relations=self.relations, lemmata=self.lemmata,
-                                    encoding=self.encoding, tagset=self.tagset)
+        _parsed = pattern_parsetree(
+            _tokenized,
+            # text is tokenized before it is passed on
+            # to pattern.de.parsetree
+            tokenize=False,
+            tags=self.tags,
+            chunks=self.chunks,
+            relations=self.relations,
+            lemmata=self.lemmata,
+            encoding=self.encoding,
+            tagset=self.tagset,
+        )
 
         if self.pprint:
             _parsed = pattern_pprint(_parsed)

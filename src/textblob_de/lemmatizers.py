@@ -15,7 +15,6 @@ pattern_parse = pattern_de.parse
 
 
 class PatternParserLemmatizer(BaseLemmatizer):
-
     """Extract lemmas from PatternParser() output.
 
     Very naïve and resource hungry approach:
@@ -50,9 +49,9 @@ class PatternParserLemmatizer(BaseLemmatizer):
                 #: Filter empty tokens from the parser output (Issue #5)
                 #: This only happens if parser input is improperly tokenized
                 #: e.g. if there are empty strings in the list of tokens ['A', '', '.']
-                if t.startswith('/'):
+                if t.startswith("/"):
                     continue
-                w, tag, phrase, role, lemma = t.split('/')
+                w, tag, phrase, role, lemma = t.split("/")
                 # The lexicon uses Swiss spelling: "ss" instead of "ß".
                 lemma = lemma.replace("ß", "ss")
                 # Reverse previous replacement
@@ -64,7 +63,7 @@ class PatternParserLemmatizer(BaseLemmatizer):
                 # Todo: Check if it makes sense to treat '/' as punctuation
                 # (especially for sentiment analysis it might be interesting
                 # to treat it as OR ('oder')).
-                if w in string.punctuation or lemma == '/':
+                if w in string.punctuation or lemma == "/":
                     continue
                 else:
                     lemma = lemma
@@ -86,5 +85,5 @@ class PatternParserLemmatizer(BaseLemmatizer):
         text = text.replace("/", " FORWARDSLASH ")
         _tokenized = " ".join(self.tokenizer.tokenize(text))
         parsed_text = pattern_parse(_tokenized, tokenize=False, lemmata=True)
-        parsed: list[str] = parsed_text.split('\n')
+        parsed: list[str] = parsed_text.split("\n")
         return parsed

@@ -56,11 +56,11 @@ _pluralize = pattern_de.inflect.pluralize
 
 _NO_TRANSLATION = (
     "translate() and detect_language() were removed in textblob-de 0.4.4, "
-    "because TextBlob 0.18 removed the translation service they used.")
+    "because TextBlob 0.18 removed the translation service they used."
+)
 
 
 class Word(str):
-
     """A simple word representation.
 
     Includes methods for inflection and WordNet
@@ -137,7 +137,7 @@ class Word(str):
     @cached_property
     def lemma(self) -> str:
         """Return the lemma of this word using Wordnet's morphy function."""
-        #tag = _penn_to_wordnet(self.pos_tag) if (self.pos_tag is not None) else None
+        # tag = _penn_to_wordnet(self.pos_tag) if (self.pos_tag is not None) else None
         # return self.lemmatize(pos=tag)
         raise NotImplementedError
 
@@ -152,8 +152,8 @@ class Word(str):
 
         """
         # if pos is None:
-        #pos = _wordnet.NOUN
-        #lemmatizer = nltk.stem.WordNetLemmatizer()
+        # pos = _wordnet.NOUN
+        # lemmatizer = nltk.stem.WordNetLemmatizer()
         # return lemmatizer.lemmatize(self.string, pos)
         raise NotImplementedError
 
@@ -212,7 +212,6 @@ class Word(str):
 # Cannot inherit from textblob.blob.WordList, otherwise the
 # properties of Word() will use the English models
 class WordList(list):
-
     """A list-like collection of words."""
 
     def __init__(self, collection: Iterable[str]) -> None:
@@ -230,7 +229,7 @@ class WordList(list):
     def __repr__(self) -> str:
         """Returns a string representation for debugging."""
         class_name = self.__class__.__name__
-        return f'{class_name}({self._collection!r})'
+        return f"{class_name}({self._collection!r})"
 
     def __getitem__(self, key: Any) -> Any:
         """Returns a string at the given index."""
@@ -242,9 +241,7 @@ class WordList(list):
     def __iter__(self) -> Iterator[Word]:
         return iter(self._collection)
 
-    def count(
-        self, strg: str, case_sensitive: bool = False, *args: Any, **kwargs: Any
-    ) -> int:
+    def count(self, strg: str, case_sensitive: bool = False, *args: Any, **kwargs: Any) -> int:
         """Get the count of a word or phrase `s` within this WordList.
 
         :param strg: The string to count.
@@ -252,8 +249,7 @@ class WordList(list):
 
         """
         if not case_sensitive:
-            return [word.lower() for word in self].count(strg.lower(), *args,
-                                                         **kwargs)
+            return [word.lower() for word in self].count(strg.lower(), *args, **kwargs)
         return self._collection.count(strg, *args, **kwargs)  # type: ignore[arg-type]
 
     def append(self, obj: Any) -> None:
@@ -311,8 +307,7 @@ class WordList(list):
 
 
 class BaseBlob(_BaseBlob):
-
-    '''``BaseBlob`` class initialised with German default models:
+    """``BaseBlob`` class initialised with German default models:
 
 
     An abstract base class that all textblob classes will inherit from.
@@ -333,7 +328,7 @@ class BaseBlob(_BaseBlob):
 
     .. versionchanged:: 0.6.0
         ``clean_html`` parameter deprecated, as it was in NLTK.
-    '''
+    """
 
     def __init__(
         self,
@@ -348,24 +343,31 @@ class BaseBlob(_BaseBlob):
     ) -> None:
 
         self.tokenizer = tokenizer if tokenizer is not None else NLTKPunktTokenizer()
-        self.pos_tagger = pos_tagger if pos_tagger is not None else PatternTagger(
-            tokenizer=self.tokenizer)
-        self.np_extractor = np_extractor if np_extractor is not None \
+        self.pos_tagger = (
+            pos_tagger if pos_tagger is not None else PatternTagger(tokenizer=self.tokenizer)
+        )
+        self.np_extractor = (
+            np_extractor
+            if np_extractor is not None
             else PatternParserNPExtractor(tokenizer=self.tokenizer)
-        self.analyzer = analyzer if analyzer is not None \
-            else PatternAnalyzer(tokenizer=self.tokenizer)
-        self.parser = parser if parser is not None \
-            else PatternParser(tokenizer=self.tokenizer)
+        )
+        self.analyzer = (
+            analyzer if analyzer is not None else PatternAnalyzer(tokenizer=self.tokenizer)
+        )
+        self.parser = parser if parser is not None else PatternParser(tokenizer=self.tokenizer)
         self.classifier = classifier
 
         if not isinstance(text, str):
-            raise TypeError('The `text` argument passed to `__init__(text)` '
-                            f'must be a string, not {type(text)}')
+            raise TypeError(
+                "The `text` argument passed to `__init__(text)` "
+                f"must be a string, not {type(text)}"
+            )
         if clean_html:
             raise NotImplementedError(
                 "clean_html has been deprecated. "
                 "To remove HTML markup, use BeautifulSoup's "
-                "get_text() function")
+                "get_text() function"
+            )
         self.raw = self.string = text
         self.stripped = lowerstrip(self.raw, all=True)
         _initialize_models(
@@ -375,7 +377,8 @@ class BaseBlob(_BaseBlob):
             self.np_extractor,
             self.analyzer,
             self.parser,
-            self.classifier)
+            self.classifier,
+        )
 
     @cached_property
     def words(self) -> "WordList":
@@ -386,17 +389,13 @@ class BaseBlob(_BaseBlob):
         :returns: A :class:`WordList <WordList>` of word tokens.
 
         """
-        return WordList(
-            word_tokenize(
-                self.raw,
-                tokenizer=self.tokenizer,
-                include_punc=False))
+        return WordList(word_tokenize(self.raw, tokenizer=self.tokenizer, include_punc=False))
 
     @cached_property
     def tokens(self) -> "WordList":
-        '''Return a list of tokens, using this blob's tokenizer object
+        """Return a list of tokens, using this blob's tokenizer object
         (defaults to :class:`WordTokenizer <textblob.tokenizers.WordTokenizer>`).
-        '''
+        """
         return WordList(self.tokenizer.tokenize(self.raw))
 
     def tokenize(self, tokenizer: Any = None) -> "WordList":
@@ -427,7 +426,7 @@ class BaseBlob(_BaseBlob):
         float within the range [0.0, 1.0] where 0.0 is very objective and 1.0
         is very subjective, and assessments is a list of polarity and
         subjectivity scores for the assessed tokens.
-        
+
         :rtype: namedtuple of the form ``Sentiment(polarity, subjectivity, assessments)``
         """
         raise NotImplementedError
@@ -443,20 +442,24 @@ class BaseBlob(_BaseBlob):
 
     @cached_property
     def subjectivity(self) -> float:
-        '''Return the subjectivity score as a float within the range [0.0, 1.0]
+        """Return the subjectivity score as a float within the range [0.0, 1.0]
         where 0.0 is very objective and 1.0 is very subjective.
 
         :rtype: float
-        '''
+        """
         subjectivity: float = self.sentiment[1]
         return subjectivity
 
     @cached_property
     def noun_phrases(self) -> "WordList":
         """Returns a list of noun phrases for this blob."""
-        return WordList([phrase.strip()
-                         for phrase in self.np_extractor.extract(self.raw)
-                         if len(phrase.split()) > 1])
+        return WordList(
+            [
+                phrase.strip()
+                for phrase in self.np_extractor.extract(self.raw)
+                if len(phrase.split()) > 1
+            ]
+        )
 
     @cached_property
     def pos_tags(self) -> list[tuple[Word, str]]:
@@ -471,10 +474,11 @@ class BaseBlob(_BaseBlob):
         :rtype: list of tuples
 
         """
-        return [(Word(word, pos_tag=t), str(t))
-                for word, t in self.pos_tagger.tag(self.raw)
-                # new keyword PatternTagger(include_punc=False)
-                ]
+        return [
+            (Word(word, pos_tag=t), str(t))
+            for word, t in self.pos_tagger.tag(self.raw)
+            # new keyword PatternTagger(include_punc=False)
+        ]
 
     tags = pos_tags
 
@@ -521,9 +525,9 @@ class BaseBlob(_BaseBlob):
 
         """
         # regex matches: contraction or word or punctuation or whitespace
-        #tokens = nltk.tokenize.regexp_tokenize(self.raw, "\w*('\w*)+|\w+|[^\w\s]|\s")
-        #corrected = (Word(w).correct() for w in tokens)
-        #ret = ''.join(corrected)
+        # tokens = nltk.tokenize.regexp_tokenize(self.raw, "\w*('\w*)+|\w+|[^\w\s]|\s")
+        # corrected = (Word(w).correct() for w in tokens)
+        # ret = ''.join(corrected)
         # return self.__class__(ret)
         raise NotImplementedError
 
@@ -554,8 +558,9 @@ class BaseBlob(_BaseBlob):
         elif isinstance(other, BaseBlob):
             return self.__class__(self.raw + other.raw)
         else:
-            raise TypeError('Operands must be either strings or '
-                            f'{self.__class__.__name__} objects')
+            raise TypeError(
+                f"Operands must be either strings or {self.__class__.__name__} objects"
+            )
 
     def split(self, sep: str | None = None, maxsplit: int = sys.maxsize) -> "WordList":
         """Behaves like the built-in str.split() except returns a
@@ -567,8 +572,7 @@ class BaseBlob(_BaseBlob):
 
 
 class Sentence(BaseBlob):
-
-    '''A sentence within a TextBlob. Inherits from :class:`BaseBlob <BaseBlob>`.
+    """A sentence within a TextBlob. Inherits from :class:`BaseBlob <BaseBlob>`.
 
     :param sentence: A string, the raw sentence.
     :param start_index: An int, the index where this sentence begins
@@ -576,7 +580,7 @@ class Sentence(BaseBlob):
     :param end_index: An int, the index where this sentence ends in
                         a TextBlob. If not given, defaults to the
                         length of the sentence - 1.
-    '''
+    """
 
     def __init__(
         self,
@@ -592,54 +596,53 @@ class Sentence(BaseBlob):
         #: The end index within a textBlob
         self.end = self.end_index = end_index or len(sentence) - 1
 
-    #@cached_property
+    # @cached_property
     # def sentiment(self):
-        #"""Return a tuple of form (polarity, subjectivity ) where polarity
-        # is a float within the range [-1.0, 1.0] and subjectivity is a float
-        # within the range [0.0, 1.0] where 0.0 is very objective and 1.0 is
-        # very subjective.
+    # """Return a tuple of form (polarity, subjectivity ) where polarity
+    # is a float within the range [-1.0, 1.0] and subjectivity is a float
+    # within the range [0.0, 1.0] where 0.0 is very objective and 1.0 is
+    # very subjective.
 
-        #:rtype: tuple of the form ``(polarity, subjectivity)``
-        #"""
-        #_wl = self.words
-        #_lemmas = _wl.lemmatize()
-        #_string = " ".join(_lemmas)
-        # return self.analyzer.analyze(_string)
+    #:rtype: tuple of the form ``(polarity, subjectivity)``
+    # """
+    # _wl = self.words
+    # _lemmas = _wl.lemmatize()
+    # _string = " ".join(_lemmas)
+    # return self.analyzer.analyze(_string)
 
-    #@cached_property
+    # @cached_property
     # def polarity(self):
-        #"""Return the polarity score as a float within the range [-1.0, 1.0]
+    # """Return the polarity score as a float within the range [-1.0, 1.0]
 
-        #:rtype: float
-        #"""
-        # return self.sentiment[0]
+    #:rtype: float
+    # """
+    # return self.sentiment[0]
 
-    #@cached_property
+    # @cached_property
     # def subjectivity(self):
-        #'''Return the subjectivity score as a float within the range [0.0, 1.0]
-        # where 0.0 is very objective and 1.0 is very subjective.
+    #'''Return the subjectivity score as a float within the range [0.0, 1.0]
+    # where 0.0 is very objective and 1.0 is very subjective.
 
-        #:rtype: float
-        #'''
-        # return self.sentiment[1]
+    #:rtype: float
+    #'''
+    # return self.sentiment[1]
 
     @property
     def dict(self) -> Any:
         """The dict representation of this sentence."""
         return {
-            'raw': self.raw,
-            'start_index': self.start_index,
-            'end_index': self.end_index,
-            'stripped': self.stripped,
-            'noun_phrases': self.noun_phrases,
-            'polarity': self.polarity,
-            'subjectivity': self.subjectivity,
+            "raw": self.raw,
+            "start_index": self.start_index,
+            "end_index": self.end_index,
+            "stripped": self.stripped,
+            "noun_phrases": self.noun_phrases,
+            "polarity": self.polarity,
+            "subjectivity": self.subjectivity,
         }
 
 
 class TextBlobDE(BaseBlob):
-
-    '''``TextBlob`` class initialised with German default models:
+    """``TextBlob`` class initialised with German default models:
 
     :param str text: A string.
     :param tokenizer: (optional) A tokenizer instance. If ``None``, defaults to
@@ -653,7 +656,8 @@ class TextBlobDE(BaseBlob):
         :class:`PatternAnalyzer <textblob_de.sentiments.PatternAnalyzer>`.
     :param classifier: (optional) A classifier.
 
-    '''
+    """
+
     @cached_property
     def sentences(self) -> list[Sentence]:
         """Return list of :class:`Sentence <Sentence>` objects."""
@@ -668,8 +672,7 @@ class TextBlobDE(BaseBlob):
         :returns: A :class:`WordList <WordList>` of word tokens.
 
         """
-        return WordList(
-            word_tokenize(self.raw, self.tokenizer, include_punc=False))
+        return WordList(word_tokenize(self.raw, self.tokenizer, include_punc=False))
 
     @property
     def raw_sentences(self) -> list[str]:
@@ -689,7 +692,8 @@ class TextBlobDE(BaseBlob):
         #: adapted from 'textblob.en.sentiments.py'
         #: Return type declaration
         _RETURN_TYPE = namedtuple(  # type: ignore[name-match]
-            'Sentiment', ['polarity', 'subjectivity'])
+            "Sentiment", ["polarity", "subjectivity"]
+        )
         _polarity = 0.0
         _subjectivity = 0.0
         for s in self.sentences:
@@ -712,7 +716,7 @@ class TextBlobDE(BaseBlob):
         float within the range [0.0, 1.0] where 0.0 is very objective and 1.0
         is very subjective, and assessments is a list of polarity and
         subjectivity scores for the assessed tokens.
-        
+
         :rtype: namedtuple of the form ``Sentiment(polarity, subjectivity, assessments)``
         """
         raise NotImplementedError
@@ -728,11 +732,11 @@ class TextBlobDE(BaseBlob):
 
     @cached_property
     def subjectivity(self) -> float:
-        '''Return the subjectivity score as a float within the range [0.0, 1.0]
+        """Return the subjectivity score as a float within the range [0.0, 1.0]
         where 0.0 is very objective and 1.0 is very subjective.
 
         :rtype: float
-        '''
+        """
         subjectivity: float = self.sentiment[1]
         return subjectivity
 
@@ -792,13 +796,13 @@ class TextBlobDE(BaseBlob):
                 pos_tagger=self.pos_tagger,
                 analyzer=self.analyzer,
                 parser=self.parser,
-                classifier=self.classifier)
+                classifier=self.classifier,
+            )
             sentence_objects.append(s)
         return sentence_objects
 
 
 class BlobberDE:
-
     """A factory for TextBlobs that all share the same tagger, tokenizer,
     parser, classifier, and np_extractor.
 
@@ -840,14 +844,18 @@ class BlobberDE:
     ) -> None:
 
         self.tokenizer = tokenizer if tokenizer is not None else NLTKPunktTokenizer()
-        self.pos_tagger = pos_tagger if pos_tagger is not None \
-            else PatternTagger(tokenizer=self.tokenizer)
-        self.np_extractor = np_extractor if np_extractor is not None \
+        self.pos_tagger = (
+            pos_tagger if pos_tagger is not None else PatternTagger(tokenizer=self.tokenizer)
+        )
+        self.np_extractor = (
+            np_extractor
+            if np_extractor is not None
             else PatternParserNPExtractor(tokenizer=self.tokenizer)
-        self.analyzer = analyzer if analyzer is not None \
-            else PatternAnalyzer(tokenizer=self.tokenizer)
-        self.parser = parser if parser is not None \
-            else PatternParser(tokenizer=self.tokenizer)
+        )
+        self.analyzer = (
+            analyzer if analyzer is not None else PatternAnalyzer(tokenizer=self.tokenizer)
+        )
+        self.parser = parser if parser is not None else PatternParser(tokenizer=self.tokenizer)
         self.classifier = classifier
 
         _initialize_models(
@@ -857,7 +865,8 @@ class BlobberDE:
             self.np_extractor,
             self.analyzer,
             self.parser,
-            self.classifier)
+            self.classifier,
+        )
 
     def __call__(self, text: str) -> TextBlobDE:
         """Return a new TextBlob object with this Blobber's ``np_extractor``,
@@ -873,16 +882,17 @@ class BlobberDE:
             np_extractor=self.np_extractor,
             analyzer=self.analyzer,
             parser=self.parser,
-            classifier=self.classifier)
+            classifier=self.classifier,
+        )
 
     def __repr__(self) -> str:
-        classifier_name = self.classifier.__class__.__name__ + \
-            "()" if self.classifier else "None"
+        classifier_name = self.classifier.__class__.__name__ + "()" if self.classifier else "None"
         return (
             f"Blobber(tokenizer={self.tokenizer.__class__.__name__}(), "
             f"pos_tagger={self.pos_tagger.__class__.__name__}(), "
             f"np_extractor={self.np_extractor.__class__.__name__}(), "
             f"analyzer={self.analyzer.__class__.__name__}(), "
-            f"parser={self.parser.__class__.__name__}(), classifier={classifier_name})")
+            f"parser={self.parser.__class__.__name__}(), classifier={classifier_name})"
+        )
 
     __str__ = __repr__

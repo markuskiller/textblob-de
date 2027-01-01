@@ -20,30 +20,31 @@ verbs = pattern_de.inflect.verbs
 _VERB_TABLE = Path(__file__).resolve().parent / "ext" / "_pattern" / "text" / "de" / "de-verbs.txt"
 
 INSIGNIFICANT = [
-    'der',
-    'die',
-    'das',
-    'des',
-    'dem',
-    'ein',
-    'eine',
-    'einer',
-    'einen',
-    'einem',
-    'eines',
-    'welcher',
-    'welche',
-    'welches',
-    'und',
-    'oder',
-    'mich',
-    'dich',
-    'sich',
-    'uns',
-    'euch',
-    'ihnen']
+    "der",
+    "die",
+    "das",
+    "des",
+    "dem",
+    "ein",
+    "eine",
+    "einer",
+    "einen",
+    "einem",
+    "eines",
+    "welcher",
+    "welche",
+    "welches",
+    "und",
+    "oder",
+    "mich",
+    "dich",
+    "sich",
+    "uns",
+    "euch",
+    "ihnen",
+]
 
-START_NEW_NP = ['der', 'des', 'und', 'oder']
+START_NEW_NP = ["der", "des", "und", "oder"]
 
 
 def _get_verb_lexicon() -> defaultdict[str, set[str]]:
@@ -51,19 +52,15 @@ def _get_verb_lexicon() -> defaultdict[str, set[str]]:
 
     with open(_VERB_TABLE, encoding="utf-8") as _vl:
         for line in _vl:
-            verb_lexicon[
-                line[0].lower()] = set(
-                list(
-                    verb_lexicon[
-                        line[0].lower()]) +
-                line.strip().split(','))
+            verb_lexicon[line[0].lower()] = set(
+                list(verb_lexicon[line[0].lower()]) + line.strip().split(",")
+            )
 
     setattr(_get_verb_lexicon, "cached", verb_lexicon)
     return verb_lexicon
 
 
 class PatternParserNPExtractor(BaseNPExtractor):
-
     """Extract noun phrases (NP) from PatternParser() output.
 
     Very naïve and resource hungry approach:
@@ -95,18 +92,19 @@ class PatternParserNPExtractor(BaseNPExtractor):
             tokens = s.split()
             new_np: list[str] = []
             for t in tokens:
-                w, tag, phrase, role = t.split('/')
+                w, tag, phrase, role = t.split("/")
                 # exclude some parser errors (e.g. VB within NP),
                 # extend startswith tuple if necessary
-                if 'NP' in phrase and not self._is_verb(w, tag):
+                if "NP" in phrase and not self._is_verb(w, tag):
                     if len(new_np) > 0 and w.lower() in START_NEW_NP:
                         _extracted.append(" ".join(new_np))
                         new_np = [w]
                     else:
                         # normalize capitalisation of sentence starters, except
                         # for nouns
-                        new_np.append(w.lower() if tokens[0].startswith(w) and
-                                      not tag.startswith('N') else w)
+                        new_np.append(
+                            w.lower() if tokens[0].startswith(w) and not tag.startswith("N") else w
+                        )
                 else:
                     if len(new_np) > 0:
                         _extracted.append(" ".join(new_np))
@@ -158,11 +156,8 @@ class PatternParserNPExtractor(BaseNPExtractor):
             _sentences = sent_tokenize(text, tokenizer=self.tokenizer)
             for s in _sentences:
                 _tokenized.append(" ".join(self.tokenizer.tokenize(s)))
-            parsed_text = pattern_parse(
-                _tokenized,
-                tokenize=False,
-                lemmata=False)
-        parsed: list[str] = parsed_text.split('\n')
+            parsed_text = pattern_parse(_tokenized, tokenize=False, lemmata=False)
+        parsed: list[str] = parsed_text.split("\n")
         return parsed
 
     def _is_verb(self, word_form: str, tag: str) -> bool:
@@ -172,7 +167,7 @@ class PatternParserNPExtractor(BaseNPExtractor):
             return False
         # Morphological analysis leads to too many false positives for
         # adjectives (e.g. an einem -->steilen<-- Hang)
-        if tag in ('JJ'):
+        if tag in ("JJ"):
             return False
         # Does not yet catch cases such as e.g. 'ausgenutzt/NN/B-NP/O'
         infinitive = self.verb_morphology.find_lemma(word_form)

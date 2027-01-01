@@ -54,7 +54,6 @@ _Sentiment = pattern_text.Sentiment
 
 
 class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
-
     def load(self, path: str | None = None) -> None:
         _Sentiment.load(self, path)
         # Map "précaire" to "precaire" (without diacritics, +1% accuracy).
@@ -71,50 +70,51 @@ class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
                     for pos, (p, s, i) in pos.items():
                         self.annotate(w, pos, p, s, i)
 
+
 sentiment = Sentiment(
-            path=str(_LEXICON),
-            synset=None,
-            negations=(
-                "nicht",
-                "ohne",
-                "nie",
-                "nein",
-                "kein",
-                "keiner",
-                "keine",
-                "nichts"),
-            modifiers=("RB", "JJ"),
-            modifier=lambda w: w.endswith("lich"),
-            #tokenizer = _tokenizer,
-            language="de"
-        )
+    path=str(_LEXICON),
+    synset=None,
+    negations=("nicht", "ohne", "nie", "nein", "kein", "keiner", "keine", "nichts"),
+    modifiers=("RB", "JJ"),
+    modifier=lambda w: w.endswith("lich"),
+    # tokenizer = _tokenizer,
+    language="de",
+)
+
 
 def pattern_sentiment(text: str) -> Any:
     return sentiment(text)
+
 
 #################### END SENTIMENT DETECTION ##################################
 
 
 class PatternAnalyzer(BaseSentimentAnalyzer):
-
-    '''Sentiment analyzer that uses the same implementation as the
+    """Sentiment analyzer that uses the same implementation as the
     pattern library. Returns results as a tuple of the form:
 
     ``(polarity, subjectivity)``
-    '''
+    """
+
     #: Enhancement Issue #2
     #: adapted from 'textblob.en.sentiments.py'
     kind = CONTINUOUS
     #: Return type declaration
     RETURN_TYPE = namedtuple(  # type: ignore[name-match]
-        'Sentiment', ['polarity', 'subjectivity'])
+        "Sentiment", ["polarity", "subjectivity"]
+    )
 
-    def __init__(self, tokenizer: Any = None, lemmatizer: Any = None, lemmatize: bool = True) -> None:
+    def __init__(
+        self, tokenizer: Any = None, lemmatizer: Any = None, lemmatize: bool = True
+    ) -> None:
         self.tokenizer = tokenizer if tokenizer is not None else PatternTokenizer()
         self.lemmatize = lemmatize
         if self.lemmatize:
-            self.lemmatizer = lemmatizer if lemmatizer is not None \
+            self.lemmatizer = (
+                lemmatizer
+                if lemmatizer is not None
                 else PatternParserLemmatizer(tokenizer=self.tokenizer)
+            )
 
     def analyze(self, text: str) -> Any:
         """Return the sentiment as a tuple of the form:
@@ -141,5 +141,6 @@ class PatternAnalyzer(BaseSentimentAnalyzer):
         _lemmas = self.lemmatizer.lemmatize(raw)
         # pass to analyzer as a string
         return " ".join([lemma for lemma, t in _lemmas])
+
 
 #################### END PATTERN ANALYZER ################################
