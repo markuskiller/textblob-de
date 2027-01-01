@@ -39,10 +39,17 @@ _MONTHS = (
     "Januar|Jänner|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|"
     "Dezember|Jan|Feb|Mrz|Apr|Jun|Jul|Aug|Sept?|Okt|Nov|Dez"
 )
-# Words after which a number with a full stop is an ordinal ("die 8. Klasse").
+# Words after which a number with a full stop is an ordinal: determiners
+# ("die 8. Klasse", "ein 2. Versuch", "die 1000. Ausgabe") and, unless the
+# number looks like a year, prepositions and "und" ("im 3. Stock", "am 4. und
+# 5. Tag", but "seit 1990." ends a sentence).
+_DETERMINERS = (
+    "der|die|das|den|dem|des|jede[rnms]?|diese[rnms]?|(?:[mds]?ein|ihr|unser|euer)(?:e[rnms]?)?"
+)
+_PREPOSITIONS = "am|im|zum|zur|vom|beim|ins|bis|ab|seit|und"
+_NOT_A_YEAR = r"(?!(?:1\d|20)\d\d\.)"
 _BEFORE_ORDINAL = (
-    "der|die|das|den|dem|des|am|im|zum|zur|vom|beim|ins|bis|ab|seit|und|"
-    "jede[rnms]?|diese[rnms]?|(?:[mds]ein|ihr|unser|euer)(?:e[rnms]?)?"
+    rf"(?:^|[\s(»«„])(?:(?:{_DETERMINERS})\s\d+|(?:{_PREPOSITIONS})\s{_NOT_A_YEAR}\d+)\."
 )
 
 # R8: words that start a sentence when they are capitalised after an
@@ -89,11 +96,11 @@ _R2_NEXT = re.compile(rf"[{_LOWER}]")
 _R2_PREVIOUS = re.compile(rf"(?:[!?…]|\.\.\.)[{_CLOSING}]?$")
 # R3: the previous segment ends in determiner or preposition plus ordinal
 # ("die 8.", "im 1.", "mein 2.") and the next one starts with a capitalised
-# word that can follow an ordinal, i.e. not with an article, pronoun or
-# preposition. (Without this restriction R3 missed more boundaries on
-# held-out text than it repaired.)
-_R3_PREVIOUS = re.compile(rf"(?:^|[\s(»«„])(?:{_BEFORE_ORDINAL})\s\d{{1,3}}\.$", re.IGNORECASE)
-_R3_NEXT = re.compile(rf"(?!(?:{_NOT_AFTER_ORDINAL})\b)[{_UPPER}][{_LOWER}]")
+# word or an acronym ("die 3. UN-Resolution") that can follow an ordinal, i.e.
+# not with an article, pronoun or preposition. (Without this restriction R3
+# missed more boundaries on held-out text than it repaired.)
+_R3_PREVIOUS = re.compile(rf"{_BEFORE_ORDINAL}$", re.IGNORECASE)
+_R3_NEXT = re.compile(rf"(?!(?:{_NOT_AFTER_ORDINAL})\b)[{_UPPER}][{_LOWER}{_UPPER}]")
 # R4: a segment that is nothing but a closing quotation mark.
 # R5: split after an ellipsis (with or without closing quotation mark) when
 # white space and a capital letter or an opening quotation mark follow.
@@ -170,8 +177,14 @@ def _punkt(abbreviations: frozenset[str]) -> Any:
     return PunktSentenceTokenizer(parameters, lang_vars=GermanLanguageVars())
 
 
-def _belongs_to_previous(text: str, previous: tuple[int, int], segment: tuple[int, int]) -> bool:
-    """Rules R1 to R4, R6 and R7: is the segment the rest of the previous sentence?"""
+def _belongs_to_previous(
+    text: str, previous: tuple[int, int], segment: tuple[int, int], realign: bool = True
+) -> bool:
+    """Rules R1 to R4, R6 and R7: is the segment the rest of the previous sentence?
+
+    ``realign`` is the caller's ``realign_boundaries``: without it, a closing
+    quotation mark on its own stays a segment of its own (R4 is off).
+    """
     start, end = segment
     if _R1_NEXT.match(text, start, end):
         return True
@@ -190,13 +203,15 @@ def _belongs_to_previous(text: str, previous: tuple[int, int], segment: tuple[in
             return True
         if _R7_NEXT.match(text, start, end) and _R7_PREVIOUS.search(tail):
             return True
-    return end - start <= 3 and text[start:end].strip() in tuple(_CLOSING)
+    return realign and end - start <= 3 and text[start:end].strip() in tuple(_CLOSING)
 
 
-def _repair(text: str, spans: Iterable[tuple[int, int]]) -> Iterator[tuple[int, int]]:
+def _repair(
+    text: str, spans: Iterable[tuple[int, int]], realign: bool = True
+) -> Iterator[tuple[int, int]]:
     merged: list[tuple[int, int]] = []
     for span in spans:
-        if merged and _belongs_to_previous(text, merged[-1], span):
+        if merged and _belongs_to_previous(text, merged[-1], span, realign):
             merged[-1] = (merged[-1][0], span[1])
         else:
             merged.append(span)
@@ -207,16 +222,21 @@ def _repair(text: str, spans: Iterable[tuple[int, int]]) -> Iterator[tuple[int, 
         yield start, end
 
 
+# Unix, Windows and old Macintosh line ends.
+_LINE_BREAK = re.compile(r"\r\n|\n|\r")
+
+
 def _paragraphs(text: str, newlines: str) -> Iterator[tuple[int, int]]:
     """Spans of the parts of the text that are split independently of each other."""
-    if "\n" not in text:
+    if "\n" not in text and "\r" not in text:
         yield 0, len(text)
         return
     lines = []  # (start, end) of every line, without its line break
     position = 0
-    for line in text.split("\n"):
-        lines.append((position, position + len(line)))
-        position += len(line) + 1
+    for line_break in _LINE_BREAK.finditer(text):
+        lines.append((position, line_break.start()))
+        position = line_break.end()
+    lines.append((position, len(text)))
     limit = 0.0
     if newlines == "auto":
         lengths = sorted(len(text[a:b].strip()) for a, b in lines if text[a:b].strip())
@@ -275,7 +295,8 @@ class SentenceSplitter:
             if not part:
                 continue
             found = punkt.span_tokenize(part, realign_boundaries=realign_boundaries)
-            spans.extend(_repair(text, ((a + start, b + start) for a, b in found if b > a)))
+            shifted = ((a + start, b + start) for a, b in found if b > a)
+            spans.extend(_repair(text, shifted, realign_boundaries))
         return spans
 
     def tokenize(self, text: str, realign_boundaries: bool = True) -> list[str]:
@@ -285,43 +306,59 @@ class SentenceSplitter:
 
 # --- ordinal numbers in the pattern tokenizer -------------------------------
 
-# Stands for the full stop of an ordinal number while pattern's tokenizer runs
-# (a private-use character).
-_ORDINAL_MARK = "\ue000"
-_NUMBER = re.compile(r"(?<![\w.,:/-])\d{1,3}\.(?=\s+(\S{1,16}))")
-_ORDINAL_BEFORE = re.compile(rf"(?:^|[\s(»«„])(?:{_BEFORE_ORDINAL})\s$", re.IGNORECASE)
+# A private-use character stands for the full stop of an ordinal number while
+# pattern's tokenizer runs: the first one that the text does not contain.
+_PRIVATE_USE = range(0xE000, 0xF900)
+_NUMBER = re.compile(r"(?<![\w.,:/-])\d+\.(?=\s+(\S{1,16}))")
 _ORDINAL_AFTER_MONTH = re.compile(rf"(?:{_MONTHS})\b")
 _ORDINAL_AFTER_LOWER = re.compile(rf"[{_LOWER}]")
 
 
-def protect_ordinals(text: str) -> str:
+def _unused_character(text: str) -> str:
+    """A private-use character that is not in the text ("" if there is none)."""
+    used = {character for character in text if ord(character) in _PRIVATE_USE}
+    return next((chr(code) for code in _PRIVATE_USE if chr(code) not in used), "")
+
+
+def protect_ordinals(text: str) -> tuple[str, str]:
     """Mark the full stop of numbers that do not end a sentence.
 
     pattern's tokenizer splits a sentence after every number with a full
     stop. The same rules as in :class:`SentenceSplitter` decide here which
     numbers are ordinals inside a sentence: a number after a determiner or
     preposition and before a capitalised word (R3), a day before the name of
-    a month (R6), and a number before a lower-case word. Use
-    :func:`restore_ordinals` on the result of the tokenizer.
+    a month (R6), and a number before a lower-case word.
+
+    :returns: the text with the marks, and the character used as mark. It is a
+        character that the text does not contain, so :func:`restore_ordinals`
+        changes nothing but the marks. Pass both to that function. The mark
+        is ``""`` if nothing was marked.
     """
-    if _ORDINAL_MARK in text or "." not in text:
-        return text
+    if "." not in text:
+        return text, ""
+    mark_character = _unused_character(text)
+    if not mark_character:
+        return text, ""
 
     def mark(match: re.Match[str]) -> str:
         number, following = match.group(0), match.group(1)
+        short = len(number) <= 4  # up to three digits and the full stop
         keep = (
-            _ORDINAL_AFTER_LOWER.match(following)
+            (short and _ORDINAL_AFTER_LOWER.match(following))
             or (len(number) <= 3 and _ORDINAL_AFTER_MONTH.match(following))
             or (
                 _R3_NEXT.match(following)
-                and _ORDINAL_BEFORE.search(text, max(0, match.start() - _TAIL), match.start())
+                and _R3_PREVIOUS.search(text, max(0, match.start() - _TAIL), match.end())
             )
         )
-        return number[:-1] + _ORDINAL_MARK if keep else number
+        return number[:-1] + mark_character if keep else number
 
-    return _NUMBER.sub(mark, text)
+    protected = _NUMBER.sub(mark, text)
+    return protected, mark_character if protected != text else ""
 
 
-def restore_ordinals(sentences: list[str]) -> list[str]:
+def restore_ordinals(sentences: list[str], mark: str) -> list[str]:
     """Undo :func:`protect_ordinals` in the sentences that pattern's tokenizer returned."""
-    return [sentence.replace(_ORDINAL_MARK, ".") for sentence in sentences]
+    if not mark:
+        return sentences
+    return [sentence.replace(mark, ".") for sentence in sentences]

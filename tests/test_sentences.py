@@ -18,7 +18,8 @@ from textblob_de._sentences import (
     protect_ordinals,
     restore_ordinals,
 )
-from textblob_de.tokenizers import NLTKPunktTokenizer
+from textblob_de.ext._pattern.text import de as pattern_de
+from textblob_de.tokenizers import NLTKPunktTokenizer, PatternTokenizer
 
 # Words that often end a sentence. An abbreviation never ends a sentence, so
 # these must not be in the list although they are abbreviations, too.
@@ -224,6 +225,44 @@ def test_r3_ordinal_after_determiner_or_preposition(split):
     ]
 
 
+@pytest.mark.parametrize("article", ["ein", "eine", "einem", "einen", "einer", "eines", "Ein"])
+def test_r3_ordinal_after_the_indefinite_article(split, article):
+    text = f"Das war {article} 2. Versuch. Er gelang."
+    assert split(text) == [f"Das war {article} 2. Versuch.", "Er gelang."]
+
+
+def test_r3_ordinal_with_more_than_three_digits(split):
+    assert split("Das ist die 1000. Ausgabe der Zeitung. Sie ist dick.") == [
+        "Das ist die 1000. Ausgabe der Zeitung.",
+        "Sie ist dick.",
+    ]
+    assert split("Sie feiern den 12345. Besucher. Er bekommt Blumen.") == [
+        "Sie feiern den 12345. Besucher.",
+        "Er bekommt Blumen.",
+    ]
+
+
+def test_r3_year_after_a_preposition_ends_the_sentence(split):
+    assert split("Das gilt seit 1990. Deutschland ist seither vereint.") == [
+        "Das gilt seit 1990.",
+        "Deutschland ist seither vereint.",
+    ]
+    assert split("Der Vertrag läuft bis 2030. Verlängerungen sind möglich.") == [
+        "Der Vertrag läuft bis 2030.",
+        "Verlängerungen sind möglich.",
+    ]
+
+
+def test_r3_ordinal_before_an_acronym(split):
+    assert split("Die 3. UN-Resolution kam spät. Niemand hielt sich daran.") == [
+        "Die 3. UN-Resolution kam spät.",
+        "Niemand hielt sich daran.",
+    ]
+    assert split("Das ist der 2. EU-Gipfel in diesem Jahr.") == [
+        "Das ist der 2. EU-Gipfel in diesem Jahr."
+    ]
+
+
 def test_r3_not_before_article_pronoun_or_preposition(split):
     assert split("Sie wohnt im 3. Der Lift ist defekt.") == [
         "Sie wohnt im 3.",
@@ -233,6 +272,10 @@ def test_r3_not_before_article_pronoun_or_preposition(split):
         "Von fünf Versuchen gelang der 4.",
         "Wir waren froh.",
     ]
+    assert split("Ich hatte eine 2. Mein Bruder hatte eine 5.") == [
+        "Ich hatte eine 2.",
+        "Mein Bruder hatte eine 5.",
+    ]
 
 
 def test_sentence_final_number(split):
@@ -241,6 +284,14 @@ def test_sentence_final_number(split):
 
 def test_r4_closing_mark_alone(split):
     assert split("»Geh jetzt. « Er ging.") == ["»Geh jetzt. «", "Er ging."]
+
+
+def test_r4_only_when_boundaries_are_realigned():
+    text = "»Geh jetzt. « Er ging."
+    splitter = SentenceSplitter()
+    assert splitter.tokenize(text, realign_boundaries=False) == ["»Geh jetzt.", "« Er ging."]
+    assert list(splitter.span_tokenize(text, realign_boundaries=False)) == [(0, 11), (12, 22)]
+    assert list(splitter.span_tokenize(text)) == [(0, 13), (14, 22)]
 
 
 def test_r5_split_after_ellipsis(split):
@@ -373,6 +424,21 @@ def test_newlines_windows_line_ends():
     ]
 
 
+def test_newlines_old_mac_line_ends():
+    text = "Titel\r\rErster Satz. Zweiter\rSatz."
+    assert NLTKPunktTokenizer().sent_tokenize(text) == [
+        "Titel",
+        "Erster Satz.",
+        "Zweiter\rSatz.",
+    ]
+    assert NLTKPunktTokenizer(newlines="break").sent_tokenize(text) == [
+        "Titel",
+        "Erster Satz.",
+        "Zweiter",
+        "Satz.",
+    ]
+
+
 def test_newlines_unknown_value():
     with pytest.raises(ValueError, match="newlines must be one of"):
         NLTKPunktTokenizer(newlines="paragraph")
@@ -383,14 +449,67 @@ def test_newlines_unknown_value():
 
 def test_protect_and_restore_ordinals():
     text = "Am 3. Mai, im 2. Stock, am 4. und 5. Tag. Er ist 3. Sie ist 4."
-    protected = protect_ordinals(text)
+    protected, mark = protect_ordinals(text)
+    assert len(mark) == 1
+    assert mark not in text
+    assert protected.count(mark) == 4
     assert protected.count(".") == 3  # the full stops of "Tag.", "3." and "4." stay
     assert len(protected) == len(text)
-    assert restore_ordinals([protected]) == [text]
-    assert protect_ordinals("Kein Punkt") == "Kein Punkt"
-    assert protect_ordinals("Version 3.5 und 12.04.2014 bleiben.") == (
-        "Version 3.5 und 12.04.2014 bleiben."
-    )
+    assert restore_ordinals([protected], mark) == [text]
+
+
+def test_protect_ordinals_without_an_ordinal():
+    assert protect_ordinals("Kein Punkt") == ("Kein Punkt", "")
+    text = "Version 3.5 und 12.04.2014 bleiben."
+    assert protect_ordinals(text) == (text, "")
+    assert restore_ordinals([text], "") == [text]
+
+
+def test_protect_ordinals_uses_a_character_that_is_not_in_the_text():
+    """A private-use character of the text itself is never taken for the mark."""
+    text = "Am 3. Mai steht \ue000 neben \ue001."
+    protected, mark = protect_ordinals(text)
+    assert mark == "\ue002"
+    assert protected == "Am 3\ue002 Mai steht \ue000 neben \ue001."
+    assert restore_ordinals([protected], mark) == [text]
+
+
+@pytest.mark.parametrize("tokenizer", [NLTKPunktTokenizer, PatternTokenizer])
+def test_private_use_characters_of_the_text_are_kept(tokenizer):
+    text = "Das Zeichen \ue000 steht im 2. Absatz. Es bleibt dort."
+    sentences = tokenizer().sent_tokenize(text)
+    assert len(sentences) == 2
+    assert "".join(sentences).count("\ue000") == 1
+    assert "2." in sentences[0]
+
+
+def test_pattern_tokenizer_keeps_ordinals():
+    split = PatternTokenizer().sent_tokenize
+    assert split("Das war ein 2. Versuch. Er gelang.") == [
+        "Das war ein 2. Versuch .",
+        "Er gelang .",
+    ]
+    assert split("Das ist die 1000. Ausgabe der Zeitung. Sie ist dick.") == [
+        "Das ist die 1000. Ausgabe der Zeitung .",
+        "Sie ist dick .",
+    ]
+    assert split("Die 3. UN-Resolution kam spät. Niemand hielt sich daran.") == [
+        "Die 3. UN-Resolution kam spät .",
+        "Niemand hielt sich daran .",
+    ]
+    assert split("Das gilt seit 1990. Deutschland ist seither vereint.") == [
+        "Das gilt seit 1990 .",
+        "Deutschland ist seither vereint .",
+    ]
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "cp1252"])
+def test_pattern_parser_takes_bytes(encoding):
+    """pattern's parser accepts byte strings; the ordinals in them are protected, too."""
+    text = "Der 3. März war schön. Größe zählt."
+    expected = ["Der 3. März war schön .", "Größe zählt ."]
+    assert pattern_de.parser.find_tokens(text) == expected
+    assert pattern_de.parser.find_tokens(text.encode(encoding)) == expected
 
 
 # --- no NLTK data, no model -----------------------------------------------------------
