@@ -21,3 +21,4 @@ htmlcov/
 
 # local, never committed: benchmark bundle, downloaded corpora, scratch files
 .local/
+/benchmarks/data/

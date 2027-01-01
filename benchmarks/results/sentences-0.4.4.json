@@ -1,0 +1,82 @@
+{
+ "version": "0.4.4",
+ "sets": {
+  "GSD": {
+   "sentences": 977,
+   "gold": 928,
+   "false_splits": 8,
+   "missed": 124,
+   "f1": 0.924
+  },
+  "HDT": {
+   "sentences": 2000,
+   "gold": 1900,
+   "false_splits": 37,
+   "missed": 349,
+   "f1": 0.889
+  },
+  "PUD": {
+   "sentences": 1000,
+   "gold": 950,
+   "false_splits": 20,
+   "missed": 4,
+   "f1": 0.987
+  },
+  "LIT": {
+   "sentences": 1920,
+   "gold": 1824,
+   "false_splits": 7,
+   "missed": 88,
+   "f1": 0.973
+  },
+  "Dialogue 1 » «": {
+   "sentences": 77,
+   "gold": 73,
+   "false_splits": 17,
+   "missed": 2,
+   "f1": 0.882
+  },
+  "Dialogue 1 „ “": {
+   "sentences": 77,
+   "gold": 73,
+   "false_splits": 17,
+   "missed": 2,
+   "f1": 0.882
+  },
+  "Dialogue 2 » «": {
+   "sentences": 39,
+   "gold": 37,
+   "false_splits": 11,
+   "missed": 0,
+   "f1": 0.871
+  },
+  "Dialogue 2 „ “": {
+   "sentences": 39,
+   "gold": 37,
+   "false_splits": 11,
+   "missed": 0,
+   "f1": 0.871
+  },
+  "Dialogue 1 « »": {
+   "sentences": 77,
+   "gold": 73,
+   "false_splits": 17,
+   "missed": 2,
+   "f1": 0.882
+  },
+  "Dialogue 2 « »": {
+   "sentences": 39,
+   "gold": 37,
+   "false_splits": 11,
+   "missed": 0,
+   "f1": 0.871
+  }
+ },
+ "totals": {
+  "mean_f1": 0.91,
+  "gold": 5712,
+  "false_splits": 100,
+  "missed": 567,
+  "false_splits_all_sets": 128
+ }
+}
