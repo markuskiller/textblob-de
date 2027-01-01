@@ -10,9 +10,9 @@ This page says how often. The figures were measured on published test texts in w
 |---|---|---|---|
 | Sentences | 90 of 100 sentence ends found; 99 of 100 that it sets are right | running text with punctuation | headings, lists, text without final punctuation (see the option [`newlines`](sentences.md)) |
 | Words of a sentence | 97 to 100 | running text | direct speech in German quotation marks (`„Ich`), see [Words](#words) |
-| Tags (word class) | 85 to 89 | counting nouns, verbs, adjectives in a text | a decision about a single word |
-| Tags (exact German tag) | 79 to 83 | | grammar analysis |
-| Base forms | 76 to 78 of 100 nouns, verbs and adjectives | verbs and adjectives in common use | plural nouns, rare words |
+| Tags (word class) | 89 to 92 | counting nouns, verbs, adjectives in a text | a decision about a single word |
+| Tags (exact German tag) | 83 to 87 | | grammar analysis |
+| Base forms | 78 to 80 of 100 nouns, verbs and adjectives | verbs and adjectives in common use | plural nouns, rare words |
 | Sentiment | 45 to 69 of 100 posts (positive, negative or neutral) | comparing groups of texts | a verdict on one text; irony |
 
 ## Sentences
@@ -78,15 +78,15 @@ Measured on 81,763 words of three collections, without punctuation.
 
 | Test text | Exact German tag (STTS) | Word class (11 classes) | Base form of nouns, verbs, adjectives |
 |---|---|---|---|
-| GSD: web, news, reviews | 82.5 (0.4.4: 77.3) | 89.0 (86.1) | 78.2 (74.2) |
-| HDT: computer news | 79.4 (75.6) | 86.9 (84.7) | 75.7 (73.0) |
-| LIT: prose around 1800 | 80.2 (73.8) | 85.5 (83.0) | 77.9 (75.1) |
+| GSD: web, news, reviews | 86.8 (0.4.4: 77.3) | 92.3 (86.1) | 79.8 (74.2) |
+| HDT: computer news | 83.2 (75.6) | 89.8 (84.7) | 77.7 (73.0) |
+| LIT: prose around 1800 | 84.6 (73.8) | 89.2 (83.0) | 79.4 (75.1) |
 
 In words:
 
-- **About one word in eight gets the wrong word class** (a noun is called an adjective), and about one in five the wrong exact tag. Libraries with a trained model, such as spaCy or Stanza, are more accurate and many times larger.
+- **About one word in ten gets the wrong word class** (a noun is called an adjective), and about one in six the wrong exact tag. Libraries with a trained model, such as spaCy or Stanza, are more accurate and many times larger.
 - A count over a whole text (how many nouns, which verbs) is useful. A statement about one word needs a look by a person.
-- **About one base form in four is wrong.** Leaving every word as it is would be right for half of them (50 to 53 in 100), so the rules add about 25 in 100. Verbs and adjectives do best. Plural nouns mostly stay as they are (`Kinder`, `Dächern`).
+- **About one base form in five is wrong.** Leaving every word as it is would be right for half of them (50 to 53 in 100), so the rules add about 27 in 100. Verbs and adjectives do best. Plural nouns mostly stay as they are (`Kinder`, `Dächern`).
 - The tagger reads about 10,000 words per second.
 
 Known mistakes:
@@ -94,7 +94,7 @@ Known mistakes:
 ```{cast} tagging-limits
 ```
 
-- An adjective with an ending that the word list lacks is called a noun (`spannendes`), and a participle at the end of the sentence a particle (`gelesen`).
+- An adjective with an ending that the word list lacks is called a noun (`spannendes`).
 - `pluralize()` and `singularize()` work by rules on the ending: `Buch` becomes `Büche`.
 - The base form of the parser is written in lower case, also for a noun (`hunger`).
 - **With `tagset="stts"` the parser returns the word itself as base form** (`hat`, not `haben`), because its rules for base forms work with the other tag set. Use the default tags when you need base forms.
@@ -109,7 +109,7 @@ The table shows how many posts in 100 get the right one of the three marks, and 
 |---|---|---|---|
 | Always answering "neutral" | 33 (.167) | 69 (.272) | 36 (.175) |
 | 0.4.4, `TextBlobDE(text).sentiment` | 45 (.442) | 47 (.356) | 43 (.384) |
-| 0.5.0, `TextBlobDE(text).sentiment` | 47 (.470) | 45 (.375) | 45 (.421) |
+| 0.5.0, `TextBlobDE(text).sentiment` | 48 (.474) | 45 (.370) | 45 (.416) |
 | 0.5.0, `LexiconAnalyzer().analyze(text)` | 56 (.549) | 47 (.366) | 69 (.633) |
 
 In words:

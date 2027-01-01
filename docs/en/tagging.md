@@ -42,8 +42,8 @@ These methods work with rules about word endings, not with a dictionary.
 ```{cast} tagging-limits
 ```
 
-- **Tags**: `spannendes` is an adjective, `gelesen` a verb. Measured on three collections of German text, the exact tag is right for 79 to 83 words in 100, and the class of word (noun, verb, adjective ...) for 85 to 89 in 100.
-- **Base forms** are right for 76 to 78 in 100 nouns, verbs and adjectives. Half of these words are a base form already; of the words that have to be changed, fewer are right. Plurals with an umlaut (`Dächern`) stay as they are, and a rule can give a form that does not exist (`Büche`).
+- **Tags**: `spannendes` is an adjective, not a noun. Measured on three collections of German text, the exact tag is right for 83 to 87 words in 100, and the class of word (noun, verb, adjective ...) for 89 to 92 in 100.
+- **Base forms** are right for 78 to 80 in 100 nouns, verbs and adjectives. Half of these words are a base form already; of the words that have to be changed, fewer are right. Plurals with an umlaut (`Dächern`) stay as they are, and a rule can give a form that does not exist (`Büche`).
 - With `tagset="stts"` the parser returns the word itself in lower case as its base form (`hat`, not `haben`): its rules for base forms work with the Penn tags.
 
 The figures for each collection are on the page [What the library can and cannot do](limits.md#tags-and-base-forms).

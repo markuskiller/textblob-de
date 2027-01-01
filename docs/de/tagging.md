@@ -42,8 +42,8 @@ Diese Methoden arbeiten mit Regeln zu Wortendungen, nicht mit einem Wörterbuch.
 ```{cast} tagging-limits
 ```
 
-- **Wortarten**: `spannendes` ist ein Adjektiv, `gelesen` ein Verb. Gemessen an drei Sammlungen deutscher Texte stimmt das genaue Tag bei 79 bis 83 von 100 Wörtern und die Wortklasse (Nomen, Verb, Adjektiv ...) bei 85 bis 89 von 100.
-- **Grundformen** stimmen bei 76 bis 78 von 100 Nomen, Verben und Adjektiven. Die Hälfte dieser Wörter steht schon in der Grundform; von den Wörtern, die verändert werden müssen, stimmen weniger. Plurale mit Umlaut (`Dächern`) bleiben, wie sie sind, und eine Regel kann eine Form liefern, die es nicht gibt (`Büche`).
+- **Wortarten**: `spannendes` ist ein Adjektiv und kein Nomen. Gemessen an drei Sammlungen deutscher Texte stimmt das genaue Tag bei 83 bis 87 von 100 Wörtern und die Wortklasse (Nomen, Verb, Adjektiv ...) bei 89 bis 92 von 100.
+- **Grundformen** stimmen bei 78 bis 80 von 100 Nomen, Verben und Adjektiven. Die Hälfte dieser Wörter steht schon in der Grundform; von den Wörtern, die verändert werden müssen, stimmen weniger. Plurale mit Umlaut (`Dächern`) bleiben, wie sie sind, und eine Regel kann eine Form liefern, die es nicht gibt (`Büche`).
 - Mit `tagset="stts"` gibt der Parser das Wort selbst in Kleinschreibung als Grundform zurück (`hat`, nicht `haben`): Seine Regeln für Grundformen arbeiten mit den Penn-Tags.
 
 Die Zahlen für jede Sammlung stehen auf der Seite [Was die Bibliothek kann und was nicht](limits.md#wortarten-und-grundformen).

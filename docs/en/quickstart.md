@@ -59,7 +59,7 @@ Each word comes with a *tag*, a short name for its part of speech:
 | `CC` | conjunction | `und` |
 | `CD` | number | `8.15` |
 
-Look at the result before you use it: `schon` is an adverb, not a preposition, and `Dr.` is not a noun. The tagger is right for about four words in five. [Tags and base forms](tagging.md) tells more.
+Look at the result before you use it: `mit` belongs to the verb here (`mitkommen`) and is not a preposition, and `Dr.` is not a noun. The tagger is right for about five words in six. [Tags and base forms](tagging.md) tells more.
 
 ## Noun phrases
 
@@ -77,7 +77,7 @@ A noun phrase is a noun with the words that belong to it.
 :steps: 13
 ```
 
-`fährt` becomes `fahren` and `wartet` becomes `warten`. `Kommt` stays as it is, because a word with a capital letter is taken for a noun. Base forms are right for about three words in four.
+`fährt` becomes `fahren` and `wartet` becomes `warten`. `Kommt` stays as it is, because a word with a capital letter is taken for a noun. Base forms are right for about four words in five.
 
 ## Sentiment
 

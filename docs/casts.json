@@ -90,7 +90,7 @@
   },
   {
    "in": "sorted({word for word, tag in blob.tags if tag == \"JJ\"})",
-   "out": "['Jeden', 'alte', 'fernen', 'kalt', 'laut']\n"
+   "out": "['alte', 'fernen', 'kalt', 'laut']\n"
   }
  ],
  "classroom-reviews": [
@@ -380,7 +380,7 @@
   },
   {
    "in": "blob.tags",
-   "out": "[('Der', 'DT'), ('Zug', 'NN'), ('nach', 'IN'), ('Bern', 'NNP'), ('fährt', 'VB'), ('um', 'IN'), ('8.15', 'CD'), ('Uhr', 'NN'), ('Am', 'IN'), ('Bahnhof', 'NN'), ('wartet', 'VB'), ('schon', 'IN'), ('Dr.', 'NN'), ('Meier', 'NN'), ('Kommt', 'VB'), ('seine', 'PRP$'), ('Schwester', 'NN'), ('auch', 'RB'), ('mit', 'IN')]\n"
+   "out": "[('Der', 'DT'), ('Zug', 'NN'), ('nach', 'IN'), ('Bern', 'NNP'), ('fährt', 'VB'), ('um', 'IN'), ('8.15', 'CD'), ('Uhr', 'NN'), ('Am', 'IN'), ('Bahnhof', 'NN'), ('wartet', 'VB'), ('schon', 'RB'), ('Dr.', 'NN'), ('Meier', 'NN'), ('Kommt', 'VB'), ('seine', 'PRP$'), ('Schwester', 'NN'), ('auch', 'RB'), ('mit', 'IN')]\n"
   },
   {
    "in": "[word for word, tag in blob.tags if tag == \"NN\"]",
@@ -732,7 +732,7 @@
   },
   {
    "in": "TextBlobDE(\"Anna hat gestern ein spannendes Buch gelesen.\").tags",
-   "out": "[('Anna', 'NN'), ('hat', 'VB'), ('gestern', 'RB'), ('ein', 'DT'), ('spannendes', 'NN'), ('Buch', 'NN'), ('gelesen', 'RP')]\n"
+   "out": "[('Anna', 'NNP'), ('hat', 'VB'), ('gestern', 'RB'), ('ein', 'DT'), ('spannendes', 'NN'), ('Buch', 'NN'), ('gelesen', 'VBN')]\n"
   },
   {
    "in": "TextBlobDE(\"Die Katzen schlafen auf den Dächern.\").words.lemmatize()",

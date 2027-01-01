@@ -59,7 +59,7 @@ Zu jedem Wort gehört ein *Tag*, ein Kürzel für seine Wortart:
 | `CC` | Konjunktion | `und` |
 | `CD` | Zahl | `8.15` |
 
-Schau das Resultat an, bevor du es verwendest: `schon` ist ein Adverb und keine Präposition, und `Dr.` ist kein Nomen. Die Bestimmung stimmt bei etwa vier von fünf Wörtern. Mehr dazu steht unter [Wortarten und Grundformen](tagging.md).
+Schau das Resultat an, bevor du es verwendest: `mit` gehört hier zum Verb (`mitkommen`) und ist keine Präposition, und `Dr.` ist kein Nomen. Die Bestimmung stimmt bei etwa fünf von sechs Wörtern. Mehr dazu steht unter [Wortarten und Grundformen](tagging.md).
 
 ## Nominalphrasen
 
@@ -77,7 +77,7 @@ Eine Nominalphrase ist ein Nomen mit den Wörtern, die zu ihm gehören.
 :steps: 13
 ```
 
-Aus `fährt` wird `fahren`, aus `wartet` wird `warten`. `Kommt` bleibt, wie es ist, weil ein Wort mit Grossbuchstaben für ein Nomen gehalten wird. Die Grundform stimmt bei etwa drei von vier Wörtern.
+Aus `fährt` wird `fahren`, aus `wartet` wird `warten`. `Kommt` bleibt, wie es ist, weil ein Wort mit Grossbuchstaben für ein Nomen gehalten wird. Die Grundform stimmt bei etwa vier von fünf Wörtern.
 
 ## Stimmung
 

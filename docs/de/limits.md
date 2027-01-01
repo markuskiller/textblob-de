@@ -10,9 +10,9 @@ Diese Seite sagt, wie oft. Gemessen wurde an veröffentlichten Testtexten, in de
 |---|---|---|---|
 | Sätze | 90 von 100 Satzenden gefunden; 99 von 100 gesetzten stimmen | Fliesstext mit Satzzeichen | Titel, Listen, Text ohne Schlusszeichen (siehe die Option [`newlines`](sentences.md)) |
 | Wörter eines Satzes | 97 bis 100 | Fliesstext | direkte Rede in deutschen Anführungszeichen (`„Ich`), siehe [Wörter](#wörter) |
-| Wortarten (Wortklasse) | 85 bis 89 | Nomen, Verben, Adjektive eines Textes zählen | eine Aussage über ein einzelnes Wort |
-| Wortarten (genaues deutsches Tag) | 79 bis 83 | | Grammatikanalyse |
-| Grundformen | 76 bis 78 von 100 Nomen, Verben und Adjektiven | gebräuchliche Verben und Adjektive | Nomen im Plural, seltene Wörter |
+| Wortarten (Wortklasse) | 89 bis 92 | Nomen, Verben, Adjektive eines Textes zählen | eine Aussage über ein einzelnes Wort |
+| Wortarten (genaues deutsches Tag) | 83 bis 87 | | Grammatikanalyse |
+| Grundformen | 78 bis 80 von 100 Nomen, Verben und Adjektiven | gebräuchliche Verben und Adjektive | Nomen im Plural, seltene Wörter |
 | Stimmung | 45 bis 69 von 100 Beiträgen (positiv, negativ oder neutral) | Gruppen von Texten vergleichen | ein Urteil über einen einzelnen Text; Ironie |
 
 ## Sätze
@@ -78,15 +78,15 @@ Gemessen an 81'763 Wörtern aus drei Sammlungen, ohne Satzzeichen.
 
 | Testtext | Genaues deutsches Tag (STTS) | Wortklasse (11 Klassen) | Grundform von Nomen, Verben, Adjektiven |
 |---|---|---|---|
-| GSD: Web, Nachrichten, Rezensionen | 82.5 (0.4.4: 77.3) | 89.0 (86.1) | 78.2 (74.2) |
-| HDT: Computernachrichten | 79.4 (75.6) | 86.9 (84.7) | 75.7 (73.0) |
-| LIT: Prosa um 1800 | 80.2 (73.8) | 85.5 (83.0) | 77.9 (75.1) |
+| GSD: Web, Nachrichten, Rezensionen | 86.8 (0.4.4: 77.3) | 92.3 (86.1) | 79.8 (74.2) |
+| HDT: Computernachrichten | 83.2 (75.6) | 89.8 (84.7) | 77.7 (73.0) |
+| LIT: Prosa um 1800 | 84.6 (73.8) | 89.2 (83.0) | 79.4 (75.1) |
 
 In Worten:
 
-- **Etwa jedes achte Wort bekommt die falsche Wortklasse** (ein Nomen gilt als Adjektiv) und etwa jedes fünfte das falsche genaue Tag. Bibliotheken mit einem trainierten Modell, etwa spaCy oder Stanza, sind genauer und um ein Vielfaches grösser.
+- **Etwa jedes zehnte Wort bekommt die falsche Wortklasse** (ein Nomen gilt als Adjektiv) und etwa jedes sechste das falsche genaue Tag. Bibliotheken mit einem trainierten Modell, etwa spaCy oder Stanza, sind genauer und um ein Vielfaches grösser.
 - Eine Zählung über einen ganzen Text (wie viele Nomen, welche Verben) ist brauchbar. Eine Aussage über ein einzelnes Wort braucht den Blick eines Menschen.
-- **Etwa jede vierte Grundform ist falsch.** Jedes Wort zu lassen, wie es ist, wäre bei der Hälfte richtig (50 bis 53 von 100); die Regeln bringen also etwa 25 von 100 dazu. Am besten geht es bei Verben und Adjektiven. Nomen im Plural bleiben meist, wie sie sind (`Kinder`, `Dächern`).
+- **Etwa jede fünfte Grundform ist falsch.** Jedes Wort zu lassen, wie es ist, wäre bei der Hälfte richtig (50 bis 53 von 100); die Regeln bringen also etwa 27 von 100 dazu. Am besten geht es bei Verben und Adjektiven. Nomen im Plural bleiben meist, wie sie sind (`Kinder`, `Dächern`).
 - Die Bestimmung der Wortarten liest etwa 10'000 Wörter pro Sekunde.
 
 Bekannte Fehler:
@@ -94,7 +94,7 @@ Bekannte Fehler:
 ```{cast} tagging-limits
 ```
 
-- Ein Adjektiv mit einer Endung, die in der Wortliste fehlt, gilt als Nomen (`spannendes`), ein Partizip am Satzende als Partikel (`gelesen`).
+- Ein Adjektiv mit einer Endung, die in der Wortliste fehlt, gilt als Nomen (`spannendes`).
 - `pluralize()` und `singularize()` arbeiten mit Regeln zur Endung: Aus `Buch` wird `Büche`.
 - Die Grundform des Parsers ist kleingeschrieben, auch bei einem Nomen (`hunger`).
 - **Mit `tagset="stts"` gibt der Parser das Wort selbst als Grundform zurück** (`hat`, nicht `haben`), weil seine Regeln für Grundformen mit den anderen Tags arbeiten. Nimm die Standard-Tags, wenn du Grundformen brauchst.
@@ -109,7 +109,7 @@ Die Tabelle zeigt, wie viele von 100 Beiträgen die richtige der drei Marken bek
 |---|---|---|---|
 | Immer «neutral» antworten | 33 (.167) | 69 (.272) | 36 (.175) |
 | 0.4.4, `TextBlobDE(text).sentiment` | 45 (.442) | 47 (.356) | 43 (.384) |
-| 0.5.0, `TextBlobDE(text).sentiment` | 47 (.470) | 45 (.375) | 45 (.421) |
+| 0.5.0, `TextBlobDE(text).sentiment` | 48 (.474) | 45 (.370) | 45 (.416) |
 | 0.5.0, `LexiconAnalyzer().analyze(text)` | 56 (.549) | 47 (.366) | 69 (.633) |
 
 In Worten:

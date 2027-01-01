@@ -3,30 +3,30 @@
  "sets": {
   "GSD": {
    "tokens": 13858,
-   "stts": 82.5,
-   "coarse": 89.0,
+   "stts": 86.8,
+   "coarse": 92.3,
    "content_words": 6590,
-   "lemma": 78.2,
+   "lemma": 79.8,
    "unchanged": 51.3,
-   "tokens_per_second": 10399
+   "tokens_per_second": 10965
   },
   "HDT": {
    "tokens": 32895,
-   "stts": 79.4,
-   "coarse": 86.9,
+   "stts": 83.2,
+   "coarse": 89.8,
    "content_words": 14492,
-   "lemma": 75.7,
+   "lemma": 77.7,
    "unchanged": 53.4,
-   "tokens_per_second": 9855
+   "tokens_per_second": 11765
   },
   "LIT": {
    "tokens": 35010,
-   "stts": 80.2,
-   "coarse": 85.5,
+   "stts": 84.6,
+   "coarse": 89.2,
    "content_words": 16496,
-   "lemma": 77.9,
+   "lemma": 79.4,
    "unchanged": 49.6,
-   "tokens_per_second": 11328
+   "tokens_per_second": 14480
   }
  }
 }

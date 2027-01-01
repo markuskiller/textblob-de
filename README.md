@@ -64,7 +64,7 @@ WordList(['Heute', 'ist', 'der', '3.', 'Mai', '2014', 'und', 'Dr.'])
 >>> blob.tags[:6]
 [('Heute', 'RB'), ('ist', 'VB'), ('der', 'DT'), ('3.', 'LS'), ('Mai', 'NN'), ('2014', 'CD')]
 >>> blob.noun_phrases
-WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen', 'meiner Brieftasche'])
+WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen', 'ich nur noch EUR', 'meiner Brieftasche'])
 ```
 
 `noun_phrases` shows only noun phrases that consist of two or more meaningful parts. It is not perfect, but a start (it relies heavily on the accuracy of the parser).

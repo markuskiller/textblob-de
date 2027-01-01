@@ -23,7 +23,7 @@ Go on in the same session. `Counter` counts how often each word occurs:
 
 The most frequent words of nearly every German text are articles, pronouns and `und`. The tags help to count the nouns only.
 
-*To discuss:* `Jeden` is in the list of adjectives. What is it? `sicher` is not in the list: is that a mistake? (Here it says how the ships find the harbour, so it is used as an adverb.) The tagger is right for about four words in five.
+*To discuss:* `sicher` is not in the list: is that a mistake? (Here it says how the ships find the harbour, so it is used as an adverb.) The tagger is right for about five words in six.
 
 ## How long are the sentences?
 
@@ -56,5 +56,5 @@ The first two reviews are clear, the third is neutral. The fourth shows the limi
 ## More
 
 - [Sentiment](sentiment.md) explains what the analyzer counts and what it cannot see.
-- [What the library can and cannot do](limits.md) says how often each result is right. It is worth showing these figures in a course: a program that is right four times in five is useful for counting, and not to be trusted for a single word.
+- [What the library can and cannot do](limits.md) says how often each result is right. It is worth showing these figures in a course: a program that is right five times in six is useful for counting, and not to be trusted for a single word.
 - [The bundled pattern functions](pattern.md) has more on verbs, nouns and adjectives.
