@@ -21,7 +21,7 @@ from packaging.version import Version
 BRANCHES = {True: ["dev"], False: ["main"]}
 
 
-def package_version(path="textblob_de/__init__.py"):
+def package_version(path="src/textblob_de/__init__.py"):
     with open(path, encoding="utf-8") as fp:
         match = re.search(r"^__version__ = ['\"]([^'\"]+)['\"]", fp.read(), re.M)
     if not match:

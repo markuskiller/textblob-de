@@ -1,4 +1,7 @@
-textblob-de includes some vendorized libraries, including parts of pattern.
+textblob-de includes third-party code and data: parts of the pattern library
+(BSD-3-Clause) and the German Polarity Lexicon (Apache-2.0). The file
+textblob_de/data/LICENSES.md lists every bundled data file with its source,
+its licence and whether it was modified.
 
 Pattern License
 ===============
@@ -32,3 +35,16 @@ CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
 LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
 ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
+
+
+German Polarity Lexicon
+=======================
+
+textblob_de/data/de-sentiment.xml is derived from the German Polarity
+Lexicon, version 1.1 (2010-08-01), by Manfred Klenner, Simon Clematide,
+Martin Wiegand and Ronny Peters, licensed under the Apache License,
+Version 2.0. A copy of the licence is in LICENSES/Apache-2.0.txt.
+
+The file was modified: Markus Killer converted the lexicon to the XML format
+of the pattern library in 2014, assigned part-of-speech tags by rule and
+added seven adverbs. The header of the file describes the conversion.
