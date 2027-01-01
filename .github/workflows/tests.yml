@@ -130,7 +130,8 @@ jobs:
       - name: Install the built wheel into Pyodide and run the tests there
         run: node tools/pyodide/run_tests.mjs dist/*.whl
 
-  # The hand-out page docs/browser/textblob-de-im-browser.html in three real
+  # The hand-out page docs/browser/textblob-de-im-browser.html and the built
+  # handbook (player of the examples, language switch, console) in three real
   # browsers, with the built wheel. WebKit is the engine of Safari.
   browsers:
     name: Browser page (Chromium, Firefox, WebKit)
@@ -154,6 +155,8 @@ jobs:
           uv run --no-sync playwright install --with-deps chromium firefox webkit
       - name: Run the page in each browser
         run: uv run --no-sync python tools/check_browser.py
+      - name: Check the handbook in each browser
+        run: uv run --no-sync python tools/check_handbook.py
 
   lint:
     name: Lint and type check
