@@ -79,8 +79,10 @@ SDIST_REQUIRED = {
     "src/textblob_de/data/de-sentiment.xml",
     "tests/test_golden.py",
     "tests/data/golden.json",
-    "docs/src/conf.py",
+    "docs/conf.py",
+    "docs/build.py",
     "docs/casts.json",
+    "docs/en/index.md",
     "tools/record_casts.py",
 }
 SDIST_FORBIDDEN_TOP = {"benchmarks", ".local", ".venv", "dist", ".github"}

@@ -11,6 +11,7 @@ build:
     install:
       - python -m pip install --upgrade pip
       - python -m pip install --group docs .
-
-sphinx:
-  configuration: docs/src/conf.py
+    # The handbook, with warnings as errors; see docs/build.py.
+    build:
+      html:
+        - python docs/build.py --out $READTHEDOCS_OUTPUT/html
