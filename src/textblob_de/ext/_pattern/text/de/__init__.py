@@ -12,6 +12,7 @@
 ####################################################################################################
 # German linguistical tools using fast regular expressions.
 import os
+import re
 
 try:
     MODULE = os.path.dirname(os.path.realpath(__file__))
@@ -145,16 +146,59 @@ stts = tagset = {
        "Se": ":",    # ;
 }
 
+# textblob-de 0.5.0: auxiliary and modal verbs.
+# In STTS the forms of "sein", "haben" and "werden" are VA.. and the forms of the six
+# modal verbs are VM.., whatever their function in the sentence. The lexicon and the
+# contextual rules follow an older convention: "sein", "haben" and "werden" are VV..
+# as full verbs ("er ist krank") and VA.. only next to a participle. The rules were
+# learned with these tags, so the lexicon keeps them and the class of the verb is set
+# here, after the rules have been applied. Forms are written with "ss", as in the lexicon.
+AUXILIARY_FORMS = frozenset((
+    "sein bin bist ist sind seid war warst waren wart sei seist seiest seien seiet "
+    "wäre wärst wärest wären wärt wäret gewesen "
+    "haben habe hast hat habt hatte hattest hatten hattet hätte hättest hätten hättet "
+    "habest habet gehabt "
+    "werden werde wirst wird werdet wurde wurdest wurden wurdet würde würdest würden "
+    "würdet ward werdest geworden worden"
+).split())
+MODAL_FORMS = frozenset((
+    "dürfen darf darfst dürft durfte durftest durften durftet dürfte dürftest dürften "
+    "dürftet dürfe dürfest dürfet gedurft "
+    "können kann kannst könnt konnte konntest konnten konntet könnte könntest könnten "
+    "könntet könne könnest könnet gekonnt "
+    "mögen mag magst mögt mochte mochtest mochten mochtet möchte möchtest möchten "
+    "möchtet möge mögest möget gemocht "
+    "müssen muss musst müsst musste musstest mussten musstet müsste müsstest müssten "
+    "müsstet müsse müssest müsset gemusst "
+    "sollen soll sollst sollt sollte solltest sollten solltet solle sollest sollet gesollt "
+    "wollen will willst wollt wollte wolltest wollten wolltet wolle wollest wollet gewollt"
+).split())
+
+def verb_class(token, tag):
+    """ Returns the tag with the verb class that STTS gives to the word:
+        ist/VVFIN => VAFIN, kann/VVFIN => VMFIN, gewesen/VVPP => VAPP.
+        Only a word that was tagged as a verb is changed ("sein/PPOSAT" is not).
+    """
+    if tag[:2] in ("VV", "VA", "VM") and tag[2:] in ("FIN", "INF", "PP", "IMP"):
+        form = token.lower().replace(u"ß", "ss")
+        if form in MODAL_FORMS:
+            return "VM" + (tag[2:] if tag[2:] != "IMP" else "FIN")
+        if form in AUXILIARY_FORMS:
+            return "VA" + tag[2:]
+    return tag
+
 def stts2penntreebank(token, tag):
     """ Converts an STTS tag to a Penn Treebank II tag.
         For example: ohne/APPR => ohne/IN
     """
+    tag = verb_class(token, tag)
     return (token, stts.get(tag, tag))
     
 def stts2universal(token, tag):
     """ Converts an STTS tag to a universal tag.
         For example: ohne/APPR => ohne/PREP
     """
+    tag = verb_class(token, tag)
     if tag in ("KON", "KOUI", "KOUS", "KOKOM"):
         return (token, CONJ)
     if tag in ("PTKZU", "PTKNEG", "PTKVZ", "PTKANT"):
@@ -183,6 +227,27 @@ ABBREVIATIONS = set((
     "BGBl.", "ABl.", "Bundesgesetzbl.",
 ))
 
+def verb_lemma_eszett(word, lemma):
+    """ Returns the lemma of a verb form that is written with "ß".
+        textblob-de 0.5.0: the verb table (de-verbs.txt) is written with "ss", so a
+        form with "ß" was never found in it and its lemma was guessed by rule
+        (weißt => weeißen). The form is now also looked up with "ss":
+        - weißt => wissen, aß => essen, ließ => lassen (lemma of the table);
+        - heißt => heißen, schloß => schließen ("ß" is put back after "ie" and after
+          a diphthong, where German never writes "ss");
+        - grüßt => grüßen (the guess kept the stem of the word and only differs
+          from the table in ß/ss: the guess stays).
+    """
+    known = verbs.lemma(word.replace(u"ß", "ss"), parse=False)
+    if known is None:
+        return lemma
+    stem = word.lower()[:word.index(u"ß") + 1]
+    if known == lemma.replace(u"ß", "ss") and lemma.startswith(stem):
+        return lemma
+    return _EI_SS.sub(u"\\1ß", known)
+
+_EI_SS = re.compile(u"(ie|ei|au|eu|äu)ss")
+
 def find_lemmata(tokens):
     """ Annotates the tokens with lemmata for plural nouns and conjugated verbs,
         where each token is a [word, part-of-speech] list.
@@ -195,9 +260,28 @@ def find_lemmata(tokens):
             lemma = singularize(word)
         if pos.startswith(("VB", "MD")):
             lemma = conjugate(word, INFINITIVE) or word
+            if u"ß" in word:
+                lemma = verb_lemma_eszett(word, lemma)
         token.append(lemma.lower())
     return tokens
     
+def sentences(tokens):
+    """ Splits a list of tokens into sentences: a sentence ends with ".", "!" or "?"
+        as a token of its own, and the next one starts with the next token that has
+        a letter or a digit (a quotation mark in between stays with the sentence
+        before it).
+        ["Ich", "bin", ".", "Du", "bist", "."] => [["Ich", "bin", "."], ["Du", "bist", "."]]
+    """
+    found, ended = [[]], False
+    for token in tokens:
+        if ended and any(ch.isalnum() for ch in token):
+            found.append([])
+            ended = False
+        found[-1].append(token)
+        if token in (".", "!", "?"):
+            ended = True
+    return found
+
 class Parser(_Parser):
     
     def find_tokens(self, tokens, **kwargs):
@@ -218,12 +302,18 @@ class Parser(_Parser):
         if kwargs.get("tagset") == UNIVERSAL:
             kwargs.setdefault("map", lambda token, tag: stts2universal(token, tag))
         if kwargs.get("tagset") is STTS:
-            kwargs.setdefault("map", lambda token,tag: (token, tag))
+            kwargs.setdefault("map", lambda token,tag: (token, verb_class(token, tag)))
         # The lexicon uses Swiss spelling: "ss" instead of "ß".
         # We restore the "ß" after parsing.
         tokens_ss = [t.replace(u"ß", "ss") for t in tokens]
-        tokens_ss = _Parser.find_tags(self, tokens_ss, **kwargs)
-        return [[w] + tokens_ss[i][1:] for i, w in enumerate(tokens)]
+        # textblob-de 0.5.0: a list that holds several sentences is tagged sentence
+        # by sentence. The first word of each sentence is then also looked up in lower
+        # case ("Du bist." after another sentence), and the contextual rules no longer
+        # read across the end of a sentence.
+        tagged = []
+        for sentence in sentences(tokens_ss):
+            tagged.extend(_Parser.find_tags(self, sentence, **kwargs))
+        return [[w] + tagged[i][1:] for i, w in enumerate(tokens)]
 
 parser = Parser(
      lexicon = os.path.join(MODULE, "de-lexicon.txt"),

@@ -572,6 +572,8 @@ class Context(lazylist):
                 or (cmd == "nextwd"         and x ==  t[i+1][0]) \
                 or (cmd == "prev1or2wd"     and x in (t[i-1][0], t[i-2][0])) \
                 or (cmd == "next1or2wd"     and x in (t[i+1][0], t[i+2][0])) \
+                or (cmd == "prev1or2or3wd"  and x in (t[i-1][0], t[i-2][0], t[i-3][0])) \
+                or (cmd == "next1or2or3wd"  and x in (t[i+1][0], t[i+2][0], t[i+3][0])) \
                 or (cmd == "prevwdtag"      and x ==  t[i-1][0] and y == t[i-1][1]) \
                 or (cmd == "nextwdtag"      and x ==  t[i+1][0] and y == t[i+1][1]) \
                 or (cmd == "wdprevtag"      and x ==  t[i-1][1] and y == t[i+0][0]) \
