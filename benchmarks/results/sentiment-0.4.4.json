@@ -1,0 +1,31 @@
+{
+ "version": "0.4.4",
+ "analyzer": "pattern",
+ "sets": {
+  "SB10k": {
+   "texts": 870,
+   "macro_f1": 0.442,
+   "accuracy": 0.452,
+   "not_neutral": 400,
+   "failed": 0,
+   "ms_per_text": 83.85
+  },
+  "GermEval": {
+   "texts": 2369,
+   "macro_f1": 0.356,
+   "accuracy": 0.466,
+   "not_neutral": 1100,
+   "failed": 0,
+   "ms_per_text": 93.73
+  },
+  "PotTS": {
+   "texts": 1514,
+   "macro_f1": 0.384,
+   "accuracy": 0.433,
+   "not_neutral": 405,
+   "failed": 0,
+   "ms_per_text": 98.01
+  }
+ },
+ "mean_macro_f1": 0.394
+}

@@ -41,7 +41,7 @@ from typing import Any
 
 from textblob_de.base import CONTINUOUS, BaseSentimentAnalyzer
 from textblob_de.lemmatizers import PatternParserLemmatizer
-from textblob_de.packages import pattern_text
+from textblob_de.packages import pattern_de, pattern_text
 from textblob_de.tokenizers import PatternTokenizer
 
 #################### PATTERN ANALYZER ####################################
@@ -51,24 +51,175 @@ from textblob_de.tokenizers import PatternTokenizer
 _LEXICON = Path(__file__).resolve().parent / "data" / "de-sentiment.xml"
 
 _Sentiment = pattern_text.Sentiment
+EMOTICONS = pattern_text.EMOTICONS
+IRONY = pattern_text.IRONY
+MOOD = pattern_text.MOOD
+PUNCTUATION = pattern_text.PUNCTUATION
+RE_SYNSET = pattern_text.RE_SYNSET
 
 
 class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
+    """The lexicon of :class:`PatternAnalyzer`, with rules for German nouns.
+
+    The bundled ``pattern`` code lower-cases a text before it looks a word up.
+    German nouns are written with a capital letter, in the lexicon too, so
+    that no noun was ever found (0.4.4 and earlier). Four rules differ here:
+
+    * A word is looked up as it is written. A word with a capital letter
+      inside a sentence is a noun (``ein Erfolg``); other words are looked up
+      in lower case first (``erfolgreich``, and ``Schön`` at the start of a
+      sentence).
+    * A word in lower case is also found as a noun (``erfolg`` in a text
+      without capital letters), unless its lower-case spelling is another
+      German word: ``sucht`` is not ``Sucht``, ``trotz`` is not ``Trotz``,
+      ``nichts`` is not ``das Nichts``. The other words are the lower-case
+      words of the tagger lexicon and the forms of the verb table.
+    * An entry with polarity 0 (``Auto``, ``Hund``) counts as an unknown word:
+      it neither lowers the mean nor replaces the value of a word before it.
+      An entry with polarity 0 and an intensity (``viel``, ``kaum``) still
+      changes the value of the word that follows, and counts for nothing when
+      no known word follows.
+    * An adjective before a noun keeps its own value: ``ein hässliches
+      Ereignis`` is two values, not the value of the noun alone.
+    """
+
     def load(self, path: str | None = None) -> None:
         _Sentiment.load(self, path)
-        # Map "précaire" to "precaire" (without diacritics, +1% accuracy).
-        if not path:
-            for w, pos in list(self.items()):
-                w0 = w
-                if not w.endswith(("à", "è", "é", "ê", "ï")):
-                    w = w.replace("à", "a")
-                    w = w.replace("é", "e")
-                    w = w.replace("è", "e")
-                    w = w.replace("ê", "e")
-                    w = w.replace("ï", "i")
-                if w != w0:
-                    for pos, (p, s, i) in pos.items():
-                        self.annotate(w, pos, p, s, i)
+        other_words = pattern_de.lexicon
+        verb_forms = pattern_de.inflect.verbs.inflections
+        # Lower-case spelling of each noun -> the noun, and the nouns whose
+        # lower-case spelling is another word.
+        self._nouns: dict[str, str] = {}
+        self._not_in_lower_case: set[str] = set()
+        for form in dict.keys(self):
+            lower = form.lower()
+            if form != lower and "_" not in form:
+                self._nouns.setdefault(lower, form)
+                if lower in other_words or lower in verb_forms:
+                    self._not_in_lower_case.add(lower)
+
+    def key(self, word: str, initial: bool = False) -> str:
+        """Return the entry for a word as it is written in a text.
+
+        The result is the word in lower case if the lexicon has no entry.
+
+        :param word: The word, with its capital letters.
+        :param initial: The word is the first of a sentence, where a capital
+            letter does not mark a noun.
+        """
+        if dict.__len__(self) == 0:
+            self.load()
+        lower = word.lower()
+        written_as_noun = word[:1].isupper() and not initial
+        if written_as_noun and dict.__contains__(self, word):
+            return word
+        if dict.__contains__(self, lower):
+            return lower
+        noun = self._nouns.get(lower)
+        if noun is not None and (written_as_noun or lower not in self._not_in_lower_case):
+            return noun
+        return lower
+
+    def __call__(self, s: Any, negation: bool = True, **kwargs: Any) -> Any:
+        """Return a (polarity, subjectivity) tuple with the assessments.
+
+        A string is tokenized and each word is looked up as it is written (see
+        the class). Other kinds of input are handled by the bundled code.
+        """
+        if isinstance(s, bytes):
+            s = s.decode("utf-8")
+        if isinstance(s, str) and not RE_SYNSET.match(s):
+            s = [
+                self.key(word, initial=position == 0)
+                for sentence in self.tokenizer(s)
+                for position, word in enumerate(sentence.split())
+            ]
+        return _Sentiment.__call__(self, s, negation, **kwargs)
+
+    def _is_noun(self, word: str) -> bool:
+        return all(pos in (None, "NN") for pos in self[word])
+
+    def _is_adjective(self, word: str) -> bool:
+        return "JJ" in self[word]
+
+    def assessments(self, words: Any = (), negation: bool = True) -> list[Any]:
+        """Return a list of (words, polarity, subjectivity, label) tuples.
+
+        The algorithm of ``pattern.text.Sentiment.assessments`` (BSD licence,
+        see ``NOTICE``) with the rules described in the class.
+        """
+        found: list[dict[str, Any]] = []
+        modifier = None  # the preceding known adverb or adjective
+        negator = None  # the preceding negation
+        for w, pos in words:
+            if w is None:
+                continue
+            known = w in self and pos in self[w]
+            if known:
+                p, s, i = self[w][pos]
+                known = p != 0 or i != 1
+            if known:
+                negated_before = bool(found) and found[-1]["n"] < 0
+                if modifier is None:
+                    found.append({"w": [w], "p": p, "s": s, "i": i, "n": 1})
+                elif self._is_noun(w) and self._is_adjective(modifier):
+                    # "kein schöner Erfolg": the negation covers the noun too.
+                    found.append(
+                        {"w": [w], "p": p, "s": s, "i": i, "n": -1 if negated_before else 1}
+                    )
+                else:
+                    found[-1]["w"].append(w)
+                    found[-1]["p"] = max(-1.0, min(p * found[-1]["i"], +1.0))
+                    found[-1]["s"] = max(-1.0, min(s * found[-1]["i"], +1.0))
+                    found[-1]["i"] = i
+                if negator is not None:
+                    found[-1]["w"].insert(0, negator)
+                    found[-1]["i"] = 1.0 / found[-1]["i"]
+                    found[-1]["n"] = -1
+                modifier = None
+                negator = None
+                if pos and pos in self.modifiers or any(m in self[w] for m in self.modifiers):
+                    modifier = w
+                if negation and w in self.negations:
+                    negator = w
+            else:
+                if negation and w in self.negations:
+                    negator = w
+                elif negator and len(w.strip("'")) > 1:
+                    negator = None
+                if (
+                    negator is not None
+                    and modifier is not None
+                    and (pos in self.modifiers or self.modifier(modifier))
+                ):
+                    found[-1]["w"].append(negator)
+                    found[-1]["n"] = -1
+                    negator = None
+                elif modifier and len(w) > 2:
+                    modifier = None
+                if w == "!" and found:
+                    found[-1]["w"].append("!")
+                    found[-1]["p"] = max(-1.0, min(found[-1]["p"] * 1.25, +1.0))
+                if w == "(!)":
+                    found.append({"w": [w], "p": 0.0, "s": 1.0, "i": 1.0, "n": 1, "x": IRONY})
+                if not w.isalpha() and len(w) <= 5 and w not in PUNCTUATION:
+                    for (_, polarity), emoticons in EMOTICONS.items():
+                        if w in (emoticon.lower() for emoticon in emoticons):
+                            found.append(
+                                {"w": [w], "p": polarity, "s": 1.0, "i": 1.0, "n": 1, "x": MOOD}
+                            )
+                            break
+        return [
+            (a["w"], a["p"] * -0.5 if a["n"] < 0 else a["p"], a["s"], a.get("x"))
+            for a in found
+            # An intensity word that no known word followed ("viel").
+            if not self._only_intensity(a)
+        ]
+
+    def _only_intensity(self, assessment: dict[str, Any]) -> bool:
+        if "x" in assessment or assessment["p"] != 0:
+            return False
+        return all(w in self.negations or self[w][None][0] == 0 for w in assessment["w"])
 
 
 sentiment = Sentiment(
