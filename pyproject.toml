@@ -1,0 +1,96 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "textblob-de"
+dynamic = ["version"] # single source: src/textblob_de/__init__.py
+description = "German language support for TextBlob."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT AND BSD-3-Clause AND Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "LICENSES/*.txt"]
+authors = [{ name = "Markus Killer", email = "m.killer@langui.ch" }]
+keywords = ["textblob", "textblob_de", "nlp", "linguistics", "nltk", "pattern", "german"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Information Technology",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: German",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: Implementation :: PyPy",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Text Processing",
+    "Topic :: Text Processing :: Linguistic",
+]
+dependencies = ["textblob>=0.15.3"]
+
+[project.urls]
+Homepage = "https://github.com/markuskiller/textblob-de"
+Documentation = "https://textblob-de.readthedocs.io/"
+Source = "https://github.com/markuskiller/textblob-de"
+Changelog = "https://github.com/markuskiller/textblob-de/blob/dev/CHANGELOG.md"
+Issues = "https://github.com/markuskiller/textblob-de/issues"
+
+# Development dependencies (PEP 735). "uv sync" installs the "dev" group.
+[dependency-groups]
+test = ["pytest>=8", "pynose"] # pynose: tests still import nose.tools
+docs = ["sphinx>=8", "sphinx-rtd-theme>=3", "myst-parser>=4"]
+lint = ["ruff>=0.9"]
+build = ["build", "twine>=6.1", "packaging"]
+dev = [
+    { include-group = "test" },
+    { include-group = "docs" },
+    { include-group = "lint" },
+    { include-group = "build" },
+]
+
+[tool.uv]
+exclude-newer = "7 days" # do not install packages published in the last week
+
+[tool.hatch.version]
+path = "src/textblob_de/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/textblob_de"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/docs",
+    "/tools",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/AUTHORS.md",
+    "/CONTRIBUTING.md",
+    "/AGENTS.md",
+]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+
+[tool.ruff]
+line-length = 99
+target-version = "py310" # oldest supported Python version
+# The bundled pattern code keeps its upstream style. It is checked for
+# syntax errors and syntax warnings only (see AGENTS.md).
+extend-exclude = ["src/textblob_de/ext"]
+
+[tool.ruff.lint]
+# Pinned rule set: newer Ruff releases enable a larger default set.
+select = ["E4", "E7", "E9", "F"]

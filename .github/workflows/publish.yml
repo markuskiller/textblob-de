@@ -5,6 +5,8 @@
 #
 # Every job works on the commit of the release event (github.sha), not on the
 # tag name, so a tag that is moved during the run cannot change what is built.
+# The upload jobs, which may have waited for approval, stop if the tag no
+# longer points to that commit.
 # Runs for the same tag are queued (the tag is the version, so they would
 # upload files of the same names). Before the upload the index is checked: it
 # must not hold files of this version that differ from this build.
@@ -98,6 +100,15 @@ jobs:
           test "$(ls dist | wc -l)" -eq 2
           test "$(ls dist/*.whl | wc -l)" -eq 1
           test "$(ls dist/*.tar.gz | wc -l)" -eq 1
+      - name: Stop if the release tag no longer points to the commit of this run
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          # The job may have waited for approval. "^{}" is the commit of an annotated tag.
+          now="$(git ls-remote "$REPOSITORY" "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -n 1 | cut -f 1)"
+          echo "tag $TAG: ${now:-not found}, this run: $GITHUB_SHA"
+          test "$now" = "$GITHUB_SHA"
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           repository-url: https://test.pypi.org/legacy/
@@ -125,6 +136,15 @@ jobs:
           test "$(ls dist | wc -l)" -eq 2
           test "$(ls dist/*.whl | wc -l)" -eq 1
           test "$(ls dist/*.tar.gz | wc -l)" -eq 1
+      - name: Stop if the release tag no longer points to the commit of this run
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPOSITORY: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          # The job may have waited for approval. "^{}" is the commit of an annotated tag.
+          now="$(git ls-remote "$REPOSITORY" "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -n 1 | cut -f 1)"
+          echo "tag $TAG: ${now:-not found}, this run: $GITHUB_SHA"
+          test "$now" = "$GITHUB_SHA"
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           attestations: true

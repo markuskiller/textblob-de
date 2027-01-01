@@ -1,8 +1,0 @@
-setuptools
-pep8==1.5.7
-autopep8
-flake8
-pynose
-pytest
-tox>=1.5.0
-docformatter

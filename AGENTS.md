@@ -1,0 +1,84 @@
+# Working on textblob-de
+
+Commands for developers and coding agents. Everything that must always hold (tests, lint, package build) also runs in GitHub Actions, see `.github/workflows/`. There is no Makefile; the commands below are all there is.
+
+The project uses [uv](https://docs.astral.sh/uv/) for environments and tasks. Run every command from the repository root.
+
+## Set-up
+
+```
+uv sync
+```
+
+Creates `.venv`, installs the package in editable mode and the `dev` dependency group (tests, docs, lint, build). Nothing else is needed before running the tests, except the NLTK data below.
+
+```
+uv run python -m nltk.downloader punkt_tab wordnet
+```
+
+The sentence splitter still loads NLTK's `punkt_tab`, and two tests use `wordnet`.
+
+## Tests
+
+```
+uv run pytest                       # whole suite
+uv run pytest tests/test_golden.py  # output on the fixed text only
+uv run pytest -k tokeniz            # by name
+```
+
+`tests/data/golden.json` records the output of the library on a fixed German text. A change that is not meant to alter output must leave it untouched. A change that is meant to alter output regenerates the file in the same pull request and reports what changed:
+
+```
+uv run python tests/golden.py           # list the differences
+uv run python tests/golden.py --write   # regenerate tests/data/golden.json
+```
+
+Test another Python or TextBlob version:
+
+```
+uv run --python 3.10 --with "textblob==0.17.1" pytest
+```
+
+## Lint and format
+
+```
+uv run ruff check
+uv run ruff format --check
+```
+
+Ruff is configured, but the code is not clean yet: the remaining findings (mostly `nose` star imports in the tests) disappear with the code modernisation, and the check then runs in CI.
+
+The bundled pattern code under `src/textblob_de/ext` keeps its upstream style and is excluded from Ruff. It must stay free of syntax errors and syntax warnings:
+
+```
+uv run python -W error -m compileall -q -f src/textblob_de/ext
+```
+
+## Docs preview
+
+```
+uv run sphinx-build -b html docs/src docs/_build/html
+```
+
+Open `docs/_build/html/index.html`. Read the Docs builds the published docs from `dev` with `.readthedocs.yaml`.
+
+## Package build
+
+```
+uv build
+uv run twine check --strict dist/*
+```
+
+`dist/` then holds one sdist and one wheel. The version is read from `__version__` in `src/textblob_de/__init__.py`; this is the only place where it is written.
+
+## Preparing a release
+
+The steps, from the version bump to the upload, are in [CONTRIBUTING.md](CONTRIBUTING.md#publishing-a-release-maintainer). In short: set `__version__`, add the section to `CHANGELOG.md`, merge into `dev` by pull request, create a GitHub pre-release on `dev` (TestPyPI) or a release on `main` (PyPI). The workflow `.github/workflows/publish.yml` builds, tests and uploads.
+
+## Rules of the repository
+
+- `dev` and `main` change only by pull request. The check `CI passed` must be green and all review comments must be resolved.
+- Every pull request adds its changes to `CHANGELOG.md`.
+- `pip install textblob-de` must not gain a dependency beyond `textblob`. Pure Python only. Nothing is downloaded at import.
+- Bundled data files are listed in `src/textblob_de/data/LICENSES.md` with source, licence and whether they were modified. Keep that file, `LICENSE` and `NOTICE` in step with the data.
+- GitHub Actions are pinned to commit hashes, with the version as a comment.

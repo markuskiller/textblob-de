@@ -66,9 +66,6 @@ Project info
    authors
    license
    contributing
-   make_info
-   project_makefile
-   docs_makefile
 
 
 .. _TextBlob: http://textblob.readthedocs.org/

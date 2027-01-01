@@ -1,0 +1,16 @@
+# Licences of the bundled data files
+
+Every data file in the `textblob-de` wheel, with its source, its licence and whether it differs from that source. Paths are relative to the package directory `textblob_de/`. The licence texts are in the distribution's licence files: `LICENSE` (MIT), `NOTICE` (BSD-3-Clause text of pattern) and `LICENSES/Apache-2.0.txt`.
+
+| File | Content | Source | Licence | Modified |
+|---|---|---|---|---|
+| `data/de-sentiment.xml` | Polarity lexicon, 7,965 entries | German Polarity Lexicon 1.1 (2010-08-01) by Manfred Klenner, Simon Clematide, Martin Wiegand and Ronny Peters, University of Zurich | Apache-2.0 | Yes. Converted to the XML format of pattern by Markus Killer (2014): part-of-speech tags assigned by rule, seven adverbs added, subjectivity set to 0.0. See the header of the file |
+| `ext/_pattern/text/de/de-lexicon.txt` | Tagger lexicon (word form, STTS tag) | [pattern](https://github.com/clips/pattern), `pattern/text/de`, commit `eb98cd7` (2014-05-10). Based on the language model of Schneider & Volk (1998) | BSD-3-Clause | No |
+| `ext/_pattern/text/de/de-context.txt` | Contextual tagger rules | as above | BSD-3-Clause | No |
+| `ext/_pattern/text/de/de-morphology.txt` | Morphological tagger rules | as above | BSD-3-Clause | No |
+| `ext/_pattern/text/de/de-frequency.txt` | Relative word frequencies, 12,535 words | as above | BSD-3-Clause | No |
+| `ext/_pattern/text/de/de-verbs.txt` | Verb table, 2,007 verbs | as above | BSD-3-Clause | No |
+
+Schneider, G. & Volk, M. (1998). Adding Manual Constraints and Lexical Look-up to a Brill-Tagger for German. Proceedings of the ESSLLI workshop on recent advances in corpus annotation. Saarbrücken, Germany.
+
+The Python code under `ext/_pattern/` is a copy of parts of pattern (BSD-3-Clause, Copyright (c) 2011-2013 University of Antwerp, Belgium) with modifications by Markus Killer; each file names its upstream commit. All other code is part of textblob-de (MIT).

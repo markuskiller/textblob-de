@@ -1,0 +1,150 @@
+# Changelog
+
+## 0.5.0 (unreleased)
+
+- **Python 3.10 or later is required** (`requires-python = ">=3.10"`, was 3.8). Use `textblob-de==0.4.4` on Python 3.8 and 3.9
+- Project base renewed, without a change to the package's code or output:
+  - One `pyproject.toml` (PEP 621, build backend `hatchling`) replaces `setup.py` with its custom commands, `MANIFEST.in`, `tox.ini`, `run_tests.py` and the three `requirements*.txt`. The package is in `src/textblob_de`. The version is written in one place, `__version__` in `src/textblob_de/__init__.py`
+  - Licence metadata is the SPDX expression `MIT AND BSD-3-Clause AND Apache-2.0` (own code; bundled `pattern` code and data; German Polarity Lexicon). New file `textblob_de/data/LICENSES.md` lists every bundled data file with source, licence and whether it was modified. `NOTICE` now names the German Polarity Lexicon, and the distribution includes the text of the Apache License 2.0
+  - Development uses `uv` with dependency groups (`test`, `docs`, `lint`, `build`, `dev`) and a lock file; `uv sync` prepares a fresh clone. `ruff` is configured in `pyproject.toml`
+  - The `Makefile` is gone. Its targets are replaced by GitHub Actions workflows and by the plain commands in the new `AGENTS.md`; `CONTRIBUTING.md` links to it. Targets without use today (Bitbucket push, `register`, PDF docs) are dropped
+  - One README and one changelog, in Markdown: `README.md`, `CHANGELOG.md` (was `HISTORY.rst`, dates are ISO dates now), `AUTHORS.md`, `CONTRIBUTING.md`. The `.rst` twins, `prepare_docs.py` and the pandoc step are removed. The description on PyPI is `README.md`
+  - Removed the Wing IDE project files and the unused theme copy `docs/src/_themes`; removed the docs pages about the Makefile
+  - CI: tests run on Python 3.10 to 3.15 with `TextBlob` 0.15.3 (the declared minimum, was 0.17.1) and the newest release. The new job *CI passed* summarises all jobs and is the only required check. `dependabot.yml` keeps the pinned actions and the development dependencies current
+- `CONTRIBUTING.md` describes how a release is published, and how a release tag is changed. The upload jobs of `publish.yml` stop if the release tag no longer points to the commit they built
+- Docs: the licence page describes the three licences of the package and shows `NOTICE`
+- Tests: `tests/test_golden.py` compares the output on a fixed German text (46 texts, about 275 sentences, written for this project) with `tests/data/golden.json`, which was recorded with release 0.4.4 as installed from PyPI: sentences, tokens, tags, lemmas, noun phrases, parse output and sentiment, and the bundled inflection functions on a word list. `python tests/golden.py --write` regenerates the file. A change that is not meant to alter output must leave it untouched
+
+## 0.4.4 (2026-12-31)
+
+- Fixed installation with `TextBlob` 0.18 and later (`ModuleNotFoundError: No module named 'textblob.translate'`, [Issue #24](https://github.com/markuskiller/textblob-de/issues/24)). Merged [Pull Request #25](https://github.com/markuskiller/textblob-de/pull/25) (thanks @fmos)
+- Removed `translate()` and `detect_language()`, following their removal from `TextBlob`. Both raise `NotImplementedError` on blobs, sentences and words, with every supported `TextBlob` version (without this, `TextBlob` < 0.18 would still send the text to Google)
+- Supported Python versions: 3.8 to 3.15 (`python_requires='>=3.8'`). Python 2 and Python < 3.8 are no longer supported; use `textblob-de==0.4.3` there
+- Minimum `TextBlob` version is now 0.15.3
+- Fixed `TypeError` in `pattern_de.tenses()` for verb forms that are both past participle and finite form, e.g. `entschieden` ([Issue #23](https://github.com/markuskiller/textblob-de/issues/23), thanks @RajK853)
+- `setup.py` reads the README and the changelog as UTF-8, independent of the locale ([Issue #13](https://github.com/markuskiller/textblob-de/issues/13))
+- The package description on PyPI is Markdown now (`README.md` and the new `HISTORY.md`, which `make docs` generates from `HISTORY.rst`). At present PyPI shows reStructuredText descriptions of new uploads as plain text
+- Fixed invalid escape sequences in the bundled `pattern` code (`SyntaxWarning` on Python 3.12 and later)
+- Tests run on GitHub Actions (replaces Travis-CI); `pynose` replaces `nose` as test runner
+- `python run_tests.py` (used by `tox` and `make test`) found no tests on Windows and reported success. It finds them now, and fails when no test runs
+- Fixed docs build on [RTD](http://textblob-de.readthedocs.org) (`.readthedocs.yaml`, theme installed from PyPI)
+- Merged [Pull Request #21](https://github.com/markuskiller/textblob-de/pull/21) (thanks @anetschka)
+- Fixed tests
+- `PatternTokenizer`: extended list of abbreviations. New are legal abbreviations (`BGBl.`, `ABl.`, `Bundesgesetzbl.`, `gem.`, `v.`), spaced forms such as `z. B.`, and the ordinals `0.` to `31.`
+  - Changed behaviour: dates and ordinals no longer end a sentence. `Heute ist der 3. Mai.` and `Er wohnt im 2. Stock.` are one sentence each (0.4.3 split them after the number)
+  - Known limitation: a sentence that ends in a number from 0 to 31 or in one of the new abbreviations runs into the next sentence. `Er ist 3. Sie ist 4.` is one sentence now (two in 0.4.3). This also changes results that depend on sentence boundaries, for example the sentiment of a blob created with `tokenizer=PatternTokenizer()`
+  - `PatternTagger`, `PatternParser`, `PatternAnalyzer` and `PatternParserNPExtractor` use `PatternTokenizer` when they are used on their own. The default tokenizer of `TextBlobDE`, `NLTKPunktTokenizer`, is not affected
+
+## 0.4.3 (2019-01-03)
+
+- Added support for Python3.7 (`StopIteration --> return`) [Pull Request #18](https://github.com/markuskiller/textblob-de/pull/18) (thanks @andrewmfiorillo)
+- Fixed tests for Google translation examples
+- Updated tox/Travis-CI config files to include latest Python & pypy versions
+- Updated sphinx_rtd_theme to version 0.4.2 to fix rendering problems on [RTD](http://textblob-de.readthedocs.org)
+- Updated `setup.py publish` commands, `Makefile` & `Manifest.in` to new PyPI (using `twine`)
+
+## 0.4.2 (2015-05-02)
+
+- Removed dependency on [NLTK,](https://github.com/nltk/nltk/) as it already is a [TextBlob](http://textblob.readthedocs.org/en/dev/) dependency
+- Temporary workaround for [NLTK Issue #824](https://github.com/nltk/nltk/issues/824) for tox/Travis-CI
+- (update 13/01/2015) [NLTK Issue #824](https://github.com/nltk/nltk/issues/824) fixed, workaround removed
+- Enabled `pattern` tagset conversion (`'penn'|'universal'|'stts'`) for `PatternTagger`
+- Added tests for tagset conversion
+- Fixed test for Arabic translation example (Google translation has changed)
+- Added tests for lemmatizer
+- Bugfix: `PatternAnalyzer` no longer breaks on subsequent ocurrences of the same `(word, tag)` pairs on Python3 see comments to [Pull Request #11](https://github.com/markuskiller/textblob-de/pull/11)
+- Bugfix/performance enhancement: Sentiment dictionary in `PatternAnalyzer` no longer reloaded for every sentence [Pull Request #11](https://github.com/markuskiller/textblob-de/pull/11) (thanks @Arttii)
+
+## 0.4.1 (2014-10-03)
+
+- Docs hosted on [RTD](http://textblob-de.readthedocs.org)
+- Removed dependency on nltk's depricated `PunktWordTokenizer` and replaced it with `TreebankWordTokenizer` see [nltk/nltk#746 (comment)](https://github.com/nltk/nltk/pull/746#issuecomment-57625756) for details
+
+## 0.4.0 (2014-09-17)
+
+- Fixed [Issue #7](https://github.com/markuskiller/textblob-de/issues/7) (restore `textblob>=0.9.0` compatibility)
+- Depend on `nltk3`. Vendorized `nltk` was removed in `textblob>=0.9.0`
+- Fixed `ImportError` on Python2 (`unicodecsv`)
+
+## 0.3.1 (2014-08-29)
+
+- Improved `PatternParserNPExtractor` (less false positives in verb filter)
+- Made sure that all keyword arguments with default `None` are checked with `is not None`
+- Fixed shortcut to `_pattern.de` in vendorized library
+- Added `Makefile` to facilitate development process
+- Added docs and API reference
+
+## 0.3.0 (2014-08-14)
+
+- Fixed [Issue #5](https://github.com/markuskiller/textblob-de/issues/5) (text + space + period)
+
+## 0.2.9 (2014-08-14)
+
+- Fixed tokenization in `PatternParser` (if initialized manually, punctuation was not always separated from words)
+- Improved handling of empty strings (Issue #3) and of strings containing single punctuation marks (Issue #4) in `PatternTagger` and `PatternParser`
+- Added tests for empty strings and for strings containing single punctuation marks
+
+## 0.2.8 (2014-08-14)
+
+- Fixed [Issue #3](https://github.com/markuskiller/textblob-de/issues/3) (empty string)
+- Fixed [Issue #4](https://github.com/markuskiller/textblob-de/issues/4) (space + punctuation)
+
+## 0.2.7 (2014-08-13)
+
+- Fixed [Issue #1](https://github.com/markuskiller/textblob-de/issues/1) lemmatization of strings containing a forward slash (`/`)
+- Enhancement [Issue #2](https://github.com/markuskiller/textblob-de/issues/2) use the same rtype as `textblob` for sentiment detection.
+- Fixed tokenization in `PatternParserLemmatizer`
+
+## 0.2.6 (2014-08-04)
+
+- Fixed `MANIFEST.in` for package data in `sdist`
+
+## 0.2.5 (2014-08-04)
+
+- `sdist` is non-functional as important files are missing due to a misconfiguration in `MANIFEST.in` - does not affect `wheels`
+- Major internal refactoring (but no backwards-incompatible API changes) with the aim of restoring complete compatibility to original `pattern>=2.6` library on Python2
+- Separation of `textblob` and `pattern` code
+- On Python2 the vendorized version of `pattern.text.de` is only used if original is not installed (same as `nltk`)
+- Made `pattern.de.pprint` function and all parser keywords accessible to customise parser output
+- Access to complete `pattern.text.de` API on Python2 and Python3 `from textblob_de.packages import pattern_de as pd`
+- `tox` passed on all major platforms (Win/Linux/OSX)
+
+## 0.2.3 (2014-07-26)
+
+- Lemmatizer: `PatternParserLemmatizer()` extracts lemmata from Parser output
+- Improved polarity analysis through look-up of lemmatised word forms
+
+## 0.2.2 (2014-07-22)
+
+- Option: Include punctuation in `tags`/`pos_tags` properties (`b = TextBlobDE(text, tagger=PatternTagger(include_punc=True))`)
+- Added `BlobberDE()` class initialized with German models
+- `TextBlobDE()`, `Sentence()`, `WordList()` and `Word()` classes are now all initialized with German models
+- Restored complete API compatibility with `textblob.tokenizers` module of the main [TextBlob](http://textblob.readthedocs.org/en/dev/) library
+
+## 0.2.1 (2014-07-20)
+
+- Noun Phrase Extraction: `PatternParserNPExtractor()` extracts NPs from Parser output
+- Refactored the way `TextBlobDE()` passes on arguments and keyword arguments to individual tools
+- *Backwards-incompatible*: Deprecate `parser_show_lemmata=True` keyword in `TextBlob()`. Use `parser=PatternParser(lemmata=True)` instead.
+
+## 0.2.0 (2014-07-18)
+
+- vastly improved tokenization (`NLTKPunktTokenizer` and `PatternTokenizer` with tests)
+- consistent use of specified tokenizer for all tools
+- `TextBlobDE` with initialized default models for German
+- Parsing (`PatternParser`) plus `test_parsers.py`
+- **EXPERIMENTAL** implementation of Polarity detection (`PatternAnalyzer`)
+- first attempt at extracting German Polarity clues into `de-sentiment.xml`
+- tox tests passing for py26, py27, py33 and py34
+
+## 0.1.3 (2014-07-09)
+
+- First release on PyPI
+
+## 0.1.0 - 0.1.2 (2014-07-09)
+
+- First release on github
+- A number of experimental releases for testing purposes
+- Adapted version badges, tests & travis-ci config
+- Code adapted from sample extension [textblob-fr](https://github.com/sloria/textblob-fr)
+- Language specific linguistic resources copied from [pattern-de](https://github.com/clips/pattern/tree/master/pattern/text/de)
