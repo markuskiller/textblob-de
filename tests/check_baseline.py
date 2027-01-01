@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Regression baseline for release 0.4.4.
 
 The values below are the output of the ``dev`` branch (0.4.4a1, commit e04c59e)
@@ -9,8 +8,6 @@ Usage: ::
     python tests/check_baseline.py
 
 """
-from __future__ import print_function, unicode_literals
-
 import sys
 
 from textblob_de import PatternTagger, TextBlobDE

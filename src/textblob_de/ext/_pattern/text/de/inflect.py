@@ -1,5 +1,4 @@
 #### PATTERN | DE | INFLECT ########################################################################
-# -*- coding: utf-8 -*-
 # Copyright (c) 2012 University of Antwerp, Belgium
 # Author: Tom De Smedt <tom@organisms.be>
 # License: BSD (see LICENSE.txt for details).
@@ -23,20 +22,16 @@
 # 87% for Verbs.find_lemma()
 # 87% for Verbs.find_lexeme()
 # 98% for predicative
-from __future__ import absolute_import
 import os
-import sys
 import re
 
 try:
     MODULE = os.path.dirname(os.path.realpath(__file__))
 except:
     MODULE = ""
-    
-sys.path.insert(0, os.path.join(MODULE, "..", "..", "..", ".."))
 
-from _pattern.text import Verbs as _Verbs
-from _pattern.text import (
+from .. import Verbs as _Verbs
+from .. import (
     INFINITIVE, PRESENT, PAST, FUTURE,
     FIRST, SECOND, THIRD,
     SINGULAR, PLURAL, SG, PL,
@@ -44,8 +39,6 @@ from _pattern.text import (
     PROGRESSIVE,
     PARTICIPLE, GERUND
 )
-
-sys.path.pop(0)
 
 VERB, NOUN, ADJECTIVE, ADVERB = "VB", "NN", "JJ", "RB"
 

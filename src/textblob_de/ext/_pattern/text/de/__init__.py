@@ -1,5 +1,4 @@
 #### PATTERN | DE ##################################################################################
-# -*- coding: utf-8 -*-
 # Copyright (c) 2012 University of Antwerp, Belgium
 # Author: Tom De Smedt <tom@organisms.be>
 # License: BSD (see LICENSE.txt for details).
@@ -12,41 +11,35 @@
 
 ####################################################################################################
 # German linguistical tools using fast regular expressions.
-from __future__ import absolute_import
 import os
-import sys
 
 try:
     MODULE = os.path.dirname(os.path.realpath(__file__))
 except:
     MODULE = ""
 
-sys.path.insert(0, os.path.join(MODULE, "..", "..", "..", ".."))
-
-from _pattern.compat import text_type, string_types, basestring, imap, unicode
-
 # Import parser base classes.
-from _pattern.text import (
+from .. import (
     Lexicon, Model, Morphology, Context, Parser as _Parser, ngrams, pprint, commandline,
     PUNCTUATION
 )
 # Import parser universal tagset.
-from _pattern.text import (
+from .. import (
     penntreebank2universal,
     PTB, PENN, UNIVERSAL,
     NOUN, VERB, ADJ, ADV, PRON, DET, PREP, ADP, NUM, CONJ, INTJ, PRT, PUNC, X
 )
 # Import parse tree base classes.
-from _pattern.text.tree import (
+from ..tree import (
     Tree, Text, Sentence, Slice, Chunk, PNPChunk, Chink, Word, table,
     SLASH, WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA, AND, OR
 )
 # Import sentiment analysis base classes.
-from _pattern.text import (
+from .. import (
     Sentiment, NOUN, VERB, ADJECTIVE, ADVERB
 )
 # Import verb tenses.
-from _pattern.text import (
+from .. import (
     INFINITIVE, PRESENT, PAST, FUTURE,
     FIRST, SECOND, THIRD,
     SINGULAR, PLURAL, SG, PL,
@@ -55,7 +48,7 @@ from _pattern.text import (
     PARTICIPLE, GERUND
 )
 # Import inflection functions.
-from _pattern.text.de.inflect import (
+from .inflect import (
     article, referenced, DEFINITE, INDEFINITE,
     pluralize, singularize, NOUN, VERB, ADJECTIVE,
     grade, comparative, superlative, COMPARATIVE, SUPERLATIVE,
@@ -65,9 +58,7 @@ from _pattern.text.de.inflect import (
             NOMINATIVE, ACCUSATIVE, DATIVE, GENITIVE, SUBJECT, OBJECT, INDIRECT, PROPERTY
 )
 # Import all submodules.
-from _pattern.text.de import inflect
-
-sys.path.pop(0)
+from . import inflect
 
 #--- GERMAN PARSER ---------------------------------------------------------------------------------
 # The German parser (accuracy 96% for known words) is based on Schneider & Volk's language model:

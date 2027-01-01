@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-from __future__ import absolute_import
 #### PATTERN #######################################################################################
 
 # Authors: Tom De Smedt <tom@organisms.be>, Walter Daelemans <walter.daelemans@ua.ac.be>
@@ -61,18 +59,8 @@ __copyright__   = "Copyright (c) 2010 University of Antwerp (BE)"
 __license__     = "BSD"
 
 ####################################################################################################
-import os
-import sys
-
-import _pattern.text
-
-from _pattern.text import de
-from _pattern.text import tree
-from _pattern.text import search
-
-# Shortcut to _pattern.de
-# (instead of _pattern.text.de)
-try: 
-    __path__.append(os.path.join(__path__[0], "text"))
-except:
-    pass
+# Package-relative imports only: the bundled copy is always the one that is
+# used, and nothing is added to sys.path.
+from . import text
+from .text import de
+from .text import tree
