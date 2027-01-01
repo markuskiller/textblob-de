@@ -17,7 +17,12 @@ import nltk
 from textblob.base import BaseTokenizer
 from textblob.utils import strip_punc
 
-from textblob_de._sentences import SentenceSplitter, protect_ordinals, restore_ordinals
+from textblob_de._sentences import (
+    SOFT_HYPHEN,
+    SentenceSplitter,
+    protect_ordinals,
+    restore_ordinals,
+)
 from textblob_de.packages import pattern_de, pattern_text
 
 find_sentences = pattern_text.find_tokens
@@ -128,6 +133,8 @@ class NLTKPunktTokenizer(BaseTokenizer):
         Source: NLTK's docstring of ``TreebankWordTokenizer`` (accessed: 02/10/2014)
 
         """
+        #: Soft hyphens are not part of a word (Issue #15)
+        text = text.replace(SOFT_HYPHEN, "")
         #: Do not process empty strings (Issue #3)
         if text.strip() == "":
             return []
@@ -208,7 +215,7 @@ class PatternTokenizer(BaseTokenizer):
 
         """
 
-        protected, mark = protect_ordinals(text)
+        protected, mark = protect_ordinals(text.replace(SOFT_HYPHEN, ""))
         sentences = find_sentences(
             protected,
             punctuation=kwargs.get("punctuation", PUNCTUATION),
@@ -219,6 +226,8 @@ class PatternTokenizer(BaseTokenizer):
         return restore_ordinals(sentences, mark)
 
     def word_tokenize(self, sentences: str, include_punc: bool = True) -> list[str]:
+        #: Soft hyphens are not part of a word (Issue #15)
+        sentences = sentences.replace(SOFT_HYPHEN, "")
         #: Do not process empty strings (Issue #3)
         if sentences.strip() == "":
             return []
