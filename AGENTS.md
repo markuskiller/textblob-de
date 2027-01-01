@@ -135,7 +135,7 @@ uv run python tools/check_dist.py
 
 ## Preparing a release
 
-The steps, from the version bump to the upload, are in [CONTRIBUTING.md](CONTRIBUTING.md#publishing-a-release-maintainer). In short: set `__version__`, add the section to `CHANGELOG.md`, merge into `dev` by pull request, create a GitHub pre-release on `dev` (TestPyPI) or a release on `main` (PyPI). The workflow `.github/workflows/publish.yml` builds, tests and uploads.
+The steps, from the version bump to the upload, are in [CONTRIBUTING.md](CONTRIBUTING.md#publishing-a-release-maintainer). In short: set `__version__`, add the section to `CHANGELOG.md`, run `uv run python tools/update_year.py` (the copyright year of `LICENSE`), merge into `dev` by pull request, create a GitHub pre-release on `dev` (TestPyPI) or a release on `main` (PyPI). The workflow `.github/workflows/publish.yml` builds, tests and uploads.
 
 ## Rules of the repository
 
@@ -144,3 +144,4 @@ The steps, from the version bump to the upload, are in [CONTRIBUTING.md](CONTRIB
 - `pip install textblob-de` must not gain a dependency beyond `textblob`. Pure Python only. Nothing is downloaded at import.
 - Bundled data files are listed in `src/textblob_de/data/LICENSES.md` with source, licence and whether they were modified. Keep that file, `LICENSE` and `NOTICE` in step with the data.
 - GitHub Actions are pinned to commit hashes, with the version as a comment.
+- No end year is written by hand: no range of years, as in a copyright line, in a source header, a docstring or a page. The handbook computes its year; `LICENSE` is the one file with a range, kept current by `tools/update_year.py` and checked when a release is published. `tests/test_years.py` scans the repository and lists the few allowed files.
