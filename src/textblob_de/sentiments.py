@@ -92,7 +92,8 @@ class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
         # lower-case spelling is another word.
         self._nouns: dict[str, str] = {}
         self._not_in_lower_case: set[str] = set()
-        for form in dict.keys(self):
+        forms: list[str] = list(dict.keys(self))
+        for form in forms:
             lower = form.lower()
             if form != lower and "_" not in form:
                 self._nouns.setdefault(lower, form)
@@ -108,8 +109,7 @@ class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
         :param initial: The word is the first of a sentence, where a capital
             letter does not mark a noun.
         """
-        if dict.__len__(self) == 0:
-            self.load()
+        self._ensure()
         lower = word.lower()
         written_as_noun = word[:1].isupper() and not initial
         if written_as_noun and dict.__contains__(self, word):
