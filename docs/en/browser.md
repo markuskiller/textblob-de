@@ -9,6 +9,7 @@ A Python prompt in this page. It is the prompt of the examples in this handbook:
 <div class="live-console"><noscript>The console needs JavaScript.</noscript></div>
 
 - **Nothing is loaded before you press the button.** The button fetches Python for the browser, NLTK, TextBlob and textblob-de: about 9 MB, which takes 4 to 7 seconds on a fast line and longer on a slow one.
+- textblob-de itself comes from this handbook, so the console runs the version that these pages describe.
 - What you type runs in this tab and is not sent anywhere.
 - Start with `from textblob_de import TextBlobDE`, then try any example of the [quick-start](quickstart.md). *Copy input* under an example copies its lines; paste them here and press Enter.
 - A program that never ends stops this tab. Close the tab and open the page again.

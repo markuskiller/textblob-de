@@ -11,6 +11,11 @@
    shown as at the prompt ">>>" of Python, in the form of the recorded
    examples (docs/casts.json). Nothing that is typed leaves the browser.
 
+   textblob-de comes from the handbook itself: docs/build.py puts the wheel of
+   the source tree next to this script, and docs/conf.py writes its name into
+   the attribute "data-wheel" of the script element. The console therefore
+   runs the version that the pages describe.
+
    The Pyodide release and its integrity value are the same as in the
    hand-out page docs/browser/textblob-de-im-browser.html; tests/test_docs.py
    fails if they differ. */
@@ -19,14 +24,9 @@
 
   var PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
   var PYODIDE_INTEGRITY = "sha384-0Tw0jFeRF+UzB1HbzjzDi5ZNMyMclQPHmYkEquv9V+lAj/rZBHxu1c35Uq28kDPo";
-  // What micropip installs. "?wheel=name.whl" installs a wheel that lies next
-  // to the page instead (used by tools/check_handbook.py); only a plain file
-  // name is accepted, never an address.
-  var wheel = new URLSearchParams(window.location.search).get("wheel");
-  var REQUIREMENT =
-    wheel && /^[\w.+-]+\.whl$/.test(wheel)
-      ? new URL(wheel, window.location.href).href
-      : "textblob-de>=0.5.0";
+  // What micropip installs: the wheel that lies next to this script.
+  var SCRIPT = document.currentScript;
+  var REQUIREMENT = new URL(SCRIPT.dataset.wheel, SCRIPT.src).href;
 
   var GERMAN = (document.documentElement.lang || "").slice(0, 2) === "de";
   var TEXT = GERMAN
@@ -121,6 +121,20 @@
     });
   }
 
+  /* Why the loading failed, in one line. An error of Python arrives with its
+     traceback: the line that names the error is the first one after the last
+     traceback that is not indented. The whole error goes to the browser's
+     console. */
+  function reason(error) {
+    var lines = String(error.message || error).trim().split("\n");
+    var line = 0;
+    lines.forEach(function (text, index) {
+      if (/^Traceback /.test(text)) line = index + 1;
+    });
+    while (line > 0 && line < lines.length - 1 && /^\s/.test(lines[line])) line += 1;
+    return lines[line];
+  }
+
   function Console(root) {
     var self = this;
     this.root = root;
@@ -152,7 +166,8 @@
       await pyodide.runPythonAsync("import micropip\nawait micropip.install(REQUIREMENT)");
       this.runPython = pyodide.runPython(PROMPT);
     } catch (error) {
-      this.status.textContent = TEXT.failed + String(error.message || error) + TEXT.blocked;
+      window.console.error(error);
+      this.status.textContent = TEXT.failed + reason(error) + TEXT.blocked;
       this.status.classList.add("console-error");
       this.startButton.disabled = false;
       return;

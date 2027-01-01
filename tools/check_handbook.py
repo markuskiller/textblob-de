@@ -1,8 +1,10 @@
 """Check the built handbook in real browsers: the player, the language switch, the console.
 
 The script builds both editions (``docs/build.py``) into a temporary
-directory, puts the built wheel next to the browser page and serves the
-directory on this machine. Then, in each browser:
+directory and serves the directory on this machine, as Read the Docs serves
+it. The handbook holds the wheel that its console installs; the script first
+compares that wheel with the one in ``dist/``, which the other jobs test.
+Then, in each browser:
 
 * the pages load nothing from another server;
 * a recorded example is on the page as text, also without JavaScript, and is
@@ -11,7 +13,9 @@ directory on this machine. Then, in each browser:
   the keyboard; with the setting "reduce motion" there is no *Play*;
 * the language switch leads to the same page of the other edition and back;
 * the console of the page "textblob-de in the browser" loads nothing before
-  the click, then installs the wheel and answers as the recording does.
+  the click, then installs the wheel of the handbook and answers as the
+  recording does; when the wheel is missing, it says so in one line
+  and offers the button again.
 
 Python for the browser (Pyodide), NLTK and TextBlob are fetched from the
 network, as for a reader. ::
@@ -27,12 +31,12 @@ WebKit is the engine of Safari. The hand-out page has its own check,
 import functools
 import http.server
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import zipfile
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
@@ -50,6 +54,24 @@ QUIET_PAGES = ("index.html", "quickstart.html", "browser.html", "limits.html", "
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args: object) -> None:
         pass
+
+
+def files(wheel: Path) -> dict[str, int]:
+    """The files of a wheel with their checksums, without the two that name the build tool."""
+    with zipfile.ZipFile(wheel) as archive:
+        return {
+            one.filename: one.CRC
+            for one in archive.infolist()
+            if not one.filename.endswith((".dist-info/WHEEL", ".dist-info/RECORD"))
+        }
+
+
+def check_wheel(directory: Path, built: Path) -> None:
+    """Every edition holds the wheel of ``dist/``, file by file."""
+    for folder in ("", "de"):
+        wheel = directory / folder / "_static" / built.name
+        assert wheel.is_file(), f"the handbook has no {folder}/_static/{built.name}"
+        assert files(wheel) == files(built), f"{wheel} differs from {built}"
 
 
 def transcript(steps: list[dict[str, str]]) -> str:
@@ -198,7 +220,24 @@ def check_reduced_motion(browser: Any, site: str) -> None:
     context.close()
 
 
-def check_console(browser: Any, site: str, wheel: str) -> tuple[float, int]:
+def check_console_failure(browser: Any, site: str) -> None:
+    """The wheel is not there: one line says so, and the button is offered again."""
+    page = browser.new_page()
+    page.route("**/_static/*.whl", lambda route: route.fulfill(status=404))
+    page.goto(site + "browser.html", wait_until="networkidle")
+    root = page.locator(".live-console")
+    button = root.get_by_role("button", name="Start the console")
+    button.click()
+    status = root.locator(".console-error")
+    status.wait_for(timeout=300_000)
+    text = status.text_content() or ""
+    assert text.startswith("Loading failed: ") and text.endswith("see below on this page."), text
+    assert "Traceback" not in text and 'File "' not in text and len(text) < 400, text
+    assert button.is_enabled()
+    page.close()
+
+
+def check_console(browser: Any, site: str) -> tuple[float, int]:
     page = browser.new_page()
     watch = Watch(page)
 
@@ -206,7 +245,7 @@ def check_console(browser: Any, site: str, wheel: str) -> tuple[float, int]:
     page.goto(site + "de/browser.html", wait_until="networkidle")
     assert "Konsole starten (lädt etwa 9 MB)" in page.locator(".console-start").inner_text()
 
-    page.goto(site + f"browser.html?wheel={wheel}", wait_until="networkidle")
+    page.goto(site + "browser.html", wait_until="networkidle")
     root = page.locator(".live-console")
     intro = root.locator(".console-intro").inner_text()
     assert all(server in intro for server in PACKAGE_SERVERS) and "9 MB" in intro
@@ -267,7 +306,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as directory:
         build = [sys.executable, str(ROOT / "docs" / "build.py"), "--out", directory]
         subprocess.run(build, check=True)
-        shutil.copy(wheels[0], directory)
+        check_wheel(Path(directory), wheels[0])
         handler = functools.partial(Quiet, directory=directory)
         server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -281,7 +320,8 @@ def main() -> int:
                         check_without_javascript(browser, site)
                         check_player(browser, site, name)
                         check_reduced_motion(browser, site)
-                        seconds, received = check_console(browser, site, wheels[0].name)
+                        check_console_failure(browser, site)
+                        seconds, received = check_console(browser, site)
                     finally:
                         browser.close()
                     print(
