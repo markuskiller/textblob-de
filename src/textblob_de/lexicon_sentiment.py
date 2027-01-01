@@ -38,8 +38,9 @@ An entry with polarity 0 counts as an unknown word. A negation (``nicht``,
 ``kein``, ``ohne`` ...) reverses the value of a word among the three tokens
 after it, unless a comma, a full stop or a bracket stands between them.
 
-Before the look-up, character references are resolved (``&lt;3`` is ``<3``)
-and the text is brought into the composed form of Unicode (NFC).
+Before the look-up, character references are resolved (``&lt;3`` is ``<3``),
+soft hyphens (U+00AD) are removed and the text is brought into the composed
+form of Unicode (NFC).
 
 What the module does not do:
 
@@ -217,11 +218,14 @@ _CLAUSE_END = frozenset(".,;:!?…()")
 
 
 def _prepare(text: str) -> str:
-    """The text as it is read: character references resolved, composed letters."""
+    """The text as it is read: character references resolved, no soft hyphen,
+    composed letters."""
     if "&" in text:
         text = _REFERENCE.sub(lambda match: html.unescape(match.group()), text)
-    if not text.isascii() and not unicodedata.is_normalized("NFC", text):
-        text = unicodedata.normalize("NFC", text)
+    if not text.isascii():
+        text = text.replace("\u00ad", "")  # a soft hyphen is not part of a word
+        if not unicodedata.is_normalized("NFC", text):
+            text = unicodedata.normalize("NFC", text)
     return text
 
 

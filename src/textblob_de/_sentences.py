@@ -26,6 +26,11 @@ from typing import Any
 
 ABBREVIATIONS_FILE = Path(__file__).resolve().parent / "data" / "de-abbreviations.txt"
 
+#: The soft hyphen marks a place where a word may be broken at the end of a
+#: line. It is invisible and not part of the word: the tokenizers remove it
+#: from words, and the sentence splitter does not see it.
+SOFT_HYPHEN = "\u00ad"
+
 #: Values of the parameter ``newlines``.
 NEWLINES = ("space", "auto", "break")
 
@@ -295,7 +300,20 @@ class SentenceSplitter:
         self.abbreviations = bundled_abbreviations() | normalize_abbreviations(abbreviations)
 
     def span_tokenize(self, text: str, realign_boundaries: bool = True) -> list[tuple[int, int]]:
-        """Return the (start, end) positions of the sentences in the text."""
+        """Return the (start, end) positions of the sentences in the text.
+
+        Soft hyphens (U+00AD) have no influence on the result: the sentences
+        are found in the text without them, and the positions are those of the
+        text as it was given.
+        """
+        if SOFT_HYPHEN not in text:
+            return self._spans(text, realign_boundaries)
+        # Position in the text of every character that is not a soft hyphen.
+        positions = [index for index, character in enumerate(text) if character != SOFT_HYPHEN]
+        spans = self._spans(text.replace(SOFT_HYPHEN, ""), realign_boundaries)
+        return [(positions[start], positions[end - 1] + 1) for start, end in spans]
+
+    def _spans(self, text: str, realign_boundaries: bool) -> list[tuple[int, int]]:
         with _LOCK:
             punkt = _punkt(self.abbreviations)
         spans: list[tuple[int, int]] = []
@@ -312,7 +330,8 @@ class SentenceSplitter:
         return spans
 
     def tokenize(self, text: str, realign_boundaries: bool = True) -> list[str]:
-        """Return the sentences of the text. Each one is a part of the text, unchanged."""
+        """Return the sentences of the text. Each one is a part of the text, unchanged
+        (with its soft hyphens, if it has any)."""
         return [text[a:b] for a, b in self.span_tokenize(text, realign_boundaries)]
 
 
