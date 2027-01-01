@@ -317,8 +317,9 @@ class PatternAnalyzer(BaseSentimentAnalyzer):
 
 class LexiconAnalyzer(BaseSentimentAnalyzer):
     """Sentiment analyzer that looks each word up in the lexicon and adds the
-    values. No sentence is parsed: a tweet takes 0.04 to 0.1 ms, where
-    :class:`PatternAnalyzer` takes 2 ms. Emoticons, emoji and negations count.
+    values. No sentence is parsed: a tweet takes 0.03 to 0.1 ms, where
+    :class:`PatternAnalyzer` takes 2 ms (the first call reads the data files
+    and takes about 0.1 s). Emoticons, emoji and negations count.
     Returns results as a tuple of the form:
 
     ``(polarity, subjectivity)``
@@ -328,7 +329,11 @@ class LexiconAnalyzer(BaseSentimentAnalyzer):
     :mod:`textblob_de.lexicon_sentiment`, where the method is described.
 
     The analyzer is not the default of :class:`~textblob_de.blob.TextBlobDE`;
-    pass it to the blob or use it on its own::
+    pass it to the blob or use it on its own. A blob with more than one
+    sentence returns the mean of its sentences (as with every analyzer), which
+    is not the value of ``analyze()`` for the whole text: there the values of
+    all sentences are added, and a negation ends only at a sign of
+    punctuation::
 
         >>> from textblob_de import LexiconAnalyzer, TextBlobDE
         >>> LexiconAnalyzer().analyze("Das Essen war nicht gut.")

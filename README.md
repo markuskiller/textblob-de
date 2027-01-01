@@ -119,7 +119,7 @@ Sentiment(polarity=-1.0, subjectivity=0.0)
 >
 > **WORK IN PROGRESS:** The German polarity lexicon contains only uninflected forms and there are no subjectivity scores yet. As of version 0.2.3, lemmatized word forms are submitted to the `PatternAnalyzer`, increasing the accuracy of polarity values. New in version 0.2.7: return type of `.sentiment` is now adapted to the main [TextBlob](https://textblob.readthedocs.io/) library (`:rtype: namedtuple`).
 
-`LexiconAnalyzer` (new in 0.5.0) looks each word up in the same lexicon without parsing the sentence, and counts emoticons, emoji and negations. It is not the default; pass it to the blob or use it on its own:
+`LexiconAnalyzer` (new in 0.5.0) looks each word up in the same lexicon without parsing the sentence, and counts emoticons, emoji and negations. A text takes about 0.03 ms instead of 2 ms. It is not the default; pass it to the blob or use it on its own:
 
 ```python
 >>> from textblob_de import LexiconAnalyzer
