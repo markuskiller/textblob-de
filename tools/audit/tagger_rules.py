@@ -97,6 +97,7 @@ def _context(text: str, tags: set[str], findings: Findings) -> None:
         allowed = [tags | {ANY}, tags] + [tags | {OUTSIDE}] * len(arguments)
         if any(tag not in known for tag, known in zip(used, allowed)):
             unknown.append(where)
+    findings.add("file has no rules", [] if _rules(text) else [CONTEXT.rsplit("/", 1)[1]])
     findings.add("contextual rule without a command and its arguments", malformed)
     findings.add("contextual rule with a command that the code does not implement", commands)
     findings.add("contextual rule with a tag that the code does not know", unknown)
@@ -107,12 +108,15 @@ def _morphology(text: str, tags: set[str], findings: Findings) -> None:
     for number, rule in _rules(text):
         where = f"line {number} ({' '.join(rule)})"
         # "x hassuf 1 TAG score", or "TAG x fhassuf 1 NEWTAG score" for a word tagged TAG.
-        plain = len(rule) > 3 and rule[1].lower() in MORPHOLOGY_COMMANDS
-        tagged = len(rule) > 4 and rule[2].lower().removeprefix("f") in MORPHOLOGY_COMMANDS
+        # The code compares the command of a morphological rule as it is written: in
+        # capital letters it is not found (and the rule before it is applied again).
+        plain = len(rule) > 3 and rule[1] in MORPHOLOGY_COMMANDS
+        tagged = len(rule) > 4 and rule[2].removeprefix("f") in MORPHOLOGY_COMMANDS
         if "" in rule or plain == tagged or not _is_number(rule[-1]):
             malformed.append(where)
         elif rule[-2] not in tags or (tagged and rule[0] not in tags):
             unknown.append(where)
+    findings.add("file has no rules", [] if _rules(text) else [MORPHOLOGY.rsplit("/", 1)[1]])
     findings.add("morphological rule without a command, a tag and a score", malformed)
     findings.add("morphological rule with a tag that the code does not know", unknown)
 

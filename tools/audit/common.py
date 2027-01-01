@@ -1,7 +1,19 @@
 """Shared helpers of the audit scripts."""
 
+import re
 from importlib.util import find_spec
 from pathlib import Path
+
+# A word in which "ue", "ae" or "oe" was wrongly made an umlaut has a "q" without "u"
+# (Qülle, beqüm) or an "ü" after a vowel (Feür, Maür). The lexicon and the verb table
+# of pattern had 45 entries and 57 forms of this kind.
+DAMAGED_UMLAUT = re.compile(r"[Qq](?!u)|[aeiouäöüAEIOUÄÖÜ]ü")
+# Words that are written like this.
+DAMAGED_UMLAUT_ACCEPTED = {"Waqf", "ausgeübt", "ausgeübte", "geübt", "reüssieren", "speiübel"}
+
+
+def damaged_umlaut(form: str) -> bool:
+    return bool(DAMAGED_UMLAUT.search(form)) and form not in DAMAGED_UMLAUT_ACCEPTED
 
 
 def package_directory() -> Path:
