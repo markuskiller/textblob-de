@@ -195,7 +195,7 @@ jobs:
           python-version: "3.13"
       - name: Install the locked development environment
         run: uv sync --locked
-      - name: The recorded examples of the handbook are up to date
+      - name: The recorded examples of the handbook and of the README are up to date
         run: uv run --no-sync python tools/record_casts.py --check
       - name: Build both editions of the handbook, warnings are errors
         run: uv run --no-sync python docs/build.py

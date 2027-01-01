@@ -30,7 +30,7 @@ In [JupyterLite](https://jupyter.org/try-jupyter/lab/) and other notebooks that 
 %pip install textblob-de
 ```
 
-In a plain Pyodide console, the same takes two lines:
+In a plain Pyodide console and in [WebTigerPython](https://webtigerpython.ethz.ch/), the same takes two lines. In WebTigerPython they are the first two lines of the program:
 
 ```python
 import micropip
@@ -38,7 +38,7 @@ import micropip
 await micropip.install("textblob-de")
 ```
 
-After that, everything in this handbook works as written, beginning with `from textblob_de import TextBlobDE`. Pyodide 0.28 or later is needed.
+After that, everything in this handbook works as written, beginning with `from textblob_de import TextBlobDE`. Pyodide 0.28 or later is needed. Version 0.5.0 was tested in JupyterLite (Python 3.14) and in WebTigerPython (Python 3.13).
 
 ## What is different in a browser
 

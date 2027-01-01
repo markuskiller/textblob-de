@@ -14,7 +14,7 @@ from importlib import import_module
 # this module needs. Type checkers treat a variable of this name as true.
 TYPE_CHECKING = False
 
-__version__ = "0.5.0a1"
+__version__ = "0.5.0rc1"
 
 __author__ = "Markus Killer"
 __license__ = "MIT"
