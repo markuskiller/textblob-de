@@ -36,6 +36,16 @@ Test another Python or TextBlob version:
 uv run --python 3.10 --with "textblob==0.17.1" pytest
 ```
 
+## Tests in the browser's Python (Pyodide)
+
+```
+uv build
+npm ci --prefix tools/pyodide                                   # once: the pinned Pyodide release
+node tools/pyodide/run_tests.mjs dist/textblob_de-*-py3-none-any.whl
+```
+
+Needs Node.js 22 or later and network access (Pyodide's packages and `textblob` are fetched). The script installs the built wheel into Pyodide with one call of `micropip.install()`, runs the quick-start and then the test suite. It fails if the installation brings a package that is not on its list, if a test fails, or if a test is skipped for another reason than the markers `subprocess` and `threads`: a test that starts a Python process or a thread carries one of them, because a browser can do neither. The CI job *Pyodide (Python in the browser)* runs the same command. A new runtime dependency or a file access that does not work in a browser therefore fails CI.
+
 ## Benchmarks
 
 ```

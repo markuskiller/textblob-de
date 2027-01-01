@@ -105,6 +105,31 @@ jobs:
           python -W error -c "import textblob_de; print(textblob_de.__version__, textblob_de.__file__)"
           python -m pytest
 
+  # Python as WebAssembly, as in browser notebooks and teaching tools. The
+  # built wheel is installed with one call of micropip and the tests run
+  # there; see tools/pyodide/run_tests.mjs for what makes this job fail.
+  pyodide:
+    name: Pyodide (Python in the browser)
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: tools/pyodide/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Install the pinned Pyodide release
+        run: npm ci --prefix tools/pyodide
+      - name: Install the built wheel into Pyodide and run the tests there
+        run: node tools/pyodide/run_tests.mjs dist/*.whl
+
   lint:
     name: Lint and type check
     runs-on: ubuntu-24.04
@@ -148,7 +173,7 @@ jobs:
   gate:
     name: CI passed
     if: always()
-    needs: [build, tests, lint, docs]
+    needs: [build, tests, pyodide, lint, docs]
     runs-on: ubuntu-24.04
     steps:
       - name: Fail unless every job has succeeded
