@@ -9,7 +9,7 @@ Every example in this handbook is the recording of a real run. *Play* replays it
 
 ## For whom
 
-- **For classes and beginners.** One install line, no data to download, no account. It also runs in a browser without an installation: see [In the browser](browser.md).
+- **For teaching and for beginners.** One install line, no data to download, no account: at school, in an introductory course at a university, in adult education, in a workshop, or on your own. It also runs in a browser without an installation: see [In the browser](browser.md).
 - **For quick looks at a text.** How long are the sentences? Which nouns are frequent? Which reviews sound negative?
 - **Not for work that needs high accuracy.** The library works with word lists and rules, not with a trained model. About one word in five gets the wrong part of speech. [What the library can and cannot do](limits.md) gives the measured figures, so that you can judge a result.
 

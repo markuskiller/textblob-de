@@ -9,7 +9,7 @@ Jedes Beispiel in diesem Handbuch ist die Aufzeichnung eines echten Laufs. *Absp
 
 ## Für wen
 
-- **Für Klassen und für den Einstieg.** Eine Zeile für die Installation, keine Daten zum Herunterladen, kein Konto. Es läuft auch ohne Installation im Browser: siehe [Im Browser](browser.md).
+- **Für Unterricht, Lehre und den Einstieg.** Eine Zeile für die Installation, keine Daten zum Herunterladen, kein Konto: an der Schule, im Einführungskurs an der Hochschule, in der Weiterbildung, im Workshop oder für dich allein. Es läuft auch ohne Installation im Browser: siehe [Im Browser](browser.md).
 - **Für den schnellen Blick auf einen Text.** Wie lang sind die Sätze? Welche Nomen sind häufig? Welche Rezensionen klingen negativ?
 - **Nicht für Arbeiten, die hohe Genauigkeit brauchen.** Die Bibliothek arbeitet mit Wortlisten und Regeln, nicht mit einem trainierten Modell. Etwa jedes fünfte Wort bekommt die falsche Wortart. [Was die Bibliothek kann und was nicht](limits.md) nennt die gemessenen Zahlen, damit du ein Resultat einschätzen kannst.
 

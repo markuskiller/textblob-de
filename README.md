@@ -154,7 +154,7 @@ neugierigen
 ## Documentation and API Reference
 
 - Handbook: <https://textblob-de.readthedocs.io/en/latest/> (German edition: <https://textblob-de.readthedocs.io/en/latest/de/>)
-- [Quick-start](https://textblob-de.readthedocs.io/en/latest/quickstart.html) and [examples for the classroom](https://textblob-de.readthedocs.io/en/latest/classroom.html)
+- [Quick-start](https://textblob-de.readthedocs.io/en/latest/quickstart.html) and [recipes for teaching](https://textblob-de.readthedocs.io/en/latest/classroom.html)
 - [textblob-de in the browser](https://textblob-de.readthedocs.io/en/latest/browser.html): try it without installing anything
 - [What the library can and cannot do](https://textblob-de.readthedocs.io/en/latest/limits.html), with measured figures
 - [API reference](https://textblob-de.readthedocs.io/en/latest/api_reference.html)

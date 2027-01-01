@@ -12,8 +12,8 @@
   Installation und kein Konto; der Text verlässt den Computer nicht.
 
   Geladen wird von cdn.jsdelivr.net (Pyodide und NLTK), pypi.org und
-  files.pythonhosted.org (textblob und textblob-de). Sperrt das Schulnetz
-  eine dieser Adressen, bleibt die Seite bei «Python wird geladen» stehen.
+  files.pythonhosted.org (textblob und textblob-de). Sperrt das Netz einer
+  Schule, Hochschule oder Firma eine dieser Adressen, bleibt die Seite bei «Python wird geladen» stehen.
 
   Quelle und Lizenz (MIT): https://github.com/markuskiller/textblob-de
 -->
@@ -140,7 +140,7 @@ async function run() {
     }
   } catch (error) {
     python = null;  // loading failed: the next click tries again
-    say("Python konnte nicht geladen werden. Ist das Internet erreichbar? Manche Schulnetze sperren "
+    say("Python konnte nicht geladen werden. Ist das Internet erreichbar? Manche Netze von Schulen, Hochschulen und Firmen sperren "
       + "cdn.jsdelivr.net oder pypi.org. (" + (error.message || error) + ")", true);
   } finally {
     button.disabled = false;
