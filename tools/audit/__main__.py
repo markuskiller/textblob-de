@@ -10,9 +10,15 @@ The exit status is 1 if there is any finding. The checks run in the test suite
 import sys
 
 import sentiment_lexicon
+import tagger_lexicon
+import tagger_rules
+import verb_table
 
 CHECKS = {
     sentiment_lexicon.FILE: sentiment_lexicon.check,
+    tagger_lexicon.FILE: tagger_lexicon.check,
+    tagger_rules.FILE: tagger_rules.check,
+    verb_table.FILE: verb_table.check,
 }
 
 

@@ -6,25 +6,25 @@
    "texts": 870,
    "macro_f1": 0.47,
    "accuracy": 0.472,
-   "not_neutral": 463,
+   "not_neutral": 475,
    "failed": 0,
-   "ms_per_text": 1.78
+   "ms_per_text": 1.87
   },
   "GermEval": {
    "texts": 2369,
-   "macro_f1": 0.374,
-   "accuracy": 0.457,
-   "not_neutral": 1269,
+   "macro_f1": 0.375,
+   "accuracy": 0.453,
+   "not_neutral": 1307,
    "failed": 0,
-   "ms_per_text": 3.24
+   "ms_per_text": 3.35
   },
   "PotTS": {
    "texts": 1514,
    "macro_f1": 0.421,
-   "accuracy": 0.448,
-   "not_neutral": 487,
+   "accuracy": 0.45,
+   "not_neutral": 505,
    "failed": 0,
-   "ms_per_text": 2.22
+   "ms_per_text": 2.29
   }
  },
  "mean_macro_f1": 0.422

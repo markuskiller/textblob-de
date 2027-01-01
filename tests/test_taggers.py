@@ -75,6 +75,7 @@ class TestPatternTagger:
         tags = blob.tags
         logging.debug(f"tags: {tags}")
         words = ["Das", "ist", "ein", "schönes", "Auto", "."]
-        stts_tags = ["PDS", "VVFIN", "ARTIND", "ADJA", "NN", "S"]
+        # "ist" is an auxiliary verb in STTS, also as a copula (VVFIN until 0.4.4).
+        stts_tags = ["PDS", "VAFIN", "ARTIND", "ADJA", "NN", "S"]
         assert tags == list(zip(words, stts_tags))
         assert tags[-1][0] == "."
