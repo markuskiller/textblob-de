@@ -100,22 +100,20 @@ The bundled pattern code under `src/textblob_de/ext` keeps its upstream style an
 uv run python -W error -m compileall -q -f src/textblob_de/ext
 ```
 
-## Docs preview
+## Handbook (docs)
 
 ```
-uv run sphinx-build -b html docs/src docs/_build/html
-```
-
-Open `docs/_build/html/index.html`. CI builds with `-W` (a warning is an error). Read the Docs builds the published docs from `dev` with `.readthedocs.yaml`.
-
-## Recorded examples of the handbook
-
-```
+uv run python docs/build.py                   # into docs/_build/html
 uv run python tools/record_casts.py           # record the examples again
 uv run python tools/record_casts.py --check   # compare the recordings with a fresh run
 ```
 
-**No example of the handbook is typed by hand.** An example at the Python prompt is a file `docs/examples/NAME.py` (statements only, no comments). `tools/record_casts.py` runs it and stores input and output in `docs/casts.json`; a page shows it with the directive `{cast} NAME` (`docs/_ext/casts.py`; option `:steps: 2-4` for a part), and `docs/_static/handbook.js` replays it. After a change to an example or to the output of the library, record again and commit `docs/casts.json`. `tests/test_casts.py` runs every example again, on every Python and TextBlob version of the matrix and in Pyodide; the CI job *Docs* runs the check.
+Open `docs/_build/html/index.html`. The build treats a warning as an error and checks that the addresses of the old documentation still exist and that every link inside the handbook leads somewhere. Read the Docs runs the same script from `dev` (`.readthedocs.yaml`); the CI job *Docs* runs it too.
+
+- Sources: `docs/en`, Markdown (MyST). Configuration: `docs/conf.py`.
+- **No example is typed by hand.** An example at the Python prompt is a file `docs/examples/NAME.py` (statements only, no comments). `tools/record_casts.py` runs it and stores input and output in `docs/casts.json`; a page shows it with the directive `{cast} NAME` (option `:steps: 2-4` for a part). After a change to an example or to the output of the library, record again and commit `docs/casts.json`.
+- `tests/test_casts.py` runs every example again, on every Python and TextBlob version of the matrix and in Pyodide. `tests/test_docs.py` fails for a code block that is not a recording (the few allowed command lines are listed there) and for a link to a page or heading that does not exist.
+- The player of the recordings is `docs/_static/handbook.js`; the pages work without it.
 
 ## Package build
 
