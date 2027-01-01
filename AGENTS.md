@@ -62,10 +62,15 @@ uv run python benchmarks/fetch_ud.py                 # once: test sets, to bench
 uv run python benchmarks/sentences.py                # sentence splitting, development sets
 uv run python benchmarks/sentences.py --errors GSD   # read the errors of one development set
 uv run python benchmarks/sentences.py --heldout      # held-out part: totals only
+uv run python benchmarks/newlines.py                 # the option newlines on simulated layouts
+uv run python benchmarks/words.py                    # word tokenisation on four treebank test files
+uv run python benchmarks/tagging.py                  # tags and lemmas on three treebank test files
 uv run python benchmarks/fetch_sentiment.py          # once: three sentiment test sets
 uv run python benchmarks/sentiment.py                # sentiment, macro-F1 in three classes
-uv run python benchmarks/tagging.py                  # tags and lemmas on three treebank test files
+uv run python benchmarks/sentiment.py --analyzer LexiconAnalyzer
 ```
+
+Each table of the handbook page *What the library can and cannot do* comes from one of these commands; the results of each version are in `benchmarks/results` (`--json FILE` writes them; `newlines.py` prints its table). A change that moves a figure updates the result file and the page in the same pull request.
 
 `benchmarks/` is not part of the sdist or the wheel. The downloaded corpora are data for measuring: nothing from them enters the repository. A new sentence rule must follow the protocol in [CONTRIBUTING.md](CONTRIBUTING.md#sentence-rules).
 
