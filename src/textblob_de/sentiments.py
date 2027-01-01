@@ -78,7 +78,8 @@ class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
       it neither lowers the mean nor replaces the value of a word before it.
       An entry with polarity 0 and an intensity (``viel``, ``kaum``) still
       changes the value of the word that follows, and counts for nothing when
-      no known word follows.
+      no known word follows. It never replaces the value of the word before
+      it (``gut, viel besser``).
     * An adjective before a noun keeps its own value: ``ein hässliches
       Ereignis`` is two values, not the value of the noun alone.
     """
@@ -167,6 +168,10 @@ class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
                     found.append(
                         {"w": [w], "p": p, "s": s, "i": i, "n": -1 if negated_before else 1}
                     )
+                elif p == 0 and found[-1]["p"] != 0:
+                    # "gut, viel ...": an intensity word does not take the value
+                    # of the word before it; it belongs to the word that follows.
+                    found.append({"w": [w], "p": p, "s": s, "i": i, "n": 1})
                 else:
                     found[-1]["w"].append(w)
                     found[-1]["p"] = max(-1.0, min(p * found[-1]["i"], +1.0))

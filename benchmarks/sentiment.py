@@ -159,7 +159,9 @@ def main() -> int:
         record["mean_macro_f1"] = round(mean, 3)
         print(f"{'mean':<12} {'':>6} {mean:>9.3f}")
     if args.json:
-        Path(args.json).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        Path(args.json).write_text(
+            json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n"
+        )
     return 0
 
 

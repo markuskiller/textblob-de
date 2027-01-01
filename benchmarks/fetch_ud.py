@@ -9,17 +9,15 @@ copied into the bundled data.
 The files are those of release 2.19 of Universal Dependencies (tag ``r2.19``
 of each treebank repository). Each file is compared with the SHA-256 value
 below, after a download and when it is already there, so that the figures in
-``benchmarks/results`` always belong to the same text. A download is written
-to a temporary file first and only then moved to its place.
+``benchmarks/results`` always belong to the same text (see ``_download.py``).
 
     python benchmarks/fetch_ud.py
 """
 
-import hashlib
 import os
-import tempfile
-import urllib.request
 from pathlib import Path
+
+from _download import fetch
 
 BASE = "https://raw.githubusercontent.com/UniversalDependencies"
 RELEASE = "r2.19"
@@ -45,48 +43,13 @@ FILES = {
 }
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with open(path, "rb") as file:
-        for block in iter(lambda: file.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def download(url: str, destination: Path, expected: str) -> None:
-    """Fetch to a temporary file in the same directory, check it, then move it."""
-    handle, name = tempfile.mkstemp(dir=destination.parent, suffix=".part")
-    temporary = Path(name)
-    try:
-        with os.fdopen(handle, "wb") as file, urllib.request.urlopen(url) as response:  # noqa: S310
-            for block in iter(lambda: response.read(1 << 20), b""):
-                file.write(block)
-        found = sha256(temporary)
-        if found != expected:
-            raise SystemExit(f"{destination.name}: SHA-256 is {found}, expected {expected}")
-        os.replace(temporary, destination)
-    finally:
-        temporary.unlink(missing_ok=True)
-
-
 def main() -> int:
     default = Path(__file__).resolve().parent / "data" / "ud"
-    target = Path(os.environ.get("UD_DIR", default))
-    target.mkdir(parents=True, exist_ok=True)
-    status = 0
-    for name, expected in FILES.items():
+    files = []
+    for name, value in FILES.items():
         repository, file_name = name.split("/")
-        destination = target / file_name
-        if destination.is_file():
-            if sha256(destination) == expected:
-                print(f"present  {file_name}")
-            else:
-                print(f"DIFFERS  {file_name}: not the file of release {RELEASE}; remove it")
-                status = 1
-            continue
-        print(f"fetching {file_name}")
-        download(f"{BASE}/{repository}/{RELEASE}/{file_name}", destination, expected)
-    return status
+        files.append((file_name, f"{BASE}/{repository}/{RELEASE}/{file_name}", value))
+    return fetch(files, Path(os.environ.get("UD_DIR", default)))
 
 
 if __name__ == "__main__":

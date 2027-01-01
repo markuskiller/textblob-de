@@ -196,7 +196,9 @@ def main() -> int:
             print(f"{count:>6}  {gold} -> {predicted}")
     if args.json:
         record = {"version": textblob_de.__version__, "sets": results}
-        Path(args.json).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        Path(args.json).write_text(
+            json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n"
+        )
     return 0
 
 
