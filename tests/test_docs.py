@@ -1,4 +1,4 @@
-"""The pages of the handbook (``docs/en``, and ``docs/de`` when it exists).
+"""The pages of the handbook: ``docs/en`` and ``docs/de``.
 
 The rule of the handbook: a reader never sees a result that nobody has run.
 Every code example on a page is a recording (directive ``{cast}``, checked
@@ -134,6 +134,33 @@ def test_links_to_other_pages_lead_somewhere(path):
             assert match["anchor"] in slugs(target), f"no heading for {match[0]}"
     for name in re.findall(r'<a href="([^"]+)"', text):
         assert (DOCS / "browser" / name).is_file(), f"no file docs/browser/{name}"
+
+
+def test_both_editions_have_the_same_pages():
+    english = {path.name for path in (DOCS / "en").glob("*.md")}
+    german = {path.name for path in (DOCS / "de").glob("*.md")}
+    assert english == german
+
+
+@pytest.mark.parametrize("name", sorted(path.name for path in (DOCS / "en").glob("*.md")))
+def test_a_page_shows_the_same_examples_in_both_editions(name):
+    """The same recordings, parts, commands and tables of figures, in the same order."""
+    english, german = DOCS / "en" / name, DOCS / "de" / name
+    assert casts_of(english) == casts_of(german)
+
+    def commands(path: Path) -> list[tuple[str, str]]:
+        found = FENCE.findall(path.read_text(encoding="utf-8"))
+        return [(language, body) for language, body in found if language in COMMANDS]
+
+    assert commands(english) == commands(german)
+
+    def figures(path: Path) -> list[str]:
+        """The numbers of the tables; 1,000 is written 1'000 in the German edition."""
+        text = FENCE.sub("", path.read_text(encoding="utf-8"))
+        rows = [line for line in text.splitlines() if line.startswith("|")]
+        return re.findall(r"\d[\d.]*", re.sub(r"(?<=\d)[,'](?=\d{3})", "", "\n".join(rows)))
+
+    assert figures(english) == figures(german)
 
 
 def test_commands_of_the_pages_name_files_that_exist():
