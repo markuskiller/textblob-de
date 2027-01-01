@@ -83,7 +83,11 @@ include = [
 minversion = "8.0"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
-markers = ["slow: tests that take longer (deselect with -m 'not slow')"]
+markers = [
+    "slow: tests that take longer (deselect with -m 'not slow')",
+    "subprocess: starts another Python process (skipped in a browser)",
+    "threads: starts threads (skipped in a browser)",
+]
 
 [tool.ruff]
 line-length = 99
