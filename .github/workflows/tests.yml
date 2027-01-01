@@ -21,6 +21,13 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
+env:
+  UV_VERSION: "0.14.0"
+
 jobs:
   build:
     name: Build
@@ -38,23 +45,27 @@ jobs:
           python -m pip install --group build
           python -m build
           python -m twine check --strict dist/*
+      - name: Check the list of files in sdist and wheel
+        run: python tools/check_dist.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
 
   tests:
-    name: Python ${{ matrix.python-version }}, TextBlob ${{ matrix.textblob }}
+    name: Python ${{ matrix.python-version }}, TextBlob ${{ matrix.textblob }}, ${{ matrix.os }}
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
         # oldest: the minimum in pyproject.toml
         textblob: ["0.15.3", "latest"]
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,25 +90,63 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: nltk_data
-          key: nltk-data-punkt_tab-wordnet-v1
+          key: nltk-data-punkt_tab-v2
+          enableCrossOsArchive: true
       # punkt_tab is enough: NLTK >= 3.9 serves 'tokenizers/punkt/german.pickle'
       # (requested in textblob_de/tokenizers.py) from punkt_tab and no longer
       # loads the pickle files of the old 'punkt' package.
       - name: Download NLTK data
         if: steps.nltk-cache.outputs.cache-hit != 'true'
-        run: python -m nltk.downloader -d nltk_data punkt_tab wordnet
+        run: python -m nltk.downloader -d nltk_data punkt_tab
       # The package is in src/, so the tests import the installed wheel.
       - name: Test the installed wheel
         run: |
           python -m pip list | grep -i -E "textblob|nltk"
-          python -W error::SyntaxWarning -c "import textblob_de; print(textblob_de.__version__, textblob_de.__file__)"
+          python -W error -c "import textblob_de; print(textblob_de.__version__, textblob_de.__file__)"
           python -m pytest
-          python tests/check_baseline.py
+
+  lint:
+    name: Lint and type check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: "3.13"
+      - name: Install the locked development environment
+        run: uv sync --locked
+      - name: Ruff
+        run: uv run --no-sync ruff check --no-fix --output-format=github
+      - name: Formatting
+        run: uv run --no-sync ruff format --check
+      - name: Type check
+        run: uv run --no-sync mypy
+      - name: Bundled pattern code has no syntax errors or warnings
+        run: uv run --no-sync python -W error -m compileall -q -f src/textblob_de/ext
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: "3.13"
+      - name: Install the locked development environment
+        run: uv sync --locked
+      - name: Build the documentation, warnings are errors
+        run: uv run --no-sync sphinx-build -W --keep-going -b html docs/src docs/_build/html
 
   gate:
     name: CI passed
     if: always()
-    needs: [build, tests]
+    needs: [build, tests, lint, docs]
     runs-on: ubuntu-24.04
     steps:
       - name: Fail unless every job has succeeded

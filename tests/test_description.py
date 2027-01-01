@@ -4,6 +4,7 @@ PyPI shows the README outside the repository, so relative links and images
 would be broken there. The changelog has one section per version, newest
 first, with ISO dates.
 """
+
 import re
 from pathlib import Path
 
@@ -14,7 +15,8 @@ import textblob_de
 ROOT = Path(__file__).resolve().parent.parent
 
 pytestmark = pytest.mark.skipif(
-    not (ROOT / "CHANGELOG.md").is_file(), reason="needs the source tree")
+    not (ROOT / "CHANGELOG.md").is_file(), reason="needs the source tree"
+)
 
 VERSION_HEADING = re.compile(r"^## (\S+(?: - \S+)?) \(([^)]+)\)$", re.M)
 
@@ -88,7 +90,7 @@ def test_changelog_sections_are_newest_first():
 def test_changelog_dates_are_iso_dates():
     dates = [date for _, date in VERSION_HEADING.findall(read("CHANGELOG.md"))]
     released = [date for date in dates if date != "unreleased"]
-    assert dates[1:] == released[-len(dates[1:]):], "only the first section may be unreleased"
+    assert dates[1:] == released[-len(dates[1:]) :], "only the first section may be unreleased"
     for date in released:
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", date), date
     assert released == sorted(released, reverse=True)

@@ -9,6 +9,7 @@ Blob Classes
 .. automodule:: textblob_de.blob
     :members:
     :inherited-members:
+    :exclude-members: BlobberDE
 
 .. _api_base_classes:
 

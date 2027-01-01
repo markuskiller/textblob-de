@@ -17,6 +17,7 @@ Input texts (all written for this project, see the header of each file):
 are read in blocks of ten sentences; ``golden_extra_de.txt`` holds one
 paragraph per line.
 """
+
 import argparse
 import json
 import os
@@ -31,32 +32,119 @@ EXTRA = "golden_extra_de.txt"
 BLOCK = 10  # dialogue sentences per text
 
 NOUNS = (
-    "Hund", "Katze", "Haus", "Kind", "Mann", "Frau", "Buch", "Auto", "Stadt",
-    "Apfel", "Garten", "Zeitung", "Mädchen", "Lehrer", "Schule", "Baum",
-    "Freundschaft", "Museum", "Universität", "Erfolg", "Fluss", "Wort",
+    "Hund",
+    "Katze",
+    "Haus",
+    "Kind",
+    "Mann",
+    "Frau",
+    "Buch",
+    "Auto",
+    "Stadt",
+    "Apfel",
+    "Garten",
+    "Zeitung",
+    "Mädchen",
+    "Lehrer",
+    "Schule",
+    "Baum",
+    "Freundschaft",
+    "Museum",
+    "Universität",
+    "Erfolg",
+    "Fluss",
+    "Wort",
 )
 PLURALS = (
-    "Hunde", "Katzen", "Häuser", "Kinder", "Männer", "Frauen", "Bücher",
-    "Autos", "Städte", "Äpfel", "Gärten", "Zeitungen", "Lehrer", "Schulen",
-    "Bäume", "Museen", "Erfolge", "Flüsse", "Wörter",
+    "Hunde",
+    "Katzen",
+    "Häuser",
+    "Kinder",
+    "Männer",
+    "Frauen",
+    "Bücher",
+    "Autos",
+    "Städte",
+    "Äpfel",
+    "Gärten",
+    "Zeitungen",
+    "Lehrer",
+    "Schulen",
+    "Bäume",
+    "Museen",
+    "Erfolge",
+    "Flüsse",
+    "Wörter",
 )
 VERBS = (
-    "sein", "haben", "werden", "gehen", "machen", "sehen", "geben", "nehmen",
-    "wissen", "wollen", "sollen", "können", "kaufen", "arbeiten", "fahren",
-    "aufstehen", "entscheiden", "lesen",
+    "sein",
+    "haben",
+    "werden",
+    "gehen",
+    "machen",
+    "sehen",
+    "geben",
+    "nehmen",
+    "wissen",
+    "wollen",
+    "sollen",
+    "können",
+    "kaufen",
+    "arbeiten",
+    "fahren",
+    "aufstehen",
+    "entscheiden",
+    "lesen",
 )
 VERB_FORMS = (
-    "bist", "seid", "hast", "habt", "wirst", "ging", "gegangen", "machte",
-    "gesehen", "gibst", "nimmst", "weißt", "willst", "kaufte", "gearbeitet",
-    "fuhr", "entschieden", "gelesen", "war", "gewesen",
+    "bist",
+    "seid",
+    "hast",
+    "habt",
+    "wirst",
+    "ging",
+    "gegangen",
+    "machte",
+    "gesehen",
+    "gibst",
+    "nimmst",
+    "weißt",
+    "willst",
+    "kaufte",
+    "gearbeitet",
+    "fuhr",
+    "entschieden",
+    "gelesen",
+    "war",
+    "gewesen",
 )
 ADJECTIVES = (
-    "schön", "gut", "klein", "groß", "alt", "neu", "hässlich", "teuer",
-    "dunkel", "hoch", "schnell", "freundlich",
+    "schön",
+    "gut",
+    "klein",
+    "groß",
+    "alt",
+    "neu",
+    "hässlich",
+    "teuer",
+    "dunkel",
+    "hoch",
+    "schnell",
+    "freundlich",
 )
 ATTRIBUTIVES = (
-    "schönen", "gutes", "kleiner", "große", "altem", "neues", "hässliches",
-    "teure", "dunklen", "hohen", "schnelle", "freundlicher",
+    "schönen",
+    "gutes",
+    "kleiner",
+    "große",
+    "altem",
+    "neues",
+    "hässliches",
+    "teure",
+    "dunklen",
+    "hohen",
+    "schnelle",
+    "freundlicher",
 )
 
 
@@ -68,22 +156,25 @@ def read_texts():
         lines = [line.strip() for line in lines if line.strip()]
         stem = filename.split("_")[0]
         for start in range(0, len(lines), BLOCK):
-            name = "%s-%02d" % (stem, start // BLOCK + 1)
-            texts.append((name, " ".join(lines[start:start + BLOCK])))
+            name = f"{stem}-{start // BLOCK + 1:02d}"
+            texts.append((name, " ".join(lines[start : start + BLOCK])))
     number = 0
     for line in (DATA / EXTRA).read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if not line or line.startswith("#"):
             continue
         number += 1
-        texts.append(("extra-%02d" % number, line.replace("\\u00ad", "\u00ad")))
+        texts.append((f"extra-{number:02d}", line.replace("\\u00ad", "\u00ad")))
     return texts
 
 
 def analyse(text):
     """Return everything the golden file records for one text."""
     from textblob_de import (
-        PatternParser, PatternTagger, PatternTokenizer, TextBlobDE,
+        PatternParser,
+        PatternTagger,
+        PatternTokenizer,
+        TextBlobDE,
     )
 
     blob = TextBlobDE(text)
@@ -101,14 +192,14 @@ def analyse(text):
         "sentence_sentiments": [list(s.sentiment) for s in blob.sentences],
         "pattern_sentences": [str(s) for s in pattern_blob.sentences],
         "pattern_tokens": [str(t) for t in pattern_blob.tokens],
-        "tags_stts": [[str(w), str(t)] for w, t in PatternTagger(
-            tagset="stts", include_punc=True).tag(text)],
-        "tags_universal": [[str(w), str(t)] for w, t in PatternTagger(
-            tagset="universal").tag(text)],
-        "parse_lemmata": str(PatternParser(
-            lemmata=True, relations=True).parse(text)),
-        "parse_stts": str(PatternParser(
-            lemmata=True, tagset="stts").parse(text)),
+        "tags_stts": [
+            [str(w), str(t)] for w, t in PatternTagger(tagset="stts", include_punc=True).tag(text)
+        ],
+        "tags_universal": [
+            [str(w), str(t)] for w, t in PatternTagger(tagset="universal").tag(text)
+        ],
+        "parse_lemmata": str(PatternParser(lemmata=True, relations=True).parse(text)),
+        "parse_stts": str(PatternParser(lemmata=True, tagset="stts").parse(text)),
     }
 
 
@@ -123,16 +214,13 @@ def inflection():
         "gender": {w: de.gender(w) for w in NOUNS},
         "pluralize": {w: de.pluralize(w) for w in NOUNS},
         "singularize": {w: de.singularize(w) for w in PLURALS},
-        "article": {
-            w: de.article(w, gender=de.gender(w) or de.MALE) for w in NOUNS},
+        "article": {w: de.article(w, gender=de.gender(w) or de.MALE) for w in NOUNS},
         "lexeme": {w: list(de.lexeme(w)) for w in VERBS},
-        "conjugate_past_3sg": {
-            w: de.conjugate(w, de.PAST, 3, de.SINGULAR) for w in VERBS},
+        "conjugate_past_3sg": {w: de.conjugate(w, de.PAST, 3, de.SINGULAR) for w in VERBS},
         "lemma": {w: de.lemma(w) for w in VERB_FORMS},
         "tenses": {w: tenses(w) for w in VERB_FORMS},
         "predicative": {w: de.predicative(w) for w in ATTRIBUTIVES},
-        "attributive": {
-            w: de.attributive(w, gender=de.FEMALE) for w in ADJECTIVES},
+        "attributive": {w: de.attributive(w, gender=de.FEMALE) for w in ADJECTIVES},
         "comparative": {w: de.comparative(w) for w in ADJECTIVES},
         "superlative": {w: de.superlative(w) for w in ADJECTIVES},
     }
@@ -153,21 +241,20 @@ def dumps(data):
     lines = ["{"]
     sections = sorted(data)
     for section in sections:
-        lines.append(" %s: {" % json.dumps(section))
+        lines.append(f" {json.dumps(section)}: {{")
         names = sorted(data[section])
         for name in names:
             if section == "inflection":
-                value = json.dumps(data[section][name], ensure_ascii=False,
-                                   sort_keys=True)
+                value = json.dumps(data[section][name], ensure_ascii=False, sort_keys=True)
                 comma = "," if name != names[-1] else ""
-                lines.append("  %s: %s%s" % (json.dumps(name), value, comma))
+                lines.append(f"  {json.dumps(name)}: {value}{comma}")
                 continue
-            lines.append("  %s: {" % json.dumps(name))
+            lines.append(f"  {json.dumps(name)}: {{")
             fields = sorted(data[section][name])
             for field in fields:
                 value = json.dumps(data[section][name][field], ensure_ascii=False)
                 comma = "," if field != fields[-1] else ""
-                lines.append("   %s: %s%s" % (json.dumps(field), value, comma))
+                lines.append(f"   {json.dumps(field)}: {value}{comma}")
             lines.append("  }," if name != names[-1] else "  }")
         lines.append(" }," if section != sections[-1] else " }")
     lines.append("}")
@@ -205,17 +292,17 @@ def differences(expected, current):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--write", action="store_true",
-                        help="write tests/data/golden.json")
+    parser.add_argument("--write", action="store_true", help="write tests/data/golden.json")
     args = parser.parse_args(argv)
 
     import textblob_de
 
     current = build()
     sentences = sum(len(t["sentences"]) for t in current["texts"].values())
-    print("textblob-de %s (%s): %d texts, %d sentences"
-          % (textblob_de.__version__, Path(textblob_de.__file__).parent,
-             len(current["texts"]), sentences))
+    print(
+        f"textblob-de {textblob_de.__version__} ({Path(textblob_de.__file__).parent}): "
+        f"{len(current['texts'])} texts, {sentences} sentences"
+    )
     if args.write:
         # Written next to the file and moved into place, so that an
         # interrupted run cannot leave half a golden file behind.
@@ -223,13 +310,12 @@ def main(argv=None):
         with open(temporary, "w", encoding="utf-8", newline="\n") as fp:
             fp.write(dumps(current))
         os.replace(temporary, GOLDEN)
-        print("written: %s" % GOLDEN)
+        print(f"written: {GOLDEN}")
         return 0
     found = differences(load(), current)
     for section, name, field, old, new in found:
-        print("%s / %s / %s\n  golden:  %r\n  current: %r"
-              % (section, name, field, old, new))
-    print("%d difference(s)" % len(found))
+        print(f"{section} / {name} / {field}\n  golden:  {old!r}\n  current: {new!r}")
+    print(f"{len(found)} difference(s)")
     return 1 if found else 0
 
 
