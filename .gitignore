@@ -16,6 +16,9 @@ __pycache__/
 .coverage
 htmlcov/
 
+# Pyodide for the browser tests (npm ci --prefix tools/pyodide)
+node_modules/
+
 # Built docs (published on https://textblob-de.readthedocs.io/)
 /docs/_build/
 
