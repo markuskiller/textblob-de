@@ -56,7 +56,7 @@ uv run python benchmarks/tagging.py                  # tags and lemmas on three 
 uv run python tools/audit
 ```
 
-Checks the bundled lexicons and the tagger rules for mistakes of form (duplicates, malformed entries, values or tags outside the allowed set, a noun in lower case, the same word with opposite signs, a rule with a command that the code does not implement) and for contradictions between the files (a form of the verb table that the tagger lexicon lacks). It must print `ok` for every file; `tests/test_audit.py` runs the same checks, and the CI job *Lint and type check* runs the command. A change to a bundled lexicon or rule file lists every changed entry in the pull request and reports the benchmark figures before and after; no test set may get worse.
+Checks the bundled lexicons, the tagger rules and the verb table for mistakes of form (duplicates, malformed entries, values or tags outside the allowed set, a noun in lower case, a wrong umlaut, the same word with opposite signs, a rule with a command that the code does not implement) and for contradictions between the files (a form of the verb table that the tagger lexicon lacks). It must print `ok` for every file; `tests/test_audit.py` runs the same checks, and the CI job *Lint and type check* runs the command. A change to a bundled lexicon or rule file lists every changed entry in the pull request and reports the benchmark figures before and after; no test set may get worse.
 
 ## Lint and format
 

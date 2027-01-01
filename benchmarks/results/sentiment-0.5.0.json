@@ -8,15 +8,15 @@
    "accuracy": 0.472,
    "not_neutral": 475,
    "failed": 0,
-   "ms_per_text": 1.93
+   "ms_per_text": 1.87
   },
   "GermEval": {
    "texts": 2369,
-   "macro_f1": 0.376,
-   "accuracy": 0.455,
-   "not_neutral": 1302,
+   "macro_f1": 0.375,
+   "accuracy": 0.453,
+   "not_neutral": 1307,
    "failed": 0,
-   "ms_per_text": 3.47
+   "ms_per_text": 3.35
   },
   "PotTS": {
    "texts": 1514,
@@ -24,7 +24,7 @@
    "accuracy": 0.45,
    "not_neutral": 505,
    "failed": 0,
-   "ms_per_text": 2.27
+   "ms_per_text": 2.29
   }
  },
  "mean_macro_f1": 0.422

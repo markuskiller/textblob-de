@@ -108,6 +108,18 @@ class TestVerbClass:
         assert stts("Er ist krank.")[1] == ("ist", "VAFIN")
         assert stts("Das ist sein Hund.")[1:3] == [("ist", "VAFIN"), ("sein", "PPOSAT")]
 
+    def test_a_full_verb_is_not_an_auxiliary(self):
+        # Rules such as "VVFIN VAFIN NEXT1OR2WD wieder" make an auxiliary of any verb.
+        assert pattern_de.verb_class("kommt", "VAFIN") == "VVFIN"
+        assert pattern_de.verb_class("spielt", "VMFIN") == "VVFIN"
+        assert stts("Er kommt wieder.")[1] == ("kommt", "VVFIN")
+        assert stts("Sie spielt wieder Tennis.")[1] == ("spielt", "VVFIN")
+        assert stts("Er geht durch den Wald.")[1] == ("geht", "VVFIN")
+
+    def test_hab_is_a_form_of_haben(self):
+        assert stts("Ich hab es gesehen.")[1] == ("hab", "VAFIN")
+        assert penn("Hab ich doch gesagt.")[0] == ("Hab", "VB")
+
     def test_the_lexicon_keeps_the_tag_that_the_rules_expect(self):
         # "fertig ist" would become participle plus auxiliary if "ist" were VAFIN here.
         assert lexicon_tag("ist") == "VVFIN"
@@ -147,6 +159,8 @@ class TestSentenceBySentence:
             ("Wer ? Du !", [["Wer", "?"], ["Du", "!"]]),
             ("« Komm ! » Er kam .", [["«", "Komm", "!", "»"], ["Er", "kam", "."]]),
             ("Was ? ! Nein .", [["Was", "?", "!"], ["Nein", "."]]),
+            ("Was ?! Nein !! Doch", [["Was", "?!"], ["Nein", "!!"], ["Doch"]]),
+            ("Er kam ... und ging .", [["Er", "kam", "...", "und", "ging", "."]]),
             ("Am 3. Mai , d.h. bald .", [["Am", "3.", "Mai", ",", "d.h.", "bald", "."]]),
             ("Ende . 2 Tage später", [["Ende", "."], ["2", "Tage", "später"]]),
             (".", [["."]]),
@@ -169,6 +183,26 @@ class TestSentenceBySentence:
         tags = pattern_de.parser.find_tags("Er kam . Gestern ging er .".split(), tagset="stts")
         assert tags[3] == ["Gestern", "ADV"]
 
+    @pytest.mark.parametrize("start", ['"', "-", "( ", '" -'])
+    def test_the_first_word_after_a_quotation_mark_is_looked_up_in_lower_case(self, start):
+        tokens = f"{start} Gestern ging er .".split()
+        tags = pattern_de.parser.find_tags(tokens, tagset="stts")
+        assert [word for word, _ in tags] == tokens
+        assert ["Gestern", "ADV"] in tags
+        later = pattern_de.parser.find_tags(["Er", "kam", ".", *tokens], tagset="stts")
+        assert ["Gestern", "ADV"] in later
+
+    def test_a_capitalised_entry_is_not_replaced_by_the_one_in_lower_case(self):
+        # "Essen" is a noun of the lexicon, "essen" a verb.
+        tags = pattern_de.parser.find_tags('" Essen ist fertig .'.split(), tagset="stts")
+        assert tags[1] == ["Essen", "NN"]
+
+    def test_first_word(self):
+        assert pattern_de.first_word(["»", "-", "Komm", "!"]) == 2
+        assert pattern_de.first_word(["Komm", "!"]) == 0
+        assert pattern_de.first_word(["...", "!"]) == 0
+        assert pattern_de.first_word([]) == 0
+
     def test_one_list_and_single_sentences_give_the_same_tags(self):
         sentences = ["Du hast recht .", "Ihr seid da .", "Gestern kam sie ."]
         together = pattern_de.parser.find_tags(" ".join(sentences).split())
@@ -180,6 +214,12 @@ class TestSentenceBySentence:
         name = "".join(["st", "ts"])
         assert pattern_de.parser.find_tags(["Er", "ist", "da"], tagset=name)[1] == ["ist", "VAFIN"]
 
+    @pytest.mark.parametrize("name", ["STTS", "Stts", "other"])
+    def test_another_name_of_the_tag_set_gives_stts_tags(self, name):
+        # As before 0.5.0: only "penn" and "universal" convert the tags of the lexicon.
+        tags = pattern_de.parser.find_tags(["Er", "ist", "da"], tagset=name)
+        assert tags == [["Er", "PPER"], ["ist", "VAFIN"], ["da", "ADV"]]
+
     def test_words_keep_their_eszett(self):
         assert pattern_de.parser.find_tags(["Er", "weiß", "es", "."])[1] == ["weiß", "VB"]
 
@@ -190,6 +230,35 @@ class TestRules:
     def test_ihr_before_a_finite_verb_is_a_pronoun(self):
         tags = stts("Ihr habt Zeit. Ihr Hund bellt. Ihr könnt gehen. Ihr kommt spät.")
         assert [tag for word, tag in tags if word == "Ihr"] == ["PPER", "PPOSAT", "PPER", "PPER"]
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "Er ging. Seine ist grösser.",
+            "Meine ist hier.",
+            "Unsere sind da.",
+            "Sein Handeln war gut.",
+            "Er kam. Ihr Hund bellt.",
+        ],
+    )
+    def test_only_ihr_becomes_a_pronoun_before_a_verb(self, text):
+        # The three rules are "WDNEXTTAG Ihr": as "NEXTTAG" they hit every possessive.
+        assert "PPER" not in [tag for word, tag in stts(text) if word not in ("Er", "Das")]
+
+    def test_the_three_rules_name_the_word(self):
+        rules = [rule for rule in pattern_de.parser.context if rule[:2] == ["PPOSAT", "PPER"]]
+        assert rules == [
+            ["PPOSAT", "PPER", "WDNEXTTAG", "Ihr", tag] for tag in ("VVFIN", "VAFIN", "VMFIN")
+        ]
+
+    @pytest.mark.parametrize(
+        "text", ["Wenn er kommt, gehen wir.", "Das stimmt. Weil sie lacht, lacht er."]
+    )
+    def test_a_pronoun_after_a_conjunction_stays_a_pronoun(self, text):
+        # The rule "PPER ADJD PREVTAG KOUS" made an adjective of it.
+        tags = penn(text)
+        assert [tag for word, tag in tags if word in ("er", "sie", "wir")] == ["PRP", "PRP"]
+        assert ["PPER", "ADJD", "PREVTAG", "KOUS"] not in list(pattern_de.parser.context)
 
     def test_an_auxiliary_before_a_participle_stays_a_verb(self):
         # The rule "VAFIN ADV NEXT1OR2OR3TAG VVPP" made an adverb of it.
@@ -257,10 +326,35 @@ class TestLexicon:
             ("gearbeitet", "VVPP"),
             ("durchs", "APPRART"),
             ("Alltag", "NN"),
+            ("berichtet", "VVFIN"),
+            ("versagt", "VVFIN"),
+            ("gelindert", "VVPP"),
+            ("hab", "VAFIN"),
+            ("tue", "VVFIN"),
+            ("überquert", "VVFIN"),
+            ("quetschte", "VVFIN"),
+            ("eventuell", "ADJD"),
+            ("Feuer", "NN"),
+            ("Trauerfeier", "NN"),
+            ("grüne", "ADJA"),
+            ("schnelle", "ADJA"),
+            ("bequeme", "ADJA"),
         ],
     )
     def test_entry(self, form, tag):
         assert lexicon_tag(form) == tag
+
+    @pytest.mark.parametrize(
+        "form", ["Feür", "Qülle", "Maür", "aktüll", "teür", "beqüm", "qüllen", "tü", "überqüren"]
+    )
+    def test_no_entry_has_an_umlaut_that_was_ue(self, form):
+        assert lexicon_tag(form) is None
+
+    def test_an_adjective_is_not_a_form_of_a_rare_verb(self):
+        # The verb table has "grünen", "schnellen" and "bequemen".
+        assert penn("Das grüne Haus ist alt.")[1] == ("grüne", "JJ")
+        assert penn("Eine schnelle Antwort hilft.")[1] == ("schnelle", "JJ")
+        assert penn("Das bequeme Sofa ist neu.")[1] == ("bequeme", "JJ")
 
     def test_no_entry_has_the_tag_vb(self):
         assert "VB" not in set(pattern_de.parser.lexicon.values())
@@ -299,18 +393,56 @@ class TestVerbLemmaWithEszett:
             ("schließt", "schließen"),
             ("schloß", "schließen"),
             ("hieß", "heißen"),
-            ("stieß", "stossen"),  # no diphthong: written as in the table
             ("beschließt", "beschließen"),
             ("genießt", "genießen"),
             ("verläßt", "verlassen"),
             ("fußt", "fußen"),
             ("grüßt", "grüßen"),
             ("muß", "müssen"),
+            # one verb, one lemma: a long vowel before "ß" in every form
+            ("stoßen", "stoßen"),
+            ("stößt", "stoßen"),
+            ("stieß", "stoßen"),
+            ("gestoßen", "stoßen"),
+            ("büßt", "büßen"),
+            ("vergrößert", "vergrößern"),
+            ("äußerte", "äußern"),
+            # the spelling from before 1996: a short vowel, the lemma has "ss"
+            ("laßt", "lassen"),
+            ("laß", "lassen"),
+            ("faßt", "fassen"),
+            ("paßt", "passen"),
+            ("müßt", "müssen"),
+            ("müßte", "müssen"),
+            ("wißt", "wissen"),
+            ("küßt", "küssen"),
+            ("gewußt", "wissen"),
         ],
     )
     def test_lemma(self, form, lemma):
         guess = pattern_de.conjugate(form, pattern_de.INFINITIVE)
         assert pattern_de.verb_lemma_eszett(form, guess) == lemma
+
+    def test_every_infinitive_of_the_table_with_eszett(self):
+        """The whole list: which infinitives of the verb table standard German writes with "ß"."""
+        with_eszett = sorted(
+            pattern_de.RE_ESZETT.sub(lambda m: m.group(1) + "ß", row[0], 1)
+            for row in pattern_de.verbs.rows
+            if pattern_de.RE_ESZETT.search(row[0])
+        )
+        assert (
+            sorted(set(with_eszett))
+            == (
+                "begrüßen beißen beschießen beschließen büßen entreißen entschließen ermäßigen "
+                "erschießen erschließen fließen genießen gießen gleißen grüßen gutheißen heißen "
+                "mäßigen reißen schießen schleißen schließen schmeißen stoßen süßen verbeißen "
+                "verbüßen verdrießen vergrößern verheißen verschließen verstoßen weißen zerreißen "
+                "äußern"
+            ).split()
+        )
+        with_ss = {row[0] for row in pattern_de.verbs.rows if "ss" in row[0]}
+        assert len(with_ss) == 92
+        assert {"lassen", "küssen", "müssen", "wissen", "essen", "passen", "hassen"} <= with_ss
 
     def test_a_form_that_the_table_does_not_have_keeps_its_guess(self):
         assert pattern_de.verb_lemma_eszett("spaßt", "spaßen") == "spaßen"
