@@ -48,6 +48,12 @@ Sentiment Analyzers
     :members:
     :inherited-members:
 
+Sentiment by look-up (plain functions)
+--------------------------------------
+
+.. automodule:: textblob_de.lexicon_sentiment
+    :members: sentiment, assessments, summarize, tokenize, THRESHOLD, NEGATIONS, EMOJI
+
 
 Parsers
 -------
