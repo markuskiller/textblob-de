@@ -11,7 +11,8 @@ Eine Python-Eingabe in dieser Seite. Sie ist die Eingabe aus den Beispielen dies
 - **Vor dem Klick auf den Knopf wird nichts geladen.** Der Knopf holt Python für den Browser, NLTK, TextBlob und textblob-de: etwa 9 MB. Das dauert mit einer schnellen Leitung 4 bis 7 Sekunden, mit einer langsamen länger.
 - textblob-de selbst kommt aus diesem Handbuch: Die Konsole läuft mit der Version, die diese Seiten beschreiben.
 - Was du eintippst, läuft in diesem Tab und wird nirgendwohin geschickt.
-- Beginne mit `from textblob_de import TextBlobDE` und probier dann ein Beispiel aus dem [Schnellstart](quickstart.md). *Eingabe kopieren* unter einem Beispiel kopiert dessen Zeilen; füg sie hier ein und drücke die Eingabetaste.
+- Unter dem Eingabefeld nennt die Konsole die nächste Zeile des ersten Beispiels dieses Handbuchs. Die Zeile bleibt stehen, während du tippst; *Einfügen* setzt sie ins Feld, und die Eingabetaste führt sie aus.
+- Probier danach ein Beispiel aus dem [Schnellstart](quickstart.md). *Eingabe kopieren* unter einem Beispiel kopiert dessen Zeilen; füg sie hier ein und drücke die Eingabetaste.
 - Ein Programm, das nie endet, hält diesen Tab an. Schliess den Tab und öffne die Seite neu.
 
 ## Eine Seite zum Weitergeben

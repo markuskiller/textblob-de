@@ -16,6 +16,10 @@
    the attribute "data-wheel" of the script element. The console therefore
    runs the version that the pages describe.
 
+   Below the input field the console shows the next statement of the first
+   example of the handbook (the recording "start"); it stays there while the
+   reader types, and a button puts it into the field.
+
    The Pyodide release and its integrity value are the same as in the
    hand-out page docs/browser/textblob-de-im-browser.html; tests/test_docs.py
    fails if they differ. */
@@ -27,6 +31,18 @@
   // What micropip installs: the wheel that lies next to this script.
   var SCRIPT = document.currentScript;
   var REQUIREMENT = new URL(SCRIPT.dataset.wheel, SCRIPT.src).href;
+
+  // The statements of the recording "start" (docs/examples/start.py), in
+  // order; tests/test_docs.py fails if the two differ.
+  var EXAMPLE = [
+    "from textblob_de import TextBlobDE",
+    'blob = TextBlobDE("Heute ist ein schöner Tag. Wir gehen in den Zoo und essen ein Eis.")',
+    "blob.sentences",
+    "blob.words",
+    "blob.tags",
+    "blob.noun_phrases",
+    "blob.sentiment",
+  ];
 
   var GERMAN = (document.documentElement.lang || "").slice(0, 2) === "de";
   var TEXT = GERMAN
@@ -49,7 +65,11 @@
           "frühere Eingabe.",
         more: "Die Anweisung geht weiter. Eine leere Zeile schliesst sie ab.",
         done: "Ausgeführt.",
-        example: 'TextBlobDE("Das ist ein schönes Haus.").tags',
+        next: "Nächstes Beispiel:",
+        insert: "Einfügen",
+        finished:
+          "Das waren die Beispiele. Pfeil nach oben holt eine Zeile zurück: Ändere den Text " +
+          "und führe sie noch einmal aus.",
       }
     : {
         intro:
@@ -68,7 +88,11 @@
         hint: "Enter: run. Shift+Enter: new line. Arrow up: earlier input.",
         more: "The statement goes on. An empty line completes it.",
         done: "Done.",
-        example: 'TextBlobDE("Das ist ein schönes Haus.").tags',
+        next: "Next example:",
+        insert: "Insert",
+        finished:
+          "Those were the examples. Arrow up brings a line back: change the text and run it " +
+          "again.",
       };
 
   /* The prompt, in Python: run what was typed, statement by statement, with
@@ -140,6 +164,7 @@
     this.root = root;
     this.history = [];
     this.place = 0; // index in the history while the arrow keys walk through it
+    this.example = 0; // index of the next statement of EXAMPLE
     this.runPython = null;
 
     this.status = element("p", "console-status");
@@ -196,7 +221,7 @@
     this.input.autocomplete = "off";
     this.input.setAttribute("aria-label", TEXT.input);
     this.input.setAttribute("aria-describedby", "live-console-hint");
-    this.input.value = "from textblob_de import TextBlobDE";
+    this.input.value = EXAMPLE[0];
     label.htmlFor = this.input.id;
     var run = element("button", "console-run", TEXT.run);
     run.type = "submit";
@@ -205,9 +230,13 @@
     form.appendChild(run);
     var hint = element("p", "console-hint", TEXT.hint);
     hint.id = "live-console-hint";
+    // The next statement of the example: visible while the reader types.
+    this.next = element("p", "console-next");
+    this.suggest();
 
     this.root.insertBefore(this.log, this.status);
     this.root.insertBefore(form, this.status);
+    this.root.insertBefore(this.next, this.status);
     this.root.insertBefore(hint, this.status);
     this.root.classList.add("console-open");
     this.status.textContent = TEXT.ready;
@@ -224,6 +253,28 @@
     });
     this.fit();
     this.input.focus();
+  };
+
+  /* Show the next statement of the example with a button that puts it into
+     the input field, or, after the last one, what to do next. */
+  Console.prototype.suggest = function () {
+    var self = this;
+    var statement = EXAMPLE[this.example];
+    this.next.textContent = "";
+    if (statement === undefined) {
+      this.next.textContent = TEXT.finished;
+      return;
+    }
+    var insert = element("button", "console-insert", TEXT.insert);
+    insert.type = "button";
+    insert.addEventListener("click", function () {
+      self.input.value = statement;
+      self.fit();
+      self.input.focus();
+    });
+    this.next.appendChild(element("span", "console-next-label", TEXT.next));
+    this.next.appendChild(element("code", "console-next-code", statement));
+    this.next.appendChild(insert);
   };
 
   Console.prototype.fit = function () {
@@ -298,8 +349,11 @@
     this.history.push(source);
     this.place = this.history.length;
     this.input.value = "";
-    this.input.placeholder = TEXT.example;
     this.fit();
+    if (source === EXAMPLE[this.example]) {
+      this.example += 1;
+      this.suggest();
+    }
     this.status.textContent = TEXT.done;
   };
 
