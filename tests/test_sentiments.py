@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Code adapted from the main `TextBlob`_ library.
 #
 # :repo: `https://github.com/sloria/TextBlob`_
@@ -8,7 +7,6 @@
 # :modified: 2015-05-02 <m.killer@langui.ch>
 #
 """Test cases for sentiment analyzers."""
-from __future__ import unicode_literals
 import unittest
 from nose.tools import *  # PEP8 asserts
 

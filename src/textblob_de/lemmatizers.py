@@ -1,24 +1,17 @@
-# -*- coding: utf-8 -*-
 """Various lemmatizer implementations.
 
 :class:`PatternParserLemmatizer() <textblob_de.lemmatizers.PatternParserLemmatizer>`.
 
 """
-from __future__ import absolute_import
 
-import os
 import string
+from typing import Any
 
 from textblob_de.base import BaseLemmatizer
 from textblob_de.packages import pattern_de
 from textblob_de.tokenizers import PatternTokenizer
 
 pattern_parse = pattern_de.parse
-
-try:
-    MODULE = os.path.dirname(os.path.realpath(__file__))
-except:
-    MODULE = ""
 
 
 class PatternParserLemmatizer(BaseLemmatizer):
@@ -37,10 +30,10 @@ class PatternParserLemmatizer(BaseLemmatizer):
 
     """
 
-    def __init__(self, tokenizer=None):
+    def __init__(self, tokenizer: Any = None) -> None:
         self.tokenizer = tokenizer if tokenizer is not None else PatternTokenizer()
 
-    def lemmatize(self, text):
+    def lemmatize(self, text: str) -> list[tuple[str, str]]:
         """Return a list of (lemma, tag) tuples.
 
         :param str text: A string.
@@ -61,7 +54,7 @@ class PatternParserLemmatizer(BaseLemmatizer):
                     continue
                 w, tag, phrase, role, lemma = t.split('/')
                 # The lexicon uses Swiss spelling: "ss" instead of "ß".
-                lemma = lemma.replace(u"ß", "ss")
+                lemma = lemma.replace("ß", "ss")
                 # Reverse previous replacement
                 lemma = lemma.strip().replace("forwardslash", "/")
                 if w[0].isupper() and i > 0:
@@ -79,7 +72,7 @@ class PatternParserLemmatizer(BaseLemmatizer):
                 _lemmalist.append((lemma, tag))
         return _lemmalist
 
-    def _parse_text(self, text):
+    def _parse_text(self, text: str) -> list[str]:
         """Parse text (string) and return list of parsed sentences (strings).
 
         Each sentence consists of space separated token elements and the
@@ -93,4 +86,5 @@ class PatternParserLemmatizer(BaseLemmatizer):
         text = text.replace("/", " FORWARDSLASH ")
         _tokenized = " ".join(self.tokenizer.tokenize(text))
         parsed_text = pattern_parse(_tokenized, tokenize=False, lemmata=True)
-        return parsed_text.split('\n')
+        parsed: list[str] = parsed_text.split('\n')
+        return parsed

@@ -35,23 +35,14 @@
 
 # The Text and Sentece classes are containers: 
 # no parsing functionality should be added to it.
-from __future__ import absolute_import
-try:
-    from itertools import chain
-    from itertools import izip
-except:
-    izip = zip  # Python 3
+from itertools import chain
 
-try:
-    from config import SLASH
-    from config import WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA
-    MBSP = True # Memory-Based Shallow Parser for Python.
-except:
-    SLASH, WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA = \
-        "&slash;", "word", "part-of-speech", "chunk", "preposition", "relation", "anchor", "lemma"
-    MBSP = False
-
-from _pattern.compat import text_type, string_types, basestring, imap, unicode, binary_type, PY2
+# Upstream tries "from config import SLASH, ..." first (MBSP, the Memory-Based
+# Shallow Parser for Python). textblob-de never imports modules from outside
+# its own package, so the values are set here.
+SLASH, WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA = \
+    "&slash;", "word", "part-of-speech", "chunk", "preposition", "relation", "anchor", "lemma"
+MBSP = False
 
 # B- marks the start of a chunk: the/DT/B-NP cat/NN/I-NP
 # I- words are inside a chunk.
@@ -101,7 +92,7 @@ def unzip(i, iterable):
     return [x[i] for x in iterable]
 
 class Map(list):
-    """ A stored imap() on a list.
+    """ A stored map() on a list.
         The list is referenced instead of copied, and the items are mapped on-the-fly.
     """
     def __init__(self, function=lambda x: x, items=[]):
@@ -141,7 +132,7 @@ class Word(object):
             - chunk: the chunk (or phrase) this word belongs to.
             - index: the index in the sentence.
         """
-        if not isinstance(string, unicode):
+        if not isinstance(string, str):
             try: string = string.decode("utf-8") # ensure Unicode
             except: 
                 pass
@@ -246,7 +237,7 @@ class Word(object):
             return d[tag]
         raise AttributeError("Word instance has no attribute '%s'" % tag)
 
-    # Word.string and unicode(Word) are Unicode strings.
+    # Word.string and str(Word) are Unicode strings.
     # repr(Word) is a Python string (with Unicode characters encoded).
     def __unicode__(self):
         return self.string
@@ -495,7 +486,7 @@ class Chunk(object):
                 return s[i].chunk
             i -= 1
 
-    # Chunk.string and unicode(Chunk) are Unicode strings.
+    # Chunk.string and str(Chunk) are Unicode strings.
     # repr(Chunk) is a Python string (with Unicode characters encoded).
     @property
     def string(self):
@@ -589,7 +580,7 @@ def _is_tokenstring(string):
     # The class mbsp.TokenString stores the format of tags for each token.
     # Since it comes directly from MBSP.parse(), this format is always correct,
     # regardless of the given token format parameter for Sentence() or Text().
-    return isinstance(string, unicode) and hasattr(string, "tags")
+    return isinstance(string, str) and hasattr(string, "tags")
 
 class Sentence(object):
 
@@ -602,7 +593,7 @@ class Sentence(object):
         if _is_tokenstring(string):
             token, language = string.tags, getattr(string, "language", language)
         # Convert to Unicode.
-        if not isinstance(string, unicode):
+        if not isinstance(string, str):
             for encoding in (("utf-8",), ("windows-1252",), ("utf-8", "ignore")):
                 try: string = string.decode(*encoding)
                 except:
@@ -763,7 +754,7 @@ class Sentence(object):
         # Decode &slash; characters (usually in words and lemmata).
         # Assume None for missing tags (except the word itself, which defaults to an empty string).
         custom = {}
-        for k, v in izip(tags, token.split("/")):
+        for k, v in _zip(tags, token.split("/")):
             if SLASH0 in v:
                 v = v.replace(SLASH, "/")
             if k not in p:
@@ -979,7 +970,7 @@ class Sentence(object):
         match = lambda a, b: a.endswith("*") and b.startswith(a[:-1]) or a==b
         indices = []
         for i in range(len(self.words)):
-            if match(value, unicode(self.get(i, tag))):
+            if match(value, str(self.get(i, tag))):
                 indices.append(i)
         return indices
 
@@ -1039,7 +1030,7 @@ class Sentence(object):
                 a.append(word)
         return a
 
-    # Sentence.string and unicode(Sentence) are Unicode strings.
+    # Sentence.string and str(Sentence) are Unicode strings.
     # repr(Sentence) is a Python strings (with Unicode characters encoded).
     @property
     def string(self):
@@ -1130,7 +1121,7 @@ class Text(list):
             token, language = string.tags, getattr(string, "language", language)
         if string:
             # From a string.
-            if isinstance(string, basestring):
+            if isinstance(string, (str, bytes)):
                 string = string.splitlines()
             # From an iterable (e.g., string.splitlines(), open('parsed.txt')).
             self.extend(Sentence(s, token, language) for s in string)
@@ -1171,7 +1162,7 @@ class Text(list):
             t.append(sentence.copy())
         return t
     
-    # Text.string and unicode(Text) are Unicode strings.
+    # Text.string and str(Text) are Unicode strings.
     @property
     def string(self):
         return u"\n".join(sentence.string for sentence in self)
@@ -1367,7 +1358,7 @@ def parse_xml(sentence, tab="\t", id=""):
             word.type and ' %s="%s"' % (XML_TYPE, xml_encode(word.type)) or '',
             word.lemma and ' %s="%s"' % (XML_LEMMA, xml_encode(word.lemma)) or '',
             (" "+" ".join(['%s="%s"' % (k,v) for k,v in word.custom_tags.items() if v != None])).rstrip(),
-            xml_encode(unicode(word)),
+            xml_encode(str(word)),
             XML_WORD
         ))
         if not chunk:
@@ -1428,11 +1419,11 @@ _attachments = {} # {u'A1': [[[u'with', u'IN', u'B-PP', 'B-PNP', u'PP', 'O', u'w
 
 # This is a fallback if for some reason we fail to import MBSP.TokenString,
 # e.g., when tree.py is part of another project.
-class TaggedString(unicode):
+class TaggedString(str):
     def __new__(cls, string, tags=["word"], language="en"):
-        if isinstance(string, unicode) and hasattr(string, "tags"): 
+        if isinstance(string, str) and hasattr(string, "tags"): 
             tags, language = string.tags, getattr(string, "language", language)
-        s = unicode.__new__(cls, string)
+        s = str.__new__(cls, string)
         s.tags = list(tags)
         s.language = language
         return s
@@ -1453,7 +1444,7 @@ def parse_string(xml):
         # This information is returned in TokenString.tags,
         # so the format and order of the token tags is retained when exporting/importing as XML.
         format = sentence.get(XML_TOKEN, [WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA])
-        format = not isinstance(format, basestring) and format or format.replace(" ","").split(",")
+        format = not isinstance(format, (str, bytes)) and format or format.replace(" ","").split(",")
         # Traverse all <chunk> and <chink> elements in the sentence.
         # Find the <word> elements inside and create tokens.
         tokens = []
@@ -1478,7 +1469,7 @@ def parse_string(xml):
         tokens = ["/".join([tag for tag in token]) for token in tokens]
         tokens = " ".join(tokens)
         string += tokens + "\n"
-    # Return a TokenString, which is a unicode string that transforms easily
+    # Return a TokenString, which is a str string that transforms easily
     # into a plain str, a list of tokens, or a Sentence.
     try:
         if MBSP: from mbsp import TokenString

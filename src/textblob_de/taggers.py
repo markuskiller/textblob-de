@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-#
 # Code adapted from ``textblob-fr`` sample extension.
 #
 # :repo: `https://github.com/sloria/textblob-fr`_
@@ -18,15 +16,13 @@ or
 
 """
 
-from __future__ import absolute_import
 import string
+from typing import Any
 
 from textblob.base import BaseTagger
 from textblob.utils import PUNCTUATION_REGEX
 
 from textblob_de.packages import pattern_de
-
-from textblob_de.compat import unicode
 from textblob_de.tokenizers import PatternTokenizer
 
 pattern_tag = pattern_de.tag
@@ -47,17 +43,19 @@ class PatternTagger(BaseTagger):
     :param tagset: (optional) Penn Treebank II (default) or ('penn'|'universal'|'stts').
     '''
 
-    def __init__(self,
-                 tokenizer=None,
-                 include_punc=False,
-                 encoding='utf-8',
-                 tagset=None):
+    def __init__(
+        self,
+        tokenizer: Any = None,
+        include_punc: bool = False,
+        encoding: str = 'utf-8',
+        tagset: str | None = None,
+    ) -> None:
         self.tokenizer = tokenizer if tokenizer is not None else PatternTokenizer()
         self.include_punc = include_punc
         self.encoding = encoding
-        self.tagset = tagset if tagset is not None else None
+        self.tagset = tagset
 
-    def tag(self, sentence, tokenize=True):
+    def tag(self, sentence: str, tokenize: bool = True) -> list[tuple[str, str]]:
         """Tag a string `sentence`.
 
         :param str or list sentence: A string or a list of sentence strings.
@@ -84,7 +82,7 @@ class PatternTagger(BaseTagger):
             sentence = _tokenized
         # Sentence is tokenized before it is passed on to pattern.de.tag
         # (i.e. it is either submitted tokenized or if )
-        _tagged = pattern_tag(sentence, tokenize=False,
+        _tagged: list[tuple[str, str]] = pattern_tag(sentence, tokenize=False,
                               encoding=self.encoding,
                               tagset=self.tagset)
         if self.include_punc:
@@ -92,5 +90,5 @@ class PatternTagger(BaseTagger):
         else:
             _tagged = [
                 (word, t) for word, t in _tagged if not PUNCTUATION_REGEX.match(
-                    unicode(t))]
+                    str(t))]
             return _tagged

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Code imported from the main `TextBlob`_ library.
 #
 # :repo: `https://github.com/sloria/TextBlob`_
@@ -8,8 +7,6 @@
 # :modified: 2014-08-03 <m.killer@langui.ch>
 #
 """Tests for the text processor."""
-from __future__ import unicode_literals
-
 import functools
 import json
 import nose
@@ -22,7 +19,6 @@ from nose.plugins.attrib import attr
 import nltk
 import textblob_de as tb
 
-from textblob_de.compat import PY2, unicode, basestring, binary_type
 from textblob_de.np_extractors import PatternParserNPExtractor
 from textblob_de.taggers import PatternTagger
 from textblob_de.tokenizers import WordTokenizer, SentenceTokenizer, NLTKPunktTokenizer
@@ -100,26 +96,11 @@ class WordListTest(TestCase):
 
     def test_repr(self):
         wl = tb.WordList(['Schön', 'ist', 'besser'])
-        # This compat clause is necessary because from __future__ import unicode_literals
-        # turns the whole second argument into one single unicode string:
-        # Without it you get an AssertionError on PY2:
-        # "WordList([u'Sch\\xf6n', u'ist', u'besser'])" != \
-        # u"WordList(['Sch\xf6n', 'ist', 'besser'])"
-        if PY2:
-            assert_equal(
-                unicode(
-                    repr(wl)),
-                u"WordList([u'Sch\\xf6n', u'ist', u'besser'])")
-        else:
-            assert_equal(repr(wl), "WordList(['Schön', 'ist', 'besser'])")
+        assert_equal(repr(wl), "WordList(['Schön', 'ist', 'besser'])")
 
     def test_slice_repr(self):
         wl = tb.WordList(['Schön', 'ist', 'besser'])
-        if PY2:
-            assert_equal(unicode(repr(wl[:2])),
-                         u"WordList([u'Sch\\xf6n', u'ist'])")
-        else:
-            assert_equal(repr(wl[:2]), "WordList(['Schön', 'ist'])")
+        assert_equal(repr(wl[:2]), "WordList(['Schön', 'ist'])")
 
     def test_str(self):
         wl = tb.WordList(self.words)
@@ -209,19 +190,8 @@ class SentenceTest(TestCase):
         assert_equal(self.text_space_period.tokens, ['A', '.'])
 
     def test_repr(self):
-        # In Py2, repr returns bytestring
-        if PY2:
-            assert_equal(
-                repr(
-                    self.sentence), b"Sentence(\"{0}\")".format(
-                    binary_type(
-                        self.raw_sentence)))
-        # In Py3, returns text type string
-        else:
-            assert_equal(
-                repr(
-                    self.sentence), 'Sentence("{0}")'.format(
-                    self.raw_sentence))
+        assert_equal(
+            repr(self.sentence), 'Sentence("{0}")'.format(self.raw_sentence))
 
     def test_stripped_sentence(self):
         assert_equal(self.sentence.stripped,
@@ -979,7 +949,7 @@ class WordTest(TestCase):
         w = tb.Word("Krake")
         assert_true(len(w.definitions) > 0)
         for definition in w.definitions:
-            assert_true(isinstance(definition, basestring))
+            assert_true(isinstance(definition, str))
 
     @expected_failure
     def test_define(self):

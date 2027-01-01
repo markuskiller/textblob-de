@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-#
 # Code imported from the main `TextBlob`_ library.
 #
 # :repo: `https://github.com/sloria/TextBlob`_
@@ -17,8 +15,9 @@ or
 >>> from textblob_de import PatternParser
 
 """
-from __future__ import absolute_import
+
 import string
+from typing import Any
 
 from textblob.base import BaseParser
 
@@ -53,16 +52,17 @@ class PatternParser(BaseParser):
     '''
 
     def __init__(
-            self,
-            tokenizer=None,
-            tokenize=True,
-            pprint=False,
-            tags=True,
-            chunks=True,
-            relations=False,
-            lemmata=False,
-            encoding='utf-8',
-            tagset=None):
+        self,
+        tokenizer: Any = None,
+        tokenize: bool = True,
+        pprint: bool = False,
+        tags: bool = True,
+        chunks: bool = True,
+        relations: bool = False,
+        lemmata: bool = False,
+        encoding: str = 'utf-8',
+        tagset: str | None = None,
+    ) -> None:
 
         self.tokenizer = tokenizer if tokenizer is not None else PatternTokenizer()
         self.pprint = pprint
@@ -72,9 +72,9 @@ class PatternParser(BaseParser):
         self.relations = relations
         self.lemmata = lemmata
         self.encoding = encoding
-        self.tagset = tagset if tagset is not None else None
+        self.tagset = tagset
 
-    def parse(self, text):
+    def parse(self, text: str) -> Any:
         """Parses the text.
 
         ``pattern.de.parse(**kwargs)`` can be passed to the parser instance and
@@ -95,9 +95,9 @@ class PatternParser(BaseParser):
             else:
                 _tag = _sym
             if self.lemmata:
-                return "{0}/{1}/O/O/{0}".format(_sym, _tag)
+                return f"{_sym}/{_tag}/O/O/{_sym}"
             else:
-                return "{0}/{1}/O/O".format(_sym, _tag)
+                return f"{_sym}/{_tag}/O/O"
         if self.tokenize:
             _tokenized = " ".join(self.tokenizer.tokenize(text))
         else:
@@ -115,7 +115,7 @@ class PatternParser(BaseParser):
 
         return _parsed
 
-    def parsetree(self, text):
+    def parsetree(self, text: str) -> Any:
         """Returns a parsed ``pattern`` Text object from the given string."""
         #: Do not process empty strings (Issue #3)
         if text.strip() == "":
@@ -128,9 +128,9 @@ class PatternParser(BaseParser):
             else:
                 _tag = _sym
             if self.lemmata:
-                return "{0}/{1}/O/O/{0}".format(_sym, _tag)
+                return f"{_sym}/{_tag}/O/O/{_sym}"
             else:
-                return "{0}/{1}/O/O".format(_sym, _tag)
+                return f"{_sym}/{_tag}/O/O"
         if self.tokenize:
             _tokenized = " ".join(self.tokenizer.tokenize(text))
         else:

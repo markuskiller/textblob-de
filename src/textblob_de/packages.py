@@ -1,33 +1,16 @@
-# -*- coding: utf-8 -*-
-#
-# Code imported from the main `TextBlob`_ library.
-#
-# :repo: `https://github.com/sloria/TextBlob`_
-# :source: packages.py
-# :version: 2013-10-21 (a88e86a76)
-#
-# :modified: 2014-09-17 <m.killer@langui.ch>
-#
-"""Module to provide import context for vendorized packages such as
-``pattern``."""
-from __future__ import absolute_import
-import sys
-import os
+"""Import context for the bundled parts of the ``pattern`` library.
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+textblob-de always uses its own copy of ``pattern.text.de`` under
+``textblob_de/ext/_pattern``. An installed package named ``pattern`` is never
+imported, and ``sys.path`` is not touched.
 
-import nltk
+>>> from textblob_de.packages import pattern_de
+>>> pattern_de.conjugate("sein", pattern_de.PRESENT, 2, pattern_de.SINGULAR)
+'bist'
+"""
 
+from textblob_de.ext._pattern import text as pattern_text
+from textblob_de.ext._pattern.text import de as pattern_de
+from textblob_de.ext._pattern.text import tree as pattern_tree
 
-try:
-    import pattern.de as pattern_de
-    import pattern.text as pattern_text
-    import pattern.tree as pattern_tree
-    import pattern.search as pattern_search
-except ImportError:
-    sys.path.append(os.path.join(HERE, 'ext'))
-    from _pattern import de as pattern_de
-    from _pattern import text as pattern_text
-    from _pattern import tree as pattern_tree
-    from _pattern import search as pattern_search
-    sys.path.pop(-1)
+__all__ = ["pattern_de", "pattern_text", "pattern_tree"]

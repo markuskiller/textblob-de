@@ -1,5 +1,4 @@
 #### PATTERN | TEXT | PARSER #######################################################################
-# -*- coding: utf-8 -*-
 # Copyright (c) 2010 University of Antwerp, Belgium
 # Author: Tom De Smedt <tom@organisms.be>
 # License: BSD (see LICENSE.txt for details).
@@ -11,7 +10,6 @@
 # Modified: 2015-05-02 Markus Killer <m.killer@langui.ch>
 
 ####################################################################################################
-from __future__ import unicode_literals, absolute_import
 import os
 import sys
 import re
@@ -28,10 +26,8 @@ try:
 except:
     MODULE = ""
 
-from _pattern.compat import text_type, string_types, basestring, imap, unicode, binary_type, PY2
-
-from _pattern.text.tree import Tree, Text, Sentence, Slice, Chunk, PNPChunk, Chink, Word, table
-from _pattern.text.tree import SLASH, WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA, AND, OR
+from .tree import Tree, Text, Sentence, Slice, Chunk, PNPChunk, Chink, Word, table
+from .tree import SLASH, WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA, AND, OR
 
 #--- STRING FUNCTIONS ------------------------------------------------------------------------------
 # Latin-1 (ISO-8859-1) encoding is identical to Windows-1252 except for the code points 128-159:
@@ -42,24 +38,24 @@ from _pattern.text.tree import SLASH, WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA,
 def decode_string(v, encoding="utf-8"):
     """ Returns the given value as a Unicode string (if possible).
     """
-    if isinstance(encoding, basestring):
+    if isinstance(encoding, (str, bytes)):
         encoding = ((encoding,),) + (("windows-1252",), ("utf-8", "ignore"))
-    if isinstance(v, binary_type):
+    if isinstance(v, bytes):
         for e in encoding:
             try:
                 return v.decode(*e)
             except:
                 pass
         return v
-    return unicode(v)
+    return str(v)
 
 
 def encode_string(v, encoding="utf-8"):
     """ Returns the given value as a Python byte string (if possible).
     """
-    if isinstance(encoding, basestring):
+    if isinstance(encoding, (str, bytes)):
         encoding = ((encoding,),) + (("windows-1252",), ("utf-8", "ignore"))
-    if isinstance(v, unicode):
+    if isinstance(v, str):
         for e in encoding:
             try:
                 return v.encode(*e)
@@ -86,7 +82,7 @@ def ngrams(string, n=3, punctuation=PUNCTUATION, continuous=False):
         return [w for w in s if (isinstance(w, Word) and w.string or w) not in punctuation]
     if n <= 0:
         return []
-    if isinstance(string, basestring):
+    if isinstance(string, (str, bytes)):
         s = [strip_punctuation(s.split(" ")) for s in tokenize(string)]
     if isinstance(string, Sentence):
         s = [strip_punctuation(string)]
@@ -113,7 +109,7 @@ def pprint(string, token=[WORD, POS, CHUNK, PNP], column=4):
     """ Pretty-prints the output of Parser.parse() as a table with outlined columns.
         Alternatively, you can supply a tree.Text or tree.Sentence object.
     """
-    if isinstance(string, basestring):
+    if isinstance(string, (str, bytes)):
         print("\n\n".join([table(sentence, fill=column) for sentence in Text(string, token)]))
     if isinstance(string, Text):
         print("\n\n".join([table(sentence, fill=column) for sentence in string]))
@@ -220,20 +216,17 @@ def _read(path, encoding="utf-8", comment=";;;"):
         strippping comments and decoding each line to Unicode.
     """
     if path:
-        if isinstance(path, basestring) and os.path.exists(path):
+        if isinstance(path, (str, bytes)) and os.path.exists(path):
             # From file path.
-            if PY2:
-                f = codecs.open(path, 'r', encoding='utf-8')
-            else:
-                f = open(path, 'r', encoding='utf-8')
-        elif isinstance(path, basestring):
+            f = open(path, 'r', encoding='utf-8')
+        elif isinstance(path, (str, bytes)):
             # From string.
             f = path.splitlines()
         else:
             # From file or buffer.
             f = path
         for i, line in enumerate(f):
-            line = line.strip(codecs.BOM_UTF8) if i == 0 and isinstance(line, binary_type) else line
+            line = line.strip(codecs.BOM_UTF8) if i == 0 and isinstance(line, bytes) else line
             line = line.strip()
             line = decode_utf8(line, encoding)
             if not line or (comment and line.startswith(comment)):
@@ -291,13 +284,10 @@ class Model(object):
     def __init__(self, path="", classifier=None, known=set(), unknown=set()):
         """ A language model using a classifier (e.g., SLP, SVM) trained on morphology and context.
         """
-        try:
-            from pattern.vector import Classifier
-            from pattern.vector import Perceptron
-        except ImportError:
-            sys.path.insert(0, os.path.join(MODULE, ".."))
-            from vector import Classifier
-            from vector import Perceptron
+        # textblob-de does not bundle pattern.vector and never imports an
+        # installed "pattern" package.
+        raise ImportError("pattern.vector is not part of the pattern code "
+                          "bundled with textblob-de")
         self._path  = path
         # Use a property instead of a subclass, so users can choose their own classifier.
         self._classifier = Classifier.load(path) if path else classifier or Perceptron()
@@ -684,7 +674,7 @@ class Parser(object):
         self.default    = default
         self.language   = language
         # Load data.
-        f = lambda s: isinstance(s, basestring) or hasattr(s, "read")
+        f = lambda s: isinstance(s, (str, bytes)) or hasattr(s, "read")
         if f(lexicon):
             # Known words.
             self.lexicon = Lexicon(path=lexicon)
@@ -782,8 +772,8 @@ class Parser(object):
         if tokenize is True:
             s = self.find_tokens(s, **kwargs)
         if isinstance(s, (list, tuple)):
-            s = [isinstance(s, basestring) and s.split(" ") or s for s in s]
-        if isinstance(s, basestring):
+            s = [isinstance(s, (str, bytes)) and s.split(" ") or s for s in s]
+        if isinstance(s, (str, bytes)):
             s = [s.split(" ") for s in s.split("\n")]
         # Unicode.
         for i in range(len(s)):
@@ -840,20 +830,20 @@ class Parser(object):
 
 TOKENS = "tokens"
 
-class TaggedString(unicode):
+class TaggedString(str):
 
     def __new__(self, string, tags=["word"], language=None):
         """ Unicode string with tags and language attributes.
             For example: TaggedString("cat/NN/NP", tags=["word", "pos", "chunk"]).
         """
         # From a TaggedString:
-        if isinstance(string, unicode) and hasattr(string, "tags"):
+        if isinstance(string, str) and hasattr(string, "tags"):
             tags, language = string.tags, string.language
         # From a TaggedString.split(TOKENS) list:
         if isinstance(string, list):
             string = [[[x.replace("/", "&slash;") for x in token] for token in s] for s in string]
             string = "\n".join(" ".join("/".join(token) for token in s) for s in string)
-        s = unicode.__new__(self, string)
+        s = str.__new__(self, string)
         s.tags = list(tags)
         s.language = language
         return s
@@ -863,12 +853,12 @@ class TaggedString(unicode):
             where each token is a list of word + tags.
         """
         if sep != TOKENS:
-            return unicode.split(self, sep)
+            return str.split(self, sep)
         if len(self) == 0:
             return []
         return [[[x.replace("&slash;", "/") for x in token.split("/")]
             for token in sentence.split(" ")]
-                for sentence in unicode.split(self, "\n")]
+                for sentence in str.split(self, "\n")]
 
 #--- UNIVERSAL TAGSET ------------------------------------------------------------------------------
 # The default part-of-speech tagset used in Pattern is Penn Treebank II.
@@ -985,7 +975,7 @@ def find_tokens(string, punctuation=PUNCTUATION, abbreviations=ABBREVIATIONS, re
     for a, b in replace.items():
         string = re.sub(a, b, string)
     # Handle Unicode quotes.
-    if isinstance(string, unicode):
+    if isinstance(string, str):
         string = string.replace(u"“", u" “ ")
         string = string.replace(u"”", u" ” ")
         string = string.replace(u"‘", u" ‘ ")
@@ -1393,10 +1383,8 @@ def commandline(parse=Parser().parse):
     o, arguments = p.parse_args()
     # Version info.
     if o.version:
-        sys.path.insert(0, os.path.join(MODULE, "..", ".."))
-        from pattern import __version__
+        from .. import __version__
         print(__version__)
-        sys.path.pop(0)
     # Either a text file (-f) or a text string (-s) must be supplied.
     s = o.file and codecs.open(o.file, "r", o.encoding).read() or o.string
     # The given text can be parsed in two modes:
@@ -1965,11 +1953,11 @@ class Sentiment(lazydict):
         # A synset id.
         # Sentiment("a-00193480") => horrible => (-0.6, 1.0)   (English WordNet)
         # Sentiment("c_267") => verschrikkelijk => (-0.9, 1.0) (Dutch Cornetto)
-        elif isinstance(s, basestring) and RE_SYNSET.match(s):
+        elif isinstance(s, (str, bytes)) and RE_SYNSET.match(s):
             a = [(s.synonyms[0],) + self.synset(s.id, pos=s.pos) + (None,)]
         # A string of words.
         # Sentiment("a horrible movie") => (-0.6, 1.0)
-        elif isinstance(s, basestring):
+        elif isinstance(s, (str, bytes)):
             a = self.assessments(((w.lower(), None) for w in " ".join(self.tokenizer(s)).split()), negation)
         # A pattern.en.Text.
         elif hasattr(s, "sentences"):

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # Code imported from the main `TextBlob`_ library.
 #
 # :repo: `https://github.com/sloria/TextBlob`_
@@ -40,21 +39,22 @@ Example Usage:
 .. versionadded:: 0.6.0 (``textblob``)
 
 """
-from __future__ import absolute_import
+
+from collections.abc import Callable, Iterable
 from itertools import chain
+from typing import Any
 
 import nltk
 import textblob.formats as formats
-from textblob.utils import strip_punc
 from textblob.decorators import cached_property
+from textblob.utils import strip_punc
 
 from textblob_de.tokenizers import word_tokenize
-from textblob_de.compat import basestring
 
 ### Basic feature extractors ###
 
 
-def _get_words_from_dataset(dataset):
+def _get_words_from_dataset(dataset: Iterable[Any]) -> set[Any]:
     """Return a set of all words in a dataset.
 
     :param dataset: A list of tuples of the form ``(words, label)`` where
@@ -63,8 +63,8 @@ def _get_words_from_dataset(dataset):
     """
     # Words may be either a string or a list of tokens. Return an iterator
     # of tokens accordingly
-    def tokenize(words):
-        if isinstance(words, basestring):
+    def tokenize(words: Any) -> Any:
+        if isinstance(words, str):
             return word_tokenize(words, include_punc=False)
         else:
             return words
@@ -72,16 +72,16 @@ def _get_words_from_dataset(dataset):
     return set(all_words)
 
 
-def _get_document_tokens(document):
-    if isinstance(document, basestring):
-        tokens = set((strip_punc(w, all=False)
-                      for w in word_tokenize(document, include_punc=False)))
+def _get_document_tokens(document: Any) -> set[Any]:
+    if isinstance(document, str):
+        tokens = set(strip_punc(w, all=False)
+                      for w in word_tokenize(document, include_punc=False))
     else:
         tokens = set(strip_punc(w, all=False) for w in document)
     return tokens
 
 
-def basic_extractor(document, train_set):
+def basic_extractor(document: Any, train_set: Iterable[Any]) -> dict[str, bool]:
     """A basic document feature extractor that returns a dict indicating what
     words in ``train_set`` are contained in ``document``.
 
@@ -92,22 +92,22 @@ def basic_extractor(document, train_set):
     """
     word_features = _get_words_from_dataset(train_set)
     tokens = _get_document_tokens(document)
-    features = dict(((u'contains({0})'.format(word), (word in tokens))
-                     for word in word_features))
+    features = dict((f'contains({word})', (word in tokens))
+                     for word in word_features)
     return features
 
 
-def contains_extractor(document):
+def contains_extractor(document: Any) -> dict[str, bool]:
     """A basic document feature extractor that returns a dict of words that the
     document contains."""
     tokens = _get_document_tokens(document)
-    features = dict((u'contains({0})'.format(w), True) for w in tokens)
+    features = dict((f'contains({w})', True) for w in tokens)
     return features
 
 ##### CLASSIFIERS #####
 
 
-class BaseClassifier(object):
+class BaseClassifier:
 
     """Abstract classifier class from which all classifers inherit. At a
     minimum, descendant classes must implement a ``classify`` method and have a
@@ -127,15 +127,19 @@ class BaseClassifier(object):
     """
 
     def __init__(
-            self, train_set, feature_extractor=basic_extractor, format=None):
+        self,
+        train_set: Any,
+        feature_extractor: Callable[..., dict[str, Any]] = basic_extractor,
+        format: str | None = None,
+    ) -> None:
         self.feature_extractor = feature_extractor
-        if isinstance(train_set, basestring):  # train_set is a filename
+        if isinstance(train_set, str):  # train_set is a filename
             self.train_set = self._read_data(train_set, format)
         else:  # train_set is a list of tuples
             self.train_set = train_set
-        self.train_features = None
+        self.train_features: Any = None
 
-    def _read_data(self, dataset, format=None):
+    def _read_data(self, dataset: str, format: str | None = None) -> Any:
         """Reads a data file and returns and iterable that can be used as
         testing or training data."""
         # Attempt to detect file format if "format" isn't specified
@@ -143,28 +147,28 @@ class BaseClassifier(object):
             format_class = formats.detect(dataset)
         else:
             if format not in formats.AVAILABLE.keys():
-                raise ValueError("'{0}' format not supported.".format(format))
+                raise ValueError(f"'{format}' format not supported.")
             format_class = formats.AVAILABLE[format]
         return format_class(dataset).to_iterable()
 
     @cached_property
-    def classifier(self):
+    def classifier(self) -> Any:
         """The classifier object."""
         raise NotImplementedError('Must implement the "classifier" property.')
 
-    def classify(self, text):
+    def classify(self, text: str) -> Any:
         """Classifies a string of text."""
         raise NotImplementedError('Must implement a "classify" method.')
 
-    def train(self, labeled_featureset):
+    def train(self, labeled_featureset: Any) -> Any:
         """Trains the classifier."""
         raise NotImplementedError('Must implement a "train" method.')
 
-    def labels(self):
+    def labels(self) -> Any:
         """Returns an iterable containing the possible labels."""
         raise NotImplementedError('Must implement a "labels" method.')
 
-    def extract_features(self, text):
+    def extract_features(self, text: Any) -> dict[str, Any]:
         """Extracts features from a body of text.
 
         :rtype: dictionary of features
@@ -192,28 +196,26 @@ class NLTKClassifier(BaseClassifier):
     """
 
     #: The NLTK class to be wrapped. Must be a class within nltk.classify
-    nltk_class = None
+    nltk_class: Any = None
 
-    def __init__(self, train_set,
-                 feature_extractor=basic_extractor, format=None):
-        super(
-            NLTKClassifier,
-            self).__init__(
-            train_set,
-            feature_extractor,
-            format)
+    def __init__(
+        self,
+        train_set: Any,
+        feature_extractor: Callable[..., dict[str, Any]] = basic_extractor,
+        format: str | None = None,
+    ) -> None:
+        super().__init__(train_set, feature_extractor, format)
         self.train_features = [
             (self.extract_features(d),
              c) for d,
             c in self.train_set]
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         class_name = self.__class__.__name__
-        return "<{cls} trained on {n} instances>".format(cls=class_name,
-                                                         n=len(self.train_set))
+        return f"<{class_name} trained on {len(self.train_set)} instances>"
 
     @cached_property
-    def classifier(self):
+    def classifier(self) -> Any:
         """The classifier."""
         try:
             return self.train()
@@ -221,7 +223,7 @@ class NLTKClassifier(BaseClassifier):
             raise ValueError("NLTKClassifier must have a nltk_class"
                              " variable that is not None.")
 
-    def train(self, *args, **kwargs):
+    def train(self, *args: Any, **kwargs: Any) -> Any:
         """Train the classifier with a labeled feature set and return the
         classifier. Takes the same arguments as the wrapped NLTK class. This
         method is implicitly called when calling ``classify`` or ``accuracy``
@@ -241,11 +243,11 @@ class NLTKClassifier(BaseClassifier):
             raise ValueError("NLTKClassifier must have a nltk_class"
                              " variable that is not None.")
 
-    def labels(self):
+    def labels(self) -> Any:
         """Return an iterable of possible labels."""
         return self.classifier.labels()
 
-    def classify(self, text):
+    def classify(self, text: str) -> Any:
         """Classifies the text.
 
         :param str text: A string of text.
@@ -254,7 +256,7 @@ class NLTKClassifier(BaseClassifier):
         text_features = self.extract_features(text)
         return self.classifier.classify(text_features)
 
-    def accuracy(self, test_set, format=None):
+    def accuracy(self, test_set: Any, format: str | None = None) -> Any:
         """Compute the accuracy on a test set.
 
         :param test_set: A list of tuples of the form ``(text, label)``, or a
@@ -264,14 +266,14 @@ class NLTKClassifier(BaseClassifier):
             file format.
 
         """
-        if isinstance(test_set, basestring):  # test_set is a filename
+        if isinstance(test_set, str):  # test_set is a filename
             test_data = self._read_data(test_set)
         else:  # test_set is a list of tuples
             test_data = test_set
         test_features = [(self.extract_features(d), c) for d, c in test_data]
         return nltk.classify.accuracy(self.classifier, test_features)
 
-    def update(self, new_data, *args, **kwargs):
+    def update(self, new_data: Iterable[Any], *args: Any, **kwargs: Any) -> bool:
         '''Update the classifier with new training data and re-trains the
         classifier.
 
@@ -309,7 +311,7 @@ class NaiveBayesClassifier(NLTKClassifier):
 
     nltk_class = nltk.classify.NaiveBayesClassifier
 
-    def prob_classify(self, text):
+    def prob_classify(self, text: str) -> Any:
         """Return the label probability distribution for classifying a string
         of text.
 
@@ -329,7 +331,7 @@ class NaiveBayesClassifier(NLTKClassifier):
         text_features = self.extract_features(text)
         return self.classifier.prob_classify(text_features)
 
-    def informative_features(self, *args, **kwargs):
+    def informative_features(self, *args: Any, **kwargs: Any) -> Any:
         """Return the most informative features as a list of tuples of the form
         ``(feature_name, feature_value)``.
 
@@ -338,7 +340,7 @@ class NaiveBayesClassifier(NLTKClassifier):
         """
         return self.classifier.most_informative_features(*args, **kwargs)
 
-    def show_informative_features(self, *args, **kwargs):
+    def show_informative_features(self, *args: Any, **kwargs: Any) -> Any:
         """Displays a listing of the most informative features for this
         classifier.
 
@@ -368,7 +370,7 @@ class DecisionTreeClassifier(NLTKClassifier):
 
     nltk_class = nltk.classify.decisiontree.DecisionTreeClassifier
 
-    def pprint(self, *args, **kwargs):
+    def pprint(self, *args: Any, **kwargs: Any) -> Any:
         '''Return a string containing a pretty-printed version of this decision
         tree. Each line in the string corresponds to a single decision tree node
         or leaf, and indentation is used to display the structure of the tree.
@@ -377,7 +379,7 @@ class DecisionTreeClassifier(NLTKClassifier):
         '''
         return self.classifier.pp(*args, **kwargs)
 
-    def pseudocode(self, *args, **kwargs):
+    def pseudocode(self, *args: Any, **kwargs: Any) -> Any:
         """Return a string representation of this decision tree that expresses
         the decisions it makes as a nested set of pseudocode if statements.
 
@@ -430,9 +432,13 @@ class PositiveNaiveBayesClassifier(NLTKClassifier):
 
     nltk_class = nltk.classify.PositiveNaiveBayesClassifier
 
-    def __init__(self, positive_set, unlabeled_set,
-                 feature_extractor=contains_extractor,
-                 positive_prob_prior=0.5):
+    def __init__(
+        self,
+        positive_set: Any,
+        unlabeled_set: Any,
+        feature_extractor: Callable[..., dict[str, Any]] = contains_extractor,
+        positive_prob_prior: float = 0.5,
+    ) -> None:
         self.feature_extractor = feature_extractor
         self.positive_set = positive_set
         self.unlabeled_set = unlabeled_set
@@ -442,15 +448,13 @@ class PositiveNaiveBayesClassifier(NLTKClassifier):
                                    for d in self.unlabeled_set]
         self.positive_prob_prior = positive_prob_prior
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         class_name = self.__class__.__name__
-        return "<{cls} trained on {n_pos} labeled and {n_unlabeled} unlabeled instances>" .format(
-            cls=class_name, n_pos=len(
-                self.positive_set), n_unlabeled=len(
-                self.unlabeled_set))
+        return (f"<{class_name} trained on {len(self.positive_set)} labeled "
+                f"and {len(self.unlabeled_set)} unlabeled instances>")
 
     # Override
-    def train(self, *args, **kwargs):
+    def train(self, *args: Any, **kwargs: Any) -> Any:
         """Train the classifier with a labeled and unlabeled feature sets and
         return the classifier. Takes the same arguments as the wrapped NLTK
         class. This method is implicitly called when calling ``classify`` or
@@ -465,9 +469,14 @@ class PositiveNaiveBayesClassifier(NLTKClassifier):
                                                 self.positive_prob_prior)
         return self.classifier
 
-    def update(self, new_positive_data=None,
-               new_unlabeled_data=None, positive_prob_prior=0.5,
-               *args, **kwargs):
+    def update(  # type: ignore[override]
+        self,
+        new_positive_data: Iterable[Any] | None = None,
+        new_unlabeled_data: Iterable[Any] | None = None,
+        positive_prob_prior: float = 0.5,
+        *args: Any,
+        **kwargs: Any,
+    ) -> bool:
         '''Update the classifier with new data and re-trains the
         classifier.
 
@@ -494,7 +503,7 @@ class MaxEntClassifier(NLTKClassifier):
     __doc__ = nltk.classify.maxent.MaxentClassifier.__doc__
     nltk_class = nltk.classify.maxent.MaxentClassifier
 
-    def prob_classify(self, text):
+    def prob_classify(self, text: str) -> Any:
         """Return the label probability distribution for classifying a string
         of text.
 

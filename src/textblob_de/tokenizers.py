@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-#
 # Code adapted from the main `TextBlob`_ library.
 #
 # :repo: `https://github.com/sloria/TextBlob`_
@@ -9,19 +7,18 @@
 # :modified: 2014-10-02 <m.killer@langui.ch>
 #
 """Various tokenizer implementations."""
-from __future__ import absolute_import
 
 import string
-
+from collections.abc import Iterator
 from itertools import chain
+from typing import Any
 
 import nltk
-from textblob.utils import strip_punc
 from textblob.base import BaseTokenizer
 from textblob.decorators import requires_nltk_corpus
+from textblob.utils import strip_punc
 
-from textblob_de.packages import pattern_de
-from textblob_de.packages import pattern_text
+from textblob_de.packages import pattern_de, pattern_text
 
 find_sentences = pattern_text.find_tokens
 replacements = pattern_text.replacements
@@ -46,12 +43,12 @@ class NLTKPunktTokenizer(BaseTokenizer):
 
     """
 
-    def __init__(self):
-        self.tokens = []
+    def __init__(self) -> None:
+        self.tokens: list[Any] = []
         self.sent_tok = nltk.tokenize.load('tokenizers/punkt/german.pickle')
         self.word_tok = nltk.tokenize.TreebankWordTokenizer()
 
-    def tokenize(self, text, include_punc=True, nested=False):
+    def tokenize(self, text: str, include_punc: bool = True, nested: bool = False) -> list[Any]:
         """Return a list of word tokens.
 
         :param text: string of text.
@@ -72,7 +69,7 @@ class NLTKPunktTokenizer(BaseTokenizer):
             return list(chain.from_iterable(self.tokens))
 
     @requires_nltk_corpus
-    def sent_tokenize(self, text, **kwargs):
+    def sent_tokenize(self, text: str, **kwargs: Any) -> list[str]:
         """NLTK's sentence tokenizer (currently PunktSentenceTokenizer).
 
         Uses an unsupervised algorithm to build a model for abbreviation
@@ -87,7 +84,7 @@ class NLTKPunktTokenizer(BaseTokenizer):
                 True))
         return sentences
 
-    def word_tokenize(self, text, include_punc=True):
+    def word_tokenize(self, text: str, include_punc: bool = True) -> list[str]:
         """The Treebank tokenizer uses regular expressions to tokenize text as
         in Penn Treebank.
 
@@ -149,10 +146,10 @@ class PatternTokenizer(BaseTokenizer):
 
     """
 
-    def __init__(self):
-        self.tokens = []
+    def __init__(self) -> None:
+        self.tokens: list[Any] = []
 
-    def tokenize(self, text, include_punc=True, nested=False):
+    def tokenize(self, text: str, include_punc: bool = True, nested: bool = False) -> list[Any]:
         """Return a list of word tokens.
 
         :param text: string of text.
@@ -170,7 +167,7 @@ class PatternTokenizer(BaseTokenizer):
         else:
             return list(chain.from_iterable(self.tokens))
 
-    def sent_tokenize(self, text, **kwargs):
+    def sent_tokenize(self, text: str, **kwargs: Any) -> list[str]:
         """Returns a list of sentences.
 
         Each sentence is a space-separated string of tokens (words).
@@ -191,7 +188,7 @@ class PatternTokenizer(BaseTokenizer):
                                    linebreak=r"\n{2,}")
         return sentences
 
-    def word_tokenize(self, sentences, include_punc=True):
+    def word_tokenize(self, sentences: str, include_punc: bool = True) -> list[str]:
         #: Do not process empty strings (Issue #3)
         if sentences.strip() == "":
             return []
@@ -246,12 +243,12 @@ class WordTokenizer(BaseTokenizer):
 
     """
 
-    def __init__(self, tokenizer=None, *args, **kwargs):
+    def __init__(self, tokenizer: Any = None, *args: Any, **kwargs: Any) -> None:
         # make sure that tokenizer is not referring to this class
         self.tokenizer = tokenizer if tokenizer is not None and \
             not isinstance(tokenizer, WordTokenizer) else NLTKPunktTokenizer()
 
-    def tokenize(self, text, include_punc=True, **kwargs):
+    def tokenize(self, text: str, include_punc: bool = True, **kwargs: Any) -> list[str]:
         """Return a list of word tokens.
 
         :param text: string of text.
@@ -261,7 +258,7 @@ class WordTokenizer(BaseTokenizer):
         """
         return self.tokenizer.word_tokenize(text, include_punc, **kwargs)
 
-    def word_tokenize(self, text, include_punc=True):
+    def word_tokenize(self, text: str, include_punc: bool = True) -> list[str]:
         '''Compatibility method to tokenizers included in ``textblob-de``'''
         return self.tokenize(text, include_punc)
 
@@ -282,28 +279,26 @@ class SentenceTokenizer(BaseTokenizer):
 
     """
 
-    def __init__(self, tokenizer=None, *args, **kwargs):
+    def __init__(self, tokenizer: Any = None, *args: Any, **kwargs: Any) -> None:
         # make sure that tokenizer is not referring to this class
         self.tokenizer = tokenizer if tokenizer is not None and not isinstance(
             tokenizer,
             SentenceTokenizer) else NLTKPunktTokenizer()
 
-    def tokenize(self, text, **kwargs):
-        """Return a list of word tokens.
+    def tokenize(self, text: str, **kwargs: Any) -> list[str]:
+        """Return a list of sentences.
 
         :param text: string of text.
-        :param include_punc: (optional) whether to include punctuation as separate
-            tokens. Default to True.
 
         """
         return self.tokenizer.sent_tokenize(text, **kwargs)
 
-    def sent_tokenize(self, text, **kwargs):
+    def sent_tokenize(self, text: str, **kwargs: Any) -> list[str]:
         '''Compatibility method to tokenizers included in ``textblob-de``'''
         return self.tokenize(text, **kwargs)
 
 
-def sent_tokenize(text, tokenizer=None):
+def sent_tokenize(text: str, tokenizer: Any = None) -> Iterator[str]:
     """Convenience function for tokenizing sentences (not iterable).
 
     If tokenizer is not specified, the default tokenizer NLTKPunktTokenizer()
@@ -318,7 +313,9 @@ def sent_tokenize(text, tokenizer=None):
     return SentenceTokenizer(tokenizer=_tokenizer).itokenize(text)
 
 
-def word_tokenize(text, tokenizer=None, include_punc=True, *args, **kwargs):
+def word_tokenize(
+    text: str, tokenizer: Any = None, include_punc: bool = True, *args: Any, **kwargs: Any
+) -> Iterator[str]:
     """Convenience function for tokenizing text into words.
 
     NOTE: NLTK's word tokenizer expects sentences as input, so the text will be
