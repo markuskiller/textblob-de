@@ -62,7 +62,7 @@ Both must pass for the whole repository (package, tests, `tools/`, `.github/scri
 uv run mypy
 ```
 
-Checks the package's own code: every function must be annotated. The bundled pattern code is excluded. Configuration: `[tool.mypy]` in `pyproject.toml`.
+Checks the package's own code: every function must be annotated. The bundled pattern code is excluded. It also reads `tests/typing_public_names.py`, which fails if the lazily imported public names lose their types. Configuration: `[tool.mypy]` in `pyproject.toml`.
 
 The bundled pattern code under `src/textblob_de/ext` keeps its upstream style and is excluded from Ruff. It must stay free of syntax errors and syntax warnings:
 
