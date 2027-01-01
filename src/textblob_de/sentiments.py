@@ -234,7 +234,10 @@ class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
     def _only_intensity(self, assessment: dict[str, Any]) -> bool:
         if assessment.get("x") is not None or assessment["p"] != 0:
             return False
-        return all(w in self.negations or self[w][None][0] == 0 for w in assessment["w"])
+        # The words of an assessment are entries, negations and "!".
+        return all(
+            w in self.negations or w not in self or self[w][None][0] == 0 for w in assessment["w"]
+        )
 
 
 sentiment = Sentiment(
