@@ -107,8 +107,11 @@ def test_analyzers():
     assert PatternAnalyzer(lemmatize=False).analyze("ein Er\u00adfolg").polarity == 1.0
     assert LexiconAnalyzer().analyze(TEXT) == LexiconAnalyzer().analyze(PLAIN) == (1.0, 0.0)
     assert assessments(TEXT) == [(["schöner"], 1.0, 0.0, None), (["Erfolg"], 1.0, 0.0, None)]
-    # the tokens of the module are those of the text as it is given
-    assert tokenize("Er\u00adfolg") == ["Er", SOFT_HYPHEN, "folg"]
+    # the tokens of the module are those of the text without soft hyphens,
+    # also when the soft hyphen is written as a character reference
+    assert tokenize("Er\u00adfolg") == ["Erfolg"]
+    assert tokenize("Er&shy;folg und Er&#173;folg") == ["Erfolg", "und", "Erfolg"]
+    assert assessments("ein Er&shy;folg") == [(["Erfolg"], 1.0, 0.0, None)]
 
 
 def test_bundled_pattern_functions():
