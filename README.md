@@ -126,7 +126,7 @@ neugierigen
 
 > **Note**
 >
-> Alternatively, the path to `textblob_de/ext` can be added to the `PYTHONPATH`, which allows the use of `pattern.de` in almost the same way as described in its [Documentation](http://www.clips.ua.ac.be/pages/pattern-de). The only difference is that you will have to prepend an underscore: `from _pattern.de import ...`. This is a precautionary measure in case the `pattern` library gets native Python 3 support in the future.
+> textblob-de always uses its bundled copy of `pattern.text.de`; an installed package named `pattern` is never imported. The functions are described in the [pattern documentation](https://github.com/clips/pattern/wiki/pattern-de). The bundled modules are `textblob_de.packages.pattern_de`, `pattern_text` and `pattern_tree`.
 
 ## Documentation and API Reference
 

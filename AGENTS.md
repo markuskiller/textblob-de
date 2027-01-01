@@ -46,7 +46,15 @@ uv run ruff check
 uv run ruff format --check
 ```
 
-Ruff is configured, but the code is not clean yet: the remaining findings (mostly `nose` star imports in the tests) disappear with the code modernisation, and the check then runs in CI.
+`src/` is clean and formatted. The tests are not yet: the remaining findings (`nose` star imports) disappear when the tests become plain pytest, and the checks then run in CI.
+
+## Type check
+
+```
+uv run mypy
+```
+
+Checks the package's own code: every function must be annotated. The bundled pattern code is excluded. Configuration: `[tool.mypy]` in `pyproject.toml`.
 
 The bundled pattern code under `src/textblob_de/ext` keeps its upstream style and is excluded from Ruff. It must stay free of syntax errors and syntax warnings:
 
