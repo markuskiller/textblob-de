@@ -1,0 +1,31 @@
+"""Audit of the word lists and lexicons that the package bundles.
+
+    python tools/audit
+
+Each module checks one file or one group of lists and returns its findings.
+The exit status is 1 if there is any finding. The checks run in the test suite
+(``tests/test_audit.py``) and so in CI, on the files of the installed package.
+"""
+
+import sys
+
+import sentiment_lexicon
+
+CHECKS = {
+    sentiment_lexicon.FILE: sentiment_lexicon.check,
+}
+
+
+def main() -> int:
+    failed = 0
+    for name, check in CHECKS.items():
+        findings = check()
+        failed += bool(findings)
+        print(f"{'FINDINGS' if findings else 'ok':<8} {name}")
+        for finding in findings:
+            print(f"    {finding}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

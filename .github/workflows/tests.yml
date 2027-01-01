@@ -126,6 +126,8 @@ jobs:
         run: uv run --no-sync mypy
       - name: Bundled pattern code has no syntax errors or warnings
         run: uv run --no-sync python -W error -m compileall -q -f src/textblob_de/ext
+      - name: Audit of the bundled data
+        run: uv run --no-sync python tools/audit
 
   docs:
     name: Docs

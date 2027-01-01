@@ -1,0 +1,32 @@
+{
+ "version": "0.4.4",
+ "sets": {
+  "GSD": {
+   "tokens": 13858,
+   "stts": 77.3,
+   "coarse": 86.1,
+   "content_words": 6590,
+   "lemma": 74.2,
+   "unchanged": 51.3,
+   "tokens_per_second": 9480
+  },
+  "HDT": {
+   "tokens": 32895,
+   "stts": 75.6,
+   "coarse": 84.7,
+   "content_words": 14492,
+   "lemma": 73.0,
+   "unchanged": 53.4,
+   "tokens_per_second": 9619
+  },
+  "LIT": {
+   "tokens": 35010,
+   "stts": 73.8,
+   "coarse": 83.0,
+   "content_words": 16496,
+   "lemma": 75.1,
+   "unchanged": 49.6,
+   "tokens_per_second": 11343
+  }
+ }
+}

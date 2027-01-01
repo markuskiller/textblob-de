@@ -47,4 +47,7 @@ Version 2.0. A copy of the licence is in LICENSES/Apache-2.0.txt.
 
 The file was modified: Markus Killer converted the lexicon to the XML format
 of the pattern library in 2014, assigned part-of-speech tags by rule and
-added seven adverbs. The header of the file describes the conversion.
+added seven adverbs. For textblob-de 0.5.0 (2027), 69 entries were corrected:
+the polarity sign of 41 entries was reversed, the spelling of 22 entries was
+corrected and 6 entries were removed. The header of the file describes the
+conversion and lists every changed entry.

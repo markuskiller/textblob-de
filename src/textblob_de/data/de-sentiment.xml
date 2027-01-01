@@ -30,6 +30,28 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
  JJ: in all other cases
  RB: manually added
 
+Modified for textblob-de 0.5.0 (2027-01-01, audit of the bundled data), 69 entries:
+
+ Sign of the polarity reversed, because it contradicted the plain meaning of the word
+ (41): gesundheitsabträglich, krisenerschüttert, krisengebeutelt, krisengeschüttelt,
+ erschüttert, verkehrt, ausländerfreundlich, feinfühlig, furchtlos, angstlos, launig,
+ pittoresk, rauschfrei, schmerzlos, stimulierend, androhen, anwidern, wüten, Bärendienst,
+ Schwäche, Lippenbekenntnis, Selbstbeweihräucherung, Staunen, Grundrecht, Unbefangenheit,
+ Ausgelassenheit, Kurzweile, Zartheit, Nachsorge, Betreuung and its eleven compounds
+ (Altenbetreuung, Ganztagsbetreuung, Kinderbetreuung, Kundenbetreuung, Lehrerbetreuung,
+ Mitgliedsbetreuung, Nachbetreuung, Projektbetreuung, Sozialbetreuung, Systembetreuung,
+ Truppenbetreuung)
+
+ Spelling corrected (22): erquickend, nonchalant, wehrdienstfähig, unsympathisch,
+ snobistisch, somnambul, libidinös, diskreditieren, flexibilisieren, hypersensibilisieren,
+ Erbarmungslosigkeit, Existenzkrise, Kokainabhängigkeit, Provinzialität,
+ Wirtschaftsembargo, Doppelzüngigkeit, Todessehnsucht, Diphtherie, Arthrose, Akkuratheit,
+ Haushaltskonsolidierung, Konsolidieren
+
+ Removed (6): five misspellings of words that are listed (eindladend, Zerissenheit,
+ Qualitätverlust, Claustrophobie, Katastrofenstimmung); osteuropäisch (a geographic
+ adjective has no polarity)
+
 %% Licensed under the Apache License, Version 2.0 (the "License"); 
 %% you may not use this file except in compliance with the License. 
 %% You may obtain a copy of the License at 
@@ -138,7 +160,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Aktie" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Aktiva" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Aktualisierung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Akuratheit" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Akkuratheit" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Alkoholabhängigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Alkoholeinfluss" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Alkoholgenuss" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -152,7 +174,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Allgemeingültigkeit" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Allianz" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Altbausanierung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Altenbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Altenbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Altersschwäche" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Altlastensanierung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Altruismus" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
@@ -254,7 +276,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Arthritis" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Artikel" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Artilleriefeuer" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Artrose" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Arthrose" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Arzt" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Asbestsanierung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Asthma" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -323,7 +345,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Ausgabe" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Ausgebranntheit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Ausgeglichenheit" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Ausgelassenheit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Ausgelassenheit" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Auslegung" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Ausländerfeindlichkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Ausländerfreundlichkeit" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
@@ -504,7 +526,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Besänftigung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Beteiligt" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Betrag" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Betreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Betreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Betrieb" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Betriebsamkeit" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Betriebserlaubnis" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
@@ -655,7 +677,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Bussgeld" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Butter" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Bänderriss" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Bärendienst" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Bärendienst" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Börsenhoch" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Bösartigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Böswilligkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -679,7 +701,6 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Chemie" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Chemotherapie" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Cholera" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Claustrophobie" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Clinch" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Computer" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Coup" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
@@ -749,7 +770,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Differenziertheit" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Dilettantentum" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Dilettantismus" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Diphterie" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Diphtherie" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Diskretion" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Distanzlosigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Disziplinlosigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -765,7 +786,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Doping" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Doppelmord" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Doppelspiel" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Doppelzünigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Doppelzüngigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Dorf" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Drecksarbeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Dreistigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -956,7 +977,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Epilepsie" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Episode" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Erbarmen" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Erbarmunslosigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Erbarmungslosigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Erbitterung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Erbrechen" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Erbsünde" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
@@ -1033,7 +1054,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Existenzgründung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Existenzrecht" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Existenzsicherung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Exitenzkrise" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Existenzkrise" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Exkurs" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Experimentierfreude" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Explosion" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -1225,7 +1246,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Gammeloptik" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Gammeloutfit" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Gang" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Ganztagsbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Ganztagsbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Garbe" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Gardinenpredigt" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Garstigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -1465,7 +1486,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Grosstuerei" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Grosszügigkeit" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Grundbedürfnis" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Grundrecht" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Grundrecht" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Grundsatz" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Grundstück" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Gruppe" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
@@ -1520,7 +1541,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Hausbesetzung" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Hausfriedensbruch" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Haushalt" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Haushaltskonsoldierung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Haushaltskonsolidierung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Haushaltssanierung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Hausse" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Haussegen" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
@@ -1768,7 +1789,6 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Kasse" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Katarr" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Katarrh" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Katastrofenstimmung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Katastrophenstimmung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Katerstimmung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Katze" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
@@ -1788,7 +1808,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Kieferbruch" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kindbettfieber" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kinderarbeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Kinderbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Kinderbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kinderfeindlichkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kinderfreundlichkeit" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kindergarten" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
@@ -1831,7 +1851,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Koffeinmissbrauch" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Koffeinsucht" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kohl" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Kokainabhangigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Kokainabhängigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kokainmissbrauch" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kokainsucht" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Koketterie" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
@@ -1855,7 +1875,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Konjunkturaufschwung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Konkurrenzfähigkeit" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Konservierung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Konsilidieren" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Konsolidieren" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Konsolidation" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Konsolidierung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Konstituierung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
@@ -1945,7 +1965,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Kummer" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kumpanei" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kunde" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Kundenbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Kundenbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kundenfeindlichkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kundenfreundlichkeit" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kunstgenuss" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
@@ -1958,7 +1978,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Kurzschlusshandlung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kurzschlusstat" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Kurzsichtigkeit" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Kurzweile" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Kurzweile" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Käse" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Käufer" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Köder" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
@@ -2013,7 +2033,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Lehrbefähigung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Lehre" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Lehrerausbildung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Lehrerbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Lehrerbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Lehrveranstaltung" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Leibeigenschaft" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Leiche" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
@@ -2059,7 +2079,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Liga" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Linderung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Linksruck" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Lippenbekenntnis" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Lippenbekenntnis" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Liquidation" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Liquidierung" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Liste" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
@@ -2219,7 +2239,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Missvergnügen" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Mitempfindung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Mitgefühl" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Mitgliedsbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Mitgliedsbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Mitgliedstaat" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Mitleid" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Mitleid_erregend" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -2280,13 +2300,13 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Mündigkeit" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Mütterkur" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Nachbesserung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Nachbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Nachbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Nachfolger" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Nachhaltigkeit" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Nachholbedarf" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Nachlässigkeit" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Nachrüstung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Nachsorge" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Nachsorge" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Nachsorgekur" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Nacht" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Nacht-und-Nebel-Aktion" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
@@ -2511,7 +2531,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Produktivitätssteigerung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Profilneurose" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Programm" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Projektbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Projektbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Projektleitung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Propaganda" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Propagierung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
@@ -2520,7 +2540,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Prostitution" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Protzerei" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Provinzialismus" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Provinzialiät" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Provinzialität" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Prunk" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Prädikat" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Prägnanz" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
@@ -2548,7 +2568,6 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Qualitätssicherung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Qualitätsverbesserung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Qualitätsverlust" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Qualitätverlust" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Quarantäne" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Querele" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Quetschung" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
@@ -2861,7 +2880,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Schwindel" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Schwindsucht" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Schwung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Schwäche" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Schwäche" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Schwächeanfall" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Schwächen" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Schwächung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -2888,7 +2907,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Selbstbestimmung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Selbstbestimmungsrecht" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Selbstbetrug" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Selbstbeweihräucherung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Selbstbeweihräucherung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Selbstdisziplin" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Selbstentblössung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Selbsterhaltung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
@@ -2952,7 +2971,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Sorge" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Sorglosigkeit" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Sozialabbau" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Sozialbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Sozialbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Sozialhilfe" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Sozialismus" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Spalt" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
@@ -3006,7 +3025,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Startschuss" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Statistik" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Stauballergie" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Staunen" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Staunen" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Stehvermögen" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Steigerung" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Stein" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
@@ -3082,7 +3101,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Sympathie" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Sympathie_erweckend" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Syphilis" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Systembetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Systembetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Szene" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Säuglingssterberate" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Säuglingssterblichkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -3159,7 +3178,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Todesangst" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Todeskampf" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Todesrate" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Todessehensucht" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Todessehnsucht" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Todesstrafe" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Todsünde" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Toilette" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
@@ -3196,7 +3215,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Trunksucht" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Truppe" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Truppenabbau" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Truppenbetreuung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Truppenbetreuung" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Truppenreduzierung" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Trägheit" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Trübsal" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -3242,7 +3261,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Unbarmherzigkeit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Unbedarftheit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Unbedenklichkeit" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Unbefangenheit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Unbefangenheit" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Unbehagen" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Unbeholfenheit" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Unbekümmertheit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
@@ -3696,7 +3715,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Wirtschaftsausschuss" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Wirtschaftsblockade" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Wirtschaftsboykott" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Wirtschaftsebargo" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Wirtschaftsembargo" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Wirtschaftskriminalität" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Wirtschaftsreform" intensity="1.0" polarity="1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Wirtschaftssanktion" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
@@ -3752,7 +3771,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Zahnweh" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zank" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zankapfel" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Zartheit" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
+  <word confidence="1.0" form="Zartheit" intensity="1.0" polarity="0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zaun" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zeckenstich" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zeit" intensity="1.0" polarity="0" pos="NN" subjectivity="0.0"/>
@@ -3763,7 +3782,6 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="Zensur" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zerbrechlichkeit" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zerfall" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
-  <word confidence="1.0" form="Zerissenheit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zerlegung" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zerrissenheit" intensity="1.0" polarity="-1.0" pos="NN" subjectivity="0.0"/>
   <word confidence="1.0" form="Zerschlagenheit" intensity="1.0" polarity="-0.7" pos="NN" subjectivity="0.0"/>
@@ -3971,7 +3989,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="anders" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="andersartig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="anderslautend" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="androhen" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
+  <word confidence="1.0" form="androhen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="andächtig" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="anekeln" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="anerkannt" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
@@ -4009,7 +4027,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="angriffslustig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="angsterregend" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="angstfrei" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="angstlos" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="angstlos" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="angstvoll" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="anherrschen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="anhängen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
@@ -4059,7 +4077,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="antreiben" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="antun" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="anvertrauen" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
-  <word confidence="1.0" form="anwidern" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
+  <word confidence="1.0" form="anwidern" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="anzeigen" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="anziehen" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="anziehend" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
@@ -4193,7 +4211,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="auslachen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="auslaugen" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="ausländerfeindlich" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="ausländerfreundlich" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="ausländerfreundlich" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="auslöffeln" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="ausmachen" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="ausmustern" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
@@ -4639,7 +4657,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="direkt" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="direkt_sagen" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="disharmonisch" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="diskeditieren" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
+  <word confidence="1.0" form="diskreditieren" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="diskret" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="diskriminieren" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="disqualifizieren" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
@@ -4733,7 +4751,6 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="eigenwillig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="eilfertig" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="einbilden" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
-  <word confidence="1.0" form="eindladend" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="eindrucksvoll" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="eindrücklich" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="eindämmen" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
@@ -4943,7 +4960,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="erobern" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="erpressen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="erprobt" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="erqickend" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="erquickend" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="erquicklich" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="erregen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="ersaufen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
@@ -4954,7 +4971,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="erschöpft" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="erschüttern" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="erschütternd" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="erschüttert" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="erschüttert" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="ersehnen" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="erstaunen" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="erstaunlich" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
@@ -5040,7 +5057,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="feindlich" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="feindschaftlich" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="feindselig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="feinfühlig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="feinfühlig" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="feingeistig" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="feingeschnitten" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="feingründig" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
@@ -5083,7 +5100,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="fleissig" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="flennen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="flexibel" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="flexiblisieren" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
+  <word confidence="1.0" form="flexibilisieren" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="flippig" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="fluchen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="flunkern" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
@@ -5154,7 +5171,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="fundiert" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="furchtbar" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="furchterregend" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="furchtlos" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="furchtlos" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="furchtsam" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="furios" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="fähig" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
@@ -5322,7 +5339,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="gesund" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="gesunden" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="gesundet" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="gesundheitsabträglich" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="gesundheitsabträglich" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="gesundheitsdienlich" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="gesundheitsförderlich" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="gesättigt" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
@@ -5594,7 +5611,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="hungrig" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="huren" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="hypernervös" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="hypersensiblisieren" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
+  <word confidence="1.0" form="hypersensibilisieren" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="hysterisch" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="hysterischer_Anfall" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="hämisch" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
@@ -5827,9 +5844,9 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="kriminelle_Handlung" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="krisenerfahren" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="krisenerprobt" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="krisenerschüttert" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="krisengebeutelt" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="krisengeschüttelt" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="krisenerschüttert" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="krisengebeutelt" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="krisengeschüttelt" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="kritisieren" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="krumm_nehmen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="krummnehmen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
@@ -5883,7 +5900,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="lasziv" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="latent" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="launenhaft" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="launig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="launig" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="launisch" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="lausbubenhaft" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="lausbübisch" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
@@ -5930,7 +5947,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="lesbar" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="lesenswert" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="liberal" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="libidonös" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="libidinös" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="lieb" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="lieben" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="liebenswert" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
@@ -6195,7 +6212,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="nobel" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="nobilitieren" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="nominell" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="nonchalent" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="nonchalant" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="normal" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="normalisieren" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="notdürftig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
@@ -6234,7 +6251,6 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="originalgetreu" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="originell" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="orthopädische_Krankheit" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="osteuropäisch" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="packend" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="panikartig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="panisch" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
@@ -6285,7 +6301,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="pietätlos" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="pikant" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="pikiert" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="pittoresk" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="pittoresk" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="plagen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="plakativ" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="planlos" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
@@ -6383,7 +6399,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="ratsam" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="rau" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="rauh" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="rauschfrei" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="rauschfrei" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="rausekeln" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="rausfeuern" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="rauskotzen" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
@@ -6579,7 +6595,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="schmerzfrei" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="schmerzhaft" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="schmerzlich" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="schmerzlos" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="schmerzlos" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="schmerzvoll" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="schmollen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="schmuck" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
@@ -6714,14 +6730,14 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="skrupellos" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="skurril" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="smart" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="snobbistisch" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="snobistisch" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="solidarisieren" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="solide" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="sommerlich" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="sommerlich-sonnig" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="sonderbar" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="sonderlich" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="sonnambul" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="somnambul" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="sonnen" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="sonnig" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="sorgen" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
@@ -6794,7 +6810,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="stimmig" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="stimmrechtslos" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="stimmungsvoll" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="stimulierend" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="stimulierend" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="stinken" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="stinklangweilig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="stinkreich" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
@@ -7193,7 +7209,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="unsozial" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="unspektakulär" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="unstrittig" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="unsympatisch" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="unsympathisch" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="untalentiert" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="untauglich" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="unterbelichtet" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
@@ -7417,7 +7433,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="verkehrssicher" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="verkehrstauglich" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="verkehrsuntauglich" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="verkehrt" intensity="1.0" polarity="1.0" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="verkehrt" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="verkennen" intensity="1.0" polarity="-0.7" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="verklagen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="verklauseln" intensity="1.0" polarity="0.7" pos="VB" subjectivity="0.0"/>
@@ -7712,7 +7728,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="weh" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="wehklagen" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="wehmütig" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="wehrdienstfahig" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
+  <word confidence="1.0" form="wehrdienstfähig" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="wehren" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="wehrlos" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="wehrtauglich" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
@@ -7792,7 +7808,7 @@ Important note on PoS tags: the source did not specify part-of-speech tags. The 
   <word confidence="1.0" form="würdig" intensity="1.0" polarity="0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="würdigen" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="wüst" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
-  <word confidence="1.0" form="wüten" intensity="1.0" polarity="1.0" pos="VB" subjectivity="0.0"/>
+  <word confidence="1.0" form="wüten" intensity="1.0" polarity="-1.0" pos="VB" subjectivity="0.0"/>
   <word confidence="1.0" form="wütend" intensity="1.0" polarity="-1.0" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="zagen" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>
   <word confidence="1.0" form="zaghaft" intensity="1.0" polarity="-0.7" pos="JJ" subjectivity="0.0"/>

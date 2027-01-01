@@ -43,9 +43,20 @@ uv run python benchmarks/fetch_ud.py                 # once: test sets, to bench
 uv run python benchmarks/sentences.py                # sentence splitting, development sets
 uv run python benchmarks/sentences.py --errors GSD   # read the errors of one development set
 uv run python benchmarks/sentences.py --heldout      # held-out part: totals only
+uv run python benchmarks/fetch_sentiment.py          # once: three sentiment test sets
+uv run python benchmarks/sentiment.py                # sentiment, macro-F1 in three classes
+uv run python benchmarks/tagging.py                  # tags and lemmas on three treebank test files
 ```
 
 `benchmarks/` is not part of the sdist or the wheel. The downloaded corpora are data for measuring: nothing from them enters the repository. A new sentence rule must follow the protocol in [CONTRIBUTING.md](CONTRIBUTING.md#sentence-rules).
+
+## Audit of the bundled data
+
+```
+uv run python tools/audit
+```
+
+Checks the bundled lexicons for mistakes of form (duplicates, malformed entries, values outside the allowed set, a noun in lower case, the same word with opposite signs). It must print `ok` for every file; `tests/test_audit.py` runs the same checks, and the CI job *Lint and type check* runs the command. A change to a bundled lexicon lists every changed entry in the pull request and reports the benchmark figures before and after.
 
 ## Lint and format
 
