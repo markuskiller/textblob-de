@@ -9,7 +9,7 @@ This page says how often. The figures were measured on published test texts in w
 | Task | Right, out of 100 | Good for | Not good for |
 |---|---|---|---|
 | Sentences | 90 of 100 sentence ends found; 99 of 100 that it sets are right | running text with punctuation | headings, lists, text without final punctuation (see the option [`newlines`](sentences.md)) |
-| Words of a sentence | 97 to 100 (measured for 0.4.4) | any text | |
+| Words of a sentence | 97 to 100 | running text | direct speech in German quotation marks (`„Ich`), see [Words](#words) |
 | Tags (word class) | 85 to 89 | counting nouns, verbs, adjectives in a text | a decision about a single word |
 | Tags (exact German tag) | 79 to 83 | | grammar analysis |
 | Base forms | 76 to 78 of 100 nouns, verbs and adjectives | verbs and adjectives in common use | plural nouns, rare words |
@@ -51,6 +51,26 @@ For text with headings or lists, the option `newlines` of the tokenizer helps. W
 | LIT | lines wrapped at 38 characters | 2 / 93 | 139 / 46 | 6,076 / 5 |
 
 `"auto"` finds most headings when a line is a paragraph. It is not suitable for narrow columns, and `"break"` only for text with one sentence or heading per line.
+
+## Words
+
+Measured on the sentences of the four collections. A word counts as found when it begins and ends where the collection has a word. The score is F1, as above.
+
+| Test text | Words | 0.4.4 | 0.5.0 |
+|---|---|---|---|
+| GSD: web, news, reviews | 16,225 | 0.978 | 0.978 |
+| HDT: computer news | 37,354 | 0.993 | 0.993 |
+| PUD: news, Wikipedia | 21,001 | 0.969 | 0.970 |
+| LIT: prose around 1800 | 40,340 | 0.996 | 0.996 |
+
+```{cast} limits-words
+```
+
+In words:
+
+- 97 to 100 of 100 words are cut where the collections cut them.
+- **German quotation marks stay attached to the word next to them**: `„Ich`, `morgen.“`, and the same with `«` and `»`. Such a word is not found in the word lists: it is called a noun, and the default sentiment analyzer finds no value for it (`LexiconAnalyzer` cuts the words itself and does). Straight quotation marks (`"`) are separated. For a text with direct speech, replace the marks first, as in the example.
+- A compound with a hyphen stays one word (`Qing-Dynastie`, `E-Mails`). The collections cut at the hyphen; this is the most frequent difference, and a matter of convention.
 
 ## Tags and base forms
 
@@ -134,6 +154,7 @@ The programs that produced these figures are in the folder [`benchmarks`](https:
 uv run python benchmarks/fetch_ud.py
 uv run python benchmarks/sentences.py
 uv run python benchmarks/newlines.py
+uv run python benchmarks/words.py
 uv run python benchmarks/tagging.py
 uv run python benchmarks/fetch_sentiment.py
 uv run python benchmarks/sentiment.py

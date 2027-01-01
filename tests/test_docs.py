@@ -35,6 +35,7 @@ COMMANDS = {
         "uv run python benchmarks/fetch_ud.py",
         "uv run python benchmarks/sentences.py",
         "uv run python benchmarks/newlines.py",
+        "uv run python benchmarks/words.py",
         "uv run python benchmarks/tagging.py",
         "uv run python benchmarks/fetch_sentiment.py",
         "uv run python benchmarks/sentiment.py",
