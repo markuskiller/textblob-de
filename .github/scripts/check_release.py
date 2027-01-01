@@ -8,10 +8,13 @@
   TestPyPI; a stable release has a final version (e.g. 0.4.4) and goes to PyPI.
 * A pre-release is tagged on the ``dev`` branch, a stable release on the
   ``main`` branch.
+* The copyright line of ``LICENSE`` ends in the current year, the year of
+  publication. ``python tools/update_year.py`` sets it.
 
 Reads TAG and PRERELEASE from the environment; run from the repository root.
 """
 
+import datetime
 import os
 import re
 import subprocess
@@ -28,6 +31,13 @@ def package_version(path="src/textblob_de/__init__.py"):
     if not match:
         sys.exit(f"Could not find __version__ in {path}")
     return match.group(1)
+
+
+def license_last_year(path="LICENSE"):
+    """The last year of the copyright line of LICENSE, or None."""
+    with open(path, encoding="utf-8") as fp:
+        match = re.match(r"Copyright \d{4}-(\d{4}) ", fp.readline())
+    return int(match.group(1)) if match else None
 
 
 def commit(rev):
@@ -79,6 +89,12 @@ def main():
             "The tagged commit is not on {}; a {} must be created from that branch.".format(
                 " or ".join(branches), "pre-release" if prerelease else "stable release"
             )
+        )
+    year = datetime.datetime.now(datetime.timezone.utc).year
+    if license_last_year() != year:
+        errors.append(
+            f"The copyright line of LICENSE does not end in {year}, the year of this release. "
+            "Run 'python tools/update_year.py', merge the change and release the next version."
         )
     target = "TestPyPI" if prerelease else "PyPI"
     if errors:

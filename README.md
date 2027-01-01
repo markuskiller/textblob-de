@@ -13,7 +13,7 @@ This Python package is being developed as a `TextBlob` **Language Extension**. S
 
 ## Features
 
-- Works with Python 3.10 to 3.15 and with current `TextBlob` releases (0.18 and later)
+- Works with Python 3.10 to 3.15 and with `TextBlob` 0.15.3 and later, also in a browser ([Pyodide](https://pyodide.org/))
 - All directly accessible `textblob_de` classes (e.g. `Sentence()` or `Word()`) are initialized with default models for German
 - Properties or methods that do not yet work for German raise a `NotImplementedError`
 - German sentence boundary detection and tokenization (`NLTKPunktTokenizer`)
@@ -24,6 +24,7 @@ This Python package is being developed as a `TextBlob` **Language Extension**. S
 - Noun Phrase Extraction (`PatternParserNPExtractor`)
 - Lemmatization (`PatternParserLemmatizer`)
 - Polarity detection (`PatternAnalyzer`) - Still **EXPERIMENTAL**, does not yet have information on subjectivity
+- Fast polarity detection by look-up (`LexiconAnalyzer`, new in 0.5.0, opt-in): no parsing, counts emoticons, emoji and negations
 - Full `pattern.text.de` API support on Python 3
 - See [working features overview](http://langui.ch/nlp/python/textblob-de-dev/) for details
 
@@ -47,25 +48,26 @@ $ pip install -U git+https://github.com/markuskiller/textblob-de.git@dev
 
 ```python
 >>> from textblob_de import TextBlobDE as TextBlob
->>> text = '''Heute ist der 3. Mai 2014 und Dr. Meier feiert seinen 43. Geburtstag.
-Ich muss unbedingt daran denken, Mehl, usw. für einen Kuchen einzukaufen. Aber leider
-habe ich nur noch EUR 3.50 in meiner Brieftasche.'''
+>>> text = (
+...     "Heute ist der 3. Mai 2014 und Dr. Meier feiert seinen 43. Geburtstag. "
+...     "Ich muss unbedingt daran denken, Mehl, usw. für einen Kuchen einzukaufen. "
+...     "Aber leider habe ich nur noch EUR 3.50 in meiner Brieftasche."
+... )
 >>> blob = TextBlob(text)
->>> blob.sentences
-[Sentence("Heute ist der 3. Mai 2014 und Dr. Meier feiert seinen 43. Geburtstag."),
- Sentence("Ich muss unbedingt daran denken, Mehl, usw. für einen Kuchen einzukaufen."),
- Sentence("Aber leider habe ich nur noch EUR 3.50 in meiner Brieftasche.")]
->>> blob.tokens
-WordList(['Heute', 'ist', 'der', '3.', 'Mai', ...]
->>> blob.tags
-[('Heute', 'RB'), ('ist', 'VB'), ('der', 'DT'), ('3.', 'LS'), ('Mai', 'NN'),
-('2014', 'CD'), ...]
-# Default: Only noun_phrases that consist of two or more meaningful parts are displayed.
-# Not perfect, but a start (relies heavily on parser accuracy)
+>>> for sentence in blob.sentences:
+...     print(sentence)
+Heute ist der 3. Mai 2014 und Dr. Meier feiert seinen 43. Geburtstag.
+Ich muss unbedingt daran denken, Mehl, usw. für einen Kuchen einzukaufen.
+Aber leider habe ich nur noch EUR 3.50 in meiner Brieftasche.
+>>> blob.tokens[:8]
+WordList(['Heute', 'ist', 'der', '3.', 'Mai', '2014', 'und', 'Dr.'])
+>>> blob.tags[:6]
+[('Heute', 'RB'), ('ist', 'VB'), ('der', 'DT'), ('3.', 'LS'), ('Mai', 'NN'), ('2014', 'CD')]
 >>> blob.noun_phrases
-WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen',
-'ich nur noch EUR', 'meiner Brieftasche'])
+WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen', 'ich nur noch EUR', 'meiner Brieftasche'])
 ```
+
+`noun_phrases` shows only noun phrases that consist of two or more meaningful parts. It is not perfect, but a start (it relies heavily on the accuracy of the parser).
 
 ```python
 >>> blob = TextBlob("Das Auto ist sehr schön.")
@@ -74,14 +76,14 @@ WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen'
 >>> from textblob_de import PatternParser
 >>> blob = TextBlob("Das ist ein schönes Auto.", parser=PatternParser(pprint=True, lemmata=True))
 >>> blob.parse()
-      WORD   TAG    CHUNK   ROLE   ID     PNP    LEMMA
+          WORD   TAG    CHUNK   ROLE   ID     PNP    LEMMA
 
-       Das   DT     -       -      -      -      das
-       ist   VB     VP      -      -      -      sein
-       ein   DT     NP      -      -      -      ein
-   schönes   JJ     NP ^    -      -      -      schön
-      Auto   NN     NP ^    -      -      -      auto
-         .   .      -       -      -      -      .
+           Das   DT     -       -      -      -      das
+           ist   VB     VP      -      -      -      sein
+           ein   DT     NP      -      -      -      ein
+       schönes   JJ     NP ^    -      -      -      schön
+          Auto   NN     NP ^    -      -      -      auto
+             .   .      -       -      -      -      .
 >>> from textblob_de import PatternTagger
 >>> blob = TextBlob("Das Auto ist sehr schön.", pos_tagger=PatternTagger(include_punc=True))
 >>> blob.tags
@@ -114,9 +116,19 @@ Sentiment(polarity=1.0, subjectivity=0.0)
 Sentiment(polarity=-1.0, subjectivity=0.0)
 ```
 
-> **Warning**
+> **Note**
 >
-> **WORK IN PROGRESS:** The German polarity lexicon contains only uninflected forms and there are no subjectivity scores yet. As of version 0.2.3, lemmatized word forms are submitted to the `PatternAnalyzer`, increasing the accuracy of polarity values. New in version 0.2.7: return type of `.sentiment` is now adapted to the main [TextBlob](https://textblob.readthedocs.io/) library (`:rtype: namedtuple`).
+> The German polarity lexicon contains only uninflected forms, so the base forms of the words are looked up. It has no subjectivity scores. What the analyzers get right and wrong on three test sets is shown in the handbook: [Sentiment](https://textblob-de.readthedocs.io/en/latest/sentiment.html).
+
+`LexiconAnalyzer` (new in 0.5.0) looks each word up in the same lexicon without parsing the sentence, and counts emoticons, emoji and negations. A text takes about 0.03 ms instead of 2 ms. It is not the default; pass it to the blob or use it on its own:
+
+```python
+>>> from textblob_de import LexiconAnalyzer
+>>> TextBlob("Das Essen war nicht gut.", analyzer=LexiconAnalyzer()).sentiment
+Sentiment(polarity=-1.0, subjectivity=0.0)
+>>> LexiconAnalyzer().analyze("Das war ein schöner Abend :-)", keep_assessments=True)
+Sentiment(polarity=1.0, subjectivity=0.5, assessments=[(['schöner'], 1.0, 0.0, None), ([':-)'], 1.0, 1.0, 'mood')])
+```
 
 ```python
 >>> blob.words.lemmatize()
@@ -141,7 +153,13 @@ neugierigen
 
 ## Documentation and API Reference
 
-- <https://textblob-de.readthedocs.io/en/latest/>
+- Handbook: <https://textblob-de.readthedocs.io/en/latest/> (German edition: <https://textblob-de.readthedocs.io/en/latest/de/>)
+- [Quick-start](https://textblob-de.readthedocs.io/en/latest/quickstart.html) and [recipes for teaching](https://textblob-de.readthedocs.io/en/latest/classroom.html)
+- [textblob-de in the browser](https://textblob-de.readthedocs.io/en/latest/browser.html): try it without installing anything
+- [What the library can and cannot do](https://textblob-de.readthedocs.io/en/latest/limits.html), with measured figures
+- [API reference](https://textblob-de.readthedocs.io/en/latest/api_reference.html)
+
+The examples on this page and in the handbook are recordings of real runs: a test runs them again on every supported version.
 
 ## Requirements
 
@@ -150,7 +168,6 @@ neugierigen
 
 ## TODO
 
-- [Planned Extensions](https://textblob-de.readthedocs.io/en/latest/extensions.html)
 - Additional PoS tagging options, e.g. NLTK tagging (`NLTKTagger`)
 - Improve noun phrase extraction (e.g. based on `RFTagger` output)
 - Improve sentiment analysis (find suitable subjectivity scores)

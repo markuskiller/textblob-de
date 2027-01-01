@@ -9,6 +9,7 @@ module-level ``__getattr__`` returns. ``uv run mypy`` checks this file
 import textblob_de
 from textblob_de import (
     BlobberDE,
+    LexiconAnalyzer,
     NLTKPunktTokenizer,
     PatternAnalyzer,
     PatternParser,
@@ -31,6 +32,7 @@ def check() -> None:
     tagger: PatternTagger = textblob_de.PatternTagger()
     classes: tuple[type, ...] = (
         BlobberDE,
+        LexiconAnalyzer,
         PatternAnalyzer,
         PatternParser,
         PatternParserLemmatizer,
@@ -40,4 +42,5 @@ def check() -> None:
         Word,
         WordList,
     )
-    del blob, same, sentences, tagger, classes
+    polarity: float = LexiconAnalyzer(threshold=0.0).analyze("Das ist gut.")[0]
+    del blob, same, sentences, tagger, classes, polarity

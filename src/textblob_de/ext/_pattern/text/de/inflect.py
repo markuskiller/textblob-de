@@ -144,12 +144,16 @@ def gender(word, pos=NOUN):
     w = word.lower()
     if pos == NOUN:
         # Default rules (baseline = 32%).
-        if w.endswith(gender_masculine):
-            return MASCULINE
-        if w.endswith(gender_feminine):
-            return FEMININE
-        if w.endswith(gender_neuter):
-            return NEUTER
+        # textblob-de 0.5.0: the longest ending decides. The three lists were tried one
+        # after the other, so "lein" and "ma" (neuter) never applied: "Fräulein" also
+        # ends in "in" and "Thema" in "a" (feminine).
+        found, length = None, 0
+        for g, endings in ((MASCULINE, gender_masculine), (FEMININE, gender_feminine), (NEUTER, gender_neuter)):
+            for ending in endings:
+                if len(ending) > length and w.endswith(ending):
+                    found, length = g, len(ending)
+        if found is not None:
+            return found
         # Majority vote.
         for g in gender_majority_vote:
             if w.endswith(gender_majority_vote[g]):
@@ -157,6 +161,8 @@ def gender(word, pos=NOUN):
 
 #### PLURALIZE ######################################################################################
 
+# textblob-de 0.5.0: "rau" => "rauen" (Frau => Frauen). It was written "raün": a conversion
+# of "ue" to "ü" had damaged it, like "raün" and "haün" in singular_inflections.
 plural_inflections = [
     ("aal", u"äle"   ), ("aat",  "aaten"), ( "abe",  "aben" ), ("ach", u"ächer"), ("ade",  "aden"  ),
     ("age",  "agen"  ), ("ahn",  "ahnen"), ( "ahr",  "ahre" ), ("akt",  "akte" ), ("ale",  "alen"  ),
@@ -189,7 +195,7 @@ plural_inflections = [
     ("off",  "offe"  ), ("oge",  "ogen" ), ( "ohn", u"öhne" ), ("ohr",  "ohre" ), ("olz", u"ölzer" ),
     ("one",  "onen"  ), ("oot",  "oote" ), ( "opf", u"öpfe" ), ("ord",  "orde" ), ("orm",  "ormen" ),
     ("orn", u"örner" ), ("ose",  "osen" ), ( "ote",  "oten" ), ("pel",  "pel"  ), ("pen",  "pen"   ),
-    ("per",  "per"   ), ("pie",  "pien" ), ( "ppe",  "ppen" ), ("rag", u"räge" ), ("rau", u"raün"  ),
+    ("per",  "per"   ), ("pie",  "pien" ), ( "ppe",  "ppen" ), ("rag", u"räge" ), ("rau",  "rauen" ),
     ("rbe",  "rben"  ), ("rde",  "rden" ), ( "rei",  "reien"), ("rer",  "rer"  ), ("rie",  "rien"  ),
     ("rin",  "rinnen"), ("rke",  "rken" ), ( "rot",  "rote" ), ("rre",  "rren" ), ("rte",  "rten"  ),
     ("ruf",  "rufe"  ), ("rzt",  "rzte" ), ( "sel",  "sel"  ), ("sen",  "sen"  ), ("ser",  "ser"   ),
@@ -268,7 +274,7 @@ singular_inflections = [
     ( "sonen", "son"), (u"ühren", u"ühr"), (u"ühner",  "uhn"), ( "toren", "tor"), (u"örter",  "ort"),
     ( "anten", "ant"), (u"räder",  "rad"), ( "turen",  "tur"), (u"äuler", "aul"), ( u"änze",  "anz"),
     (  "tten", "tte"), (  "mben",  "mbe"), ( u"ädte",  "adt"), (  "llen", "lle"), (  "ysen",  "yse"),
-    (  "rben", "rbe"), (  "hsen",  "hse"), ( u"raün",  "rau"), (  "rven", "rve"), (  "rken",  "rke"),
+    (  "rben", "rbe"), (  "hsen",  "hse"), ( "rauen",  "rau"), (  "rven", "rve"), (  "rken",  "rke"),
     ( u"ünge", "ung"), ( u"üten", u"üte"), (  "usen",  "use"), (  "tien", "tie"), ( u"läne",  "lan"),
     (  "iben", "ibe"), (  "ifen",  "ife"), (  "ssen",  "sse"), (  "gien", "gie"), (  "eten",  "ete"),
     (  "rden", "rde"), ( u"öhne",  "ohn"), ( u"ärte",  "art"), (  "ncen", "nce"), ( u"ünde",  "und"),
@@ -288,7 +294,7 @@ singular_inflections = [
     (  "uden", "ude"), (  "lgen",  "lge"), (  "ngen",  "nge"), (  "iden", "ide"), ( u"ässe",  "ass"),
     (  "osen", "ose"), (  "lken",  "lke"), (  "eren",  "ere"), ( u"üche", "uch"), ( u"lüge",  "lug"),
     (  "hlen", "hle"), (  "isen",  "ise"), ( u"ären", u"äre"), ( u"töne", "ton"), (  "onen",  "one"),
-    (  "rnen", "rne"), ( u"üsen", u"üse"), ( u"haün",  "hau"), (  "pien", "pie"), (  "ihen",  "ihe"),
+    (  "rnen", "rne"), ( u"üsen", u"üse"), ( "hauen",  "hau"), (  "pien", "pie"), (  "ihen",  "ihe"),
     ( u"ürfe", "urf"), (  "esen",  "ese"), ( u"ätze",  "atz"), (  "sien", "sie"), ( u"läge",  "lag"),
     (  "iven", "ive"), ( u"ämme",  "amm"), ( u"äufe",  "auf"), (  "ppen", "ppe"), (  "enen",  "ene"),
     (  "lfen", "lfe"), ( u"äume",  "aum"), (  "nien",  "nie"), (  "unen", "une"), (  "cken",  "cke"),
@@ -341,7 +347,7 @@ prefix_separable = (
     "ab", "an", "auf", "aus", "bei", "durch", "ein", "fort", "mit", "nach", "vor", "weg", 
     u"zurück", "zusammen", "zu", "dabei", "daran", "da", "empor", "entgegen", "entlang", 
     "fehl", "fest", u"gegenüber", "gleich", "herab", "heran", "herauf", "heraus", "herum", 
-    "her", "hinweg", "hinzu", "hin", "los", "nieder", "statt", "umher", "um", "weg", 
+    "her", "hinweg", "hinzu", "hin", "los", "nieder", "statt", "umher", "um", 
     "weiter", "wieder", "zwischen"
 ) + ( # There are many more...
      "dort", "fertig", "frei", "gut", "heim", "hoch", "klein", "klar", "nahe", "offen", "richtig"

@@ -1,6 +1,7 @@
-# Dependabot keeps the pinned GitHub Actions and the locked development
-# dependencies (uv.lock) current. The package itself has one runtime
-# dependency, textblob, with a lower bound only.
+# Dependabot keeps the pinned GitHub Actions, the locked development
+# dependencies (uv.lock) and the Pyodide release of the browser tests
+# (tools/pyodide) current. The package itself has one runtime dependency,
+# textblob, with a lower bound only.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -31,3 +32,14 @@ updates:
     groups:
       development:
         patterns: ["*"]
+
+  - package-ecosystem: "npm"
+    directory: "/tools/pyodide"
+    target-branch: "dev"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci"

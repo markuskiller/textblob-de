@@ -105,6 +105,59 @@ jobs:
           python -W error -c "import textblob_de; print(textblob_de.__version__, textblob_de.__file__)"
           python -m pytest
 
+  # Python as WebAssembly, as in browser notebooks and teaching tools. The
+  # built wheel is installed with one call of micropip and the tests run
+  # there; see tools/pyodide/run_tests.mjs for what makes this job fail.
+  pyodide:
+    name: Pyodide (Python in the browser)
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: tools/pyodide/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Install the pinned Pyodide release
+        run: npm ci --prefix tools/pyodide
+      - name: Install the built wheel into Pyodide and run the tests there
+        run: node tools/pyodide/run_tests.mjs dist/*.whl
+
+  # The hand-out page docs/browser/textblob-de-im-browser.html and the built
+  # handbook (player of the examples, language switch, console) in three real
+  # browsers, with the built wheel. WebKit is the engine of Safari.
+  browsers:
+    name: Browser page (Chromium, Firefox, WebKit)
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: "3.13"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Install the locked environment with Playwright and the browsers
+        run: |
+          uv sync --locked --group browser
+          uv run --no-sync playwright install --with-deps chromium firefox webkit
+      - name: Run the page in each browser
+        run: uv run --no-sync python tools/check_browser.py
+      - name: Check the handbook in each browser
+        run: uv run --no-sync python tools/check_handbook.py
+
   lint:
     name: Lint and type check
     runs-on: ubuntu-24.04
@@ -142,13 +195,15 @@ jobs:
           python-version: "3.13"
       - name: Install the locked development environment
         run: uv sync --locked
-      - name: Build the documentation, warnings are errors
-        run: uv run --no-sync sphinx-build -W --keep-going -b html docs/src docs/_build/html
+      - name: The recorded examples of the handbook and of the README are up to date
+        run: uv run --no-sync python tools/record_casts.py --check
+      - name: Build both editions of the handbook, warnings are errors
+        run: uv run --no-sync python docs/build.py
 
   gate:
     name: CI passed
     if: always()
-    needs: [build, tests, lint, docs]
+    needs: [build, tests, pyodide, browsers, lint, docs]
     runs-on: ubuntu-24.04
     steps:
       - name: Fail unless every job has succeeded

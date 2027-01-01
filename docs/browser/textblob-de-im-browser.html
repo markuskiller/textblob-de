@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>textblob-de im Browser</title>
+<!--
+  textblob-de im Browser: eine einzelne Datei zum Weitergeben.
+
+  Die Seite lädt nach einem Klick Python (Pyodide) und textblob-de in den
+  Browser und führt das Programm im Textfeld aus. Es braucht keine
+  Installation und kein Konto; der Text verlässt den Computer nicht.
+
+  Geladen wird von cdn.jsdelivr.net (Pyodide und NLTK), pypi.org und
+  files.pythonhosted.org (textblob und textblob-de). Sperrt das Netz einer
+  Schule, Hochschule oder Firma eine dieser Adressen, bleibt die Seite bei «Python wird geladen» stehen.
+
+  Quelle und Lizenz (MIT): https://github.com/markuskiller/textblob-de
+-->
+<style>
+  :root { color-scheme: light dark; --edge: #8a8a8a; --soft: #f3f3f0; --accent: #1b5e8c; --bad: #a32020; }
+  @media (prefers-color-scheme: dark) { :root { --soft: #23262b; --accent: #8cc4ee; --bad: #ff9a9a; } }
+  body { font: 1rem/1.5 system-ui, sans-serif; max-width: 52rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.5rem; margin: 0.5rem 0; }
+  label { display: block; font-weight: 600; margin-top: 1rem; }
+  textarea, pre { font: 0.95rem/1.45 ui-monospace, Consolas, Menlo, monospace; box-sizing: border-box;
+    width: 100%; border: 1px solid var(--edge); border-radius: 0.4rem; padding: 0.7rem; background: var(--soft);
+    color: inherit; tab-size: 4; }
+  textarea { min-height: 17rem; resize: vertical; }
+  pre { min-height: 6rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.3rem 0 0; }
+  button { font: inherit; font-weight: 600; padding: 0.55rem 1rem; margin-top: 0.7rem; border-radius: 0.4rem;
+    border: 1px solid var(--accent); background: var(--accent); color: Canvas; cursor: pointer; }
+  button[disabled] { opacity: 0.6; cursor: progress; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #status { margin: 0.6rem 0 0; min-height: 1.5rem; }
+  #status.error { color: var(--bad); font-weight: 600; }
+  .note { font-size: 0.9rem; opacity: 0.85; }
+  kbd { border: 1px solid var(--edge); border-radius: 0.25rem; padding: 0 0.3rem; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<h1>textblob-de im Browser</h1>
+<p>Python läuft hier direkt im Browser. Beim ersten Klick auf «Ausführen» lädt die Seite Python und
+  <a href="https://textblob-de.readthedocs.io/">textblob-de</a>: etwa 9&nbsp;MB, das dauert je nach Leitung
+  10 bis 60&nbsp;Sekunden. Danach läuft jedes Programm sofort. Dein Text wird nirgendwohin geschickt.</p>
+
+<label for="program">Programm</label>
+<textarea id="program" spellcheck="false" autocapitalize="off" autocomplete="off">from textblob_de import TextBlobDE
+
+text = "Heute ist der 3. Mai 2014 und Dr. Meier feiert seinen 43. Geburtstag. Das Wetter ist schön!"
+blob = TextBlobDE(text)
+
+print("Sätze:", blob.sentences)
+print("Wörter:", blob.words)
+print("Wortarten:", blob.tags)
+print("Nominalphrasen:", blob.noun_phrases)
+print("Stimmung:", blob.sentiment)
+</textarea>
+<button id="run" type="button">Ausführen</button>
+<span class="note">oder <kbd>Strg</kbd>+<kbd>Enter</kbd> im Programmfeld</span>
+<p id="status" role="status" aria-live="polite"></p>
+
+<label for="output">Ausgabe</label>
+<pre id="output" tabindex="0" aria-live="off"></pre>
+
+<p class="note">Im Browser gibt es keine Dateien auf deinem Computer, kein <code>pip</code> und kein Internet aus
+  dem Programm heraus. Alles andere aus der
+  <a href="https://textblob-de.readthedocs.io/">Dokumentation von textblob-de</a> funktioniert wie gewohnt.</p>
+
+<script>
+"use strict";
+// The pinned Pyodide release. The integrity value belongs to this version of
+// pyodide.js; tools/check_browser.py fails if the two do not fit together.
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+const PYODIDE_INTEGRITY = "sha384-0Tw0jFeRF+UzB1HbzjzDi5ZNMyMclQPHmYkEquv9V+lAj/rZBHxu1c35Uq28kDPo";
+// What micropip installs. "?wheel=name.whl" installs a wheel that lies next
+// to this page instead (used by the tests of the project); only a plain file
+// name is accepted, never an address.
+const wheel = new URLSearchParams(location.search).get("wheel");
+const REQUIREMENT = wheel && /^[\w.+-]+\.whl$/.test(wheel)
+  ? new URL(wheel, location.href).href
+  : "textblob-de>=0.5.0";
+
+const button = document.getElementById("run");
+const program = document.getElementById("program");
+const output = document.getElementById("output");
+const status = document.getElementById("status");
+let python = null;  // a promise for the loaded interpreter
+
+function say(text, isError = false) {
+  status.textContent = text;
+  status.classList.toggle("error", isError);
+}
+
+function loadScript(source, integrity) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = source;
+    script.integrity = integrity;
+    script.crossOrigin = "anonymous";
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Die Datei " + source + " konnte nicht geladen werden."));
+    document.head.append(script);
+  });
+}
+
+async function load() {
+  say("Python wird geladen … (einmalig, etwa 9 MB)");
+  await loadScript(PYODIDE + "pyodide.js", PYODIDE_INTEGRITY);
+  const pyodide = await loadPyodide({ indexURL: PYODIDE });
+  say("textblob-de wird installiert …");
+  await pyodide.loadPackage("micropip", { messageCallback: () => {} });
+  pyodide.globals.set("REQUIREMENT", REQUIREMENT);
+  await pyodide.runPythonAsync("import micropip\nawait micropip.install(REQUIREMENT)");
+  // From here on, what the program prints goes to the output field.
+  const write = (line) => { output.textContent += line + "\n"; };
+  pyodide.setStdout({ batched: write });
+  pyodide.setStderr({ batched: write });
+  return pyodide;
+}
+
+async function run() {
+  button.disabled = true;
+  output.textContent = "";
+  try {
+    if (!python) python = load();
+    const pyodide = await python;
+    say("Das Programm läuft …");
+    const started = performance.now();
+    try {
+      // A fresh namespace for every run: a program does not see the last one.
+      const namespace = pyodide.globals.get("dict")();
+      await pyodide.runPythonAsync(program.value, { globals: namespace });
+      namespace.destroy();
+      say("Fertig nach " + ((performance.now() - started) / 1000).toFixed(1) + " Sekunden.");
+    } catch (error) {
+      // A mistake in the program: show Python's message, as a terminal would.
+      output.textContent += String(error.message || error);
+      say("Das Programm hat einen Fehler gemeldet (siehe Ausgabe).", true);
+    }
+  } catch (error) {
+    python = null;  // loading failed: the next click tries again
+    say("Python konnte nicht geladen werden. Ist das Internet erreichbar? Manche Netze von Schulen, Hochschulen und Firmen sperren "
+      + "cdn.jsdelivr.net oder pypi.org. (" + (error.message || error) + ")", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+button.addEventListener("click", run);
+program.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    if (!button.disabled) run();
+  }
+});
+</script>
+</body>
+</html>

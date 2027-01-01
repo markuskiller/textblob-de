@@ -1,0 +1,834 @@
+{
+ "advanced-blobber": [
+  {
+   "in": "from textblob_de import BlobberDE, LexiconAnalyzer",
+   "out": ""
+  },
+  {
+   "in": "blobber = BlobberDE(analyzer=LexiconAnalyzer())",
+   "out": ""
+  },
+  {
+   "in": "first = blobber(\"Das ist ein schönes Auto.\")",
+   "out": ""
+  },
+  {
+   "in": "second = blobber(\"Die Farbe ist hässlich.\")",
+   "out": ""
+  },
+  {
+   "in": "first.sentiment",
+   "out": "Sentiment(polarity=1.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "second.sentiment",
+   "out": "Sentiment(polarity=-1.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "first.analyzer is second.analyzer",
+   "out": "True\n"
+  }
+ ],
+ "advanced-parts": [
+  {
+   "in": "from textblob_de import LexiconAnalyzer, TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.taggers import PatternTagger",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.tokenizers import NLTKPunktTokenizer",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\n    \"Ein guter Anfang\\nDas Buch beginnt spannend :-)\",\n    tokenizer=NLTKPunktTokenizer(newlines=\"break\"),\n    pos_tagger=PatternTagger(include_punc=True),\n    analyzer=LexiconAnalyzer(),\n)",
+   "out": ""
+  },
+  {
+   "in": "blob.raw_sentences",
+   "out": "['Ein guter Anfang', 'Das Buch beginnt spannend :-)']\n"
+  },
+  {
+   "in": "blob.tags",
+   "out": "[('Ein', 'DT'), ('guter', 'JJ'), ('Anfang', 'NN'), ('Das', 'DT'), ('Buch', 'NN'), ('beginnt', 'VB'), ('spannend', 'JJ'), (':-)', 'LS')]\n"
+  },
+  {
+   "in": "blob.sentiment",
+   "out": "Sentiment(polarity=1.0, subjectivity=0.25)\n"
+  }
+ ],
+ "classroom-frequency": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "text = \"\"\"Der alte Leuchtturm steht am Ende der Insel. Jeden Abend steigt Frau Jansen die\nhundert Stufen hinauf. Oben zündet sie das Licht an, und die Schiffe finden sicher in den\nHafen. Im Winter ist der Wind kalt und das Meer ist laut. Trotzdem liebt Frau Jansen ihren\nLeuchtturm. Die Kinder der Insel besuchen sie oft. Dann erzählt sie Geschichten von\nStürmen, Schiffen und fernen Ländern.\"\"\"",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(text)",
+   "out": ""
+  },
+  {
+   "in": "from collections import Counter",
+   "out": ""
+  },
+  {
+   "in": "Counter(blob.words.lower()).most_common(5)",
+   "out": "[('der', 4), ('die', 3), ('sie', 3), ('und', 3), ('leuchtturm', 2)]\n"
+  },
+  {
+   "in": "nouns = [word for word, tag in blob.tags if tag.startswith(\"NN\")]",
+   "out": ""
+  },
+  {
+   "in": "Counter(nouns).most_common(4)",
+   "out": "[('Leuchtturm', 2), ('Insel', 2), ('Frau', 2), ('Jansen', 2)]\n"
+  },
+  {
+   "in": "sorted({word for word, tag in blob.tags if tag == \"JJ\"})",
+   "out": "['alte', 'fernen', 'kalt', 'laut']\n"
+  }
+ ],
+ "classroom-reviews": [
+  {
+   "in": "from textblob_de import BlobberDE, LexiconAnalyzer",
+   "out": ""
+  },
+  {
+   "in": "reviews = [\n    \"Ein wunderbares Buch, spannend bis zur letzten Seite!\",\n    \"Die Geschichte ist langweilig und die Figuren sind blass.\",\n    \"Das Buch hat 300 Seiten und erschien im Mai.\",\n    \"Nicht schlecht, aber das Ende hat mich enttäuscht.\",\n]",
+   "out": ""
+  },
+  {
+   "in": "blobber = BlobberDE(analyzer=LexiconAnalyzer())",
+   "out": ""
+  },
+  {
+   "in": "for review in reviews:\n    print(f\"{blobber(review).polarity:+.1f}  {review}\")",
+   "out": "+1.0  Ein wunderbares Buch, spannend bis zur letzten Seite!\n-1.0  Die Geschichte ist langweilig und die Figuren sind blass.\n+0.0  Das Buch hat 300 Seiten und erschien im Mai.\n+0.0  Nicht schlecht, aber das Ende hat mich enttäuscht.\n"
+  },
+  {
+   "in": "LexiconAnalyzer().assessments(reviews[3])",
+   "out": "[(['Nicht', 'schlecht'], 1.0, 0.0, None), (['enttäuscht'], -1.0, 0.0, None)]\n"
+  }
+ ],
+ "classroom-sentences": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "text = \"\"\"Der alte Leuchtturm steht am Ende der Insel. Jeden Abend steigt Frau Jansen die\nhundert Stufen hinauf. Oben zündet sie das Licht an, und die Schiffe finden sicher in den\nHafen. Im Winter ist der Wind kalt und das Meer ist laut. Trotzdem liebt Frau Jansen ihren\nLeuchtturm. Die Kinder der Insel besuchen sie oft. Dann erzählt sie Geschichten von\nStürmen, Schiffen und fernen Ländern.\"\"\"",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(text)",
+   "out": ""
+  },
+  {
+   "in": "lengths = [len(sentence.words) for sentence in blob.sentences]",
+   "out": ""
+  },
+  {
+   "in": "lengths",
+   "out": "[8, 9, 14, 11, 6, 7, 10]\n"
+  },
+  {
+   "in": "sum(lengths) / len(lengths)",
+   "out": "9.285714285714286\n"
+  },
+  {
+   "in": "max(blob.sentences, key=lambda sentence: len(sentence.words))",
+   "out": "Sentence(\"Oben zündet sie das Licht an, und die Schiffe finden sicher in den\nHafen.\")\n"
+  }
+ ],
+ "classroom-text": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "text = \"\"\"Der alte Leuchtturm steht am Ende der Insel. Jeden Abend steigt Frau Jansen die\nhundert Stufen hinauf. Oben zündet sie das Licht an, und die Schiffe finden sicher in den\nHafen. Im Winter ist der Wind kalt und das Meer ist laut. Trotzdem liebt Frau Jansen ihren\nLeuchtturm. Die Kinder der Insel besuchen sie oft. Dann erzählt sie Geschichten von\nStürmen, Schiffen und fernen Ländern.\"\"\"",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(text)",
+   "out": ""
+  },
+  {
+   "in": "len(blob.sentences), len(blob.words)",
+   "out": "(7, 65)\n"
+  }
+ ],
+ "classroom-verbs": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.packages import pattern_de",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\"Jeden Abend steigt Frau Jansen die Stufen hinauf. Oben zündet sie das Licht an. Die Kinder besuchen sie oft.\")",
+   "out": ""
+  },
+  {
+   "in": "verbs = [word for word, tag in blob.tags if tag == \"VB\"]",
+   "out": ""
+  },
+  {
+   "in": "verbs",
+   "out": "['steigt', 'besuchen']\n"
+  },
+  {
+   "in": "[pattern_de.lemma(verb) for verb in verbs]",
+   "out": "['steigen', 'besuchen']\n"
+  },
+  {
+   "in": "for person in (1, 2, 3):\n    print(pattern_de.conjugate(\"steigen\", pattern_de.PRESENT, person, pattern_de.SINGULAR), pattern_de.conjugate(\"steigen\", pattern_de.PAST, person, pattern_de.SINGULAR))",
+   "out": "steige stieg\nsteigst stiegst\nsteigt stieg\n"
+  }
+ ],
+ "limits-methods": [
+  {
+   "in": "from textblob_de import TextBlobDE, Word",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\"Das ist ein Haus.\")",
+   "out": ""
+  },
+  {
+   "in": "blob.translate(to=\"en\")",
+   "out": "Traceback (most recent call last):\n  ...\nNotImplementedError: translate() and detect_language() were removed in textblob-de 0.4.4, because TextBlob 0.18 removed the translation service they used.\n"
+  },
+  {
+   "in": "blob.correct()",
+   "out": "Traceback (most recent call last):\n  ...\nNotImplementedError\n"
+  },
+  {
+   "in": "Word(\"Haus\").definitions",
+   "out": "Traceback (most recent call last):\n  ...\nNotImplementedError\n"
+  }
+ ],
+ "limits-words": [
+  {
+   "in": "from textblob_de import LexiconAnalyzer, TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "text = \"Sie sagte: „Ich komme morgen.“\"",
+   "out": ""
+  },
+  {
+   "in": "TextBlobDE(text).words",
+   "out": "WordList(['Sie', 'sagte', '„Ich', 'komme', 'morgen.“'])\n"
+  },
+  {
+   "in": "TextBlobDE(text).tags",
+   "out": "[('Sie', 'PRP'), ('sagte', 'VB'), ('„Ich', 'NN'), ('komme', 'VB'), ('morgen.“', 'NN')]\n"
+  },
+  {
+   "in": "TextBlobDE(text.replace(\"„\", '\"').replace(\"“\", '\"')).words",
+   "out": "WordList(['Sie', 'sagte', 'Ich', 'komme', 'morgen'])\n"
+  },
+  {
+   "in": "TextBlobDE(\"Das war „schlecht“.\").polarity",
+   "out": "0.0\n"
+  },
+  {
+   "in": "LexiconAnalyzer().analyze(\"Das war „schlecht“.\").polarity",
+   "out": "-1.0\n"
+  },
+  {
+   "in": "TextBlobDE(\"Die Qing-Dynastie schrieb E-Mails.\").words",
+   "out": "WordList(['Die', 'Qing-Dynastie', 'schrieb', 'E-Mails'])\n"
+  }
+ ],
+ "pattern-adjectives": [
+  {
+   "in": "from textblob_de.packages import pattern_de",
+   "out": ""
+  },
+  {
+   "in": "pattern_de.predicative(\"schönes\")",
+   "out": "'schön'\n"
+  },
+  {
+   "in": "pattern_de.attributive(\"schön\", gender=pattern_de.NEUTER)",
+   "out": "'schönes'\n"
+  },
+  {
+   "in": "pattern_de.attributive(\"schön\", gender=pattern_de.FEMALE, role=pattern_de.DATIVE)",
+   "out": "'schöner'\n"
+  },
+  {
+   "in": "pattern_de.comparative(\"schön\")",
+   "out": "'schöner'\n"
+  }
+ ],
+ "pattern-nouns": [
+  {
+   "in": "from textblob_de.packages import pattern_de",
+   "out": ""
+  },
+  {
+   "in": "pattern_de.pluralize(\"Haus\")",
+   "out": "'Häuser'\n"
+  },
+  {
+   "in": "pattern_de.singularize(\"Häuser\")",
+   "out": "'Haus'\n"
+  },
+  {
+   "in": "pattern_de.gender(\"Katze\")",
+   "out": "'f'\n"
+  },
+  {
+   "in": "pattern_de.article(\"Katze\", pattern_de.DEFINITE, gender=pattern_de.FEMALE)",
+   "out": "'die'\n"
+  },
+  {
+   "in": "pattern_de.article(\"Hund\", pattern_de.DEFINITE, gender=pattern_de.MALE, role=pattern_de.OBJECT)",
+   "out": "'den'\n"
+  }
+ ],
+ "pattern-parse": [
+  {
+   "in": "from textblob_de.packages import pattern_de",
+   "out": ""
+  },
+  {
+   "in": "pattern_de.tag(\"Die Katze schläft.\")",
+   "out": "[('Die', 'DT'), ('Katze', 'NN'), ('schläft', 'VB'), ('.', '.')]\n"
+  },
+  {
+   "in": "sentence = pattern_de.parsetree(\"Die kleine Katze schläft auf dem Dach.\", lemmata=True)[0]",
+   "out": ""
+  },
+  {
+   "in": "for chunk in sentence.chunks:\n    print(chunk.type, [(word.string, word.lemma) for word in chunk.words])",
+   "out": "NP [('Die', 'die'), ('kleine', 'klein'), ('Katze', 'katze')]\nVP [('schläft', 'schlafen')]\nPP [('auf', 'auf')]\nNP [('dem', 'dem'), ('Dach', 'dach')]\n"
+  }
+ ],
+ "pattern-verbs": [
+  {
+   "in": "from textblob_de.packages import pattern_de",
+   "out": ""
+  },
+  {
+   "in": "pattern_de.lemma(\"ging\")",
+   "out": "'gehen'\n"
+  },
+  {
+   "in": "pattern_de.conjugate(\"gehen\", pattern_de.PAST, 1, pattern_de.SINGULAR)",
+   "out": "'ging'\n"
+  },
+  {
+   "in": "pattern_de.conjugate(\"gehen\", pattern_de.PRESENT, 2, pattern_de.SINGULAR)",
+   "out": "'gehst'\n"
+  },
+  {
+   "in": "pattern_de.lexeme(\"gehen\")[:8]",
+   "out": "['gehen', 'gehe', 'gehst', 'geht', 'gehn', 'gehend', 'ging', 'gingst']\n"
+  },
+  {
+   "in": "pattern_de.tenses(\"ging\")",
+   "out": "[('past', 1, 'singular', 'indicative', 'imperfective'), ('past', 3, 'singular', 'indicative', 'imperfective')]\n"
+  }
+ ],
+ "quickstart": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "text = \"Der Zug nach Bern fährt um 8.15 Uhr. Am Bahnhof wartet schon Dr. Meier! Kommt seine Schwester auch mit?\"",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(text)",
+   "out": ""
+  },
+  {
+   "in": "blob.sentences",
+   "out": "[Sentence(\"Der Zug nach Bern fährt um 8.15 Uhr.\"), Sentence(\"Am Bahnhof wartet schon Dr. Meier!\"), Sentence(\"Kommt seine Schwester auch mit?\")]\n"
+  },
+  {
+   "in": "len(blob.sentences)",
+   "out": "3\n"
+  },
+  {
+   "in": "for sentence in blob.sentences:\n    print(len(sentence.words), sentence)",
+   "out": "8 Der Zug nach Bern fährt um 8.15 Uhr.\n6 Am Bahnhof wartet schon Dr. Meier!\n5 Kommt seine Schwester auch mit?\n"
+  },
+  {
+   "in": "blob.words",
+   "out": "WordList(['Der', 'Zug', 'nach', 'Bern', 'fährt', 'um', '8.15', 'Uhr', 'Am', 'Bahnhof', 'wartet', 'schon', 'Dr', 'Meier', 'Kommt', 'seine', 'Schwester', 'auch', 'mit'])\n"
+  },
+  {
+   "in": "blob.tokens",
+   "out": "WordList(['Der', 'Zug', 'nach', 'Bern', 'fährt', 'um', '8.15', 'Uhr', '.', 'Am', 'Bahnhof', 'wartet', 'schon', 'Dr.', 'Meier', '!', 'Kommt', 'seine', 'Schwester', 'auch', 'mit', '?'])\n"
+  },
+  {
+   "in": "blob.words.count(\"der\")",
+   "out": "1\n"
+  },
+  {
+   "in": "blob.tags",
+   "out": "[('Der', 'DT'), ('Zug', 'NN'), ('nach', 'IN'), ('Bern', 'NNP'), ('fährt', 'VB'), ('um', 'IN'), ('8.15', 'CD'), ('Uhr', 'NN'), ('Am', 'IN'), ('Bahnhof', 'NN'), ('wartet', 'VB'), ('schon', 'RB'), ('Dr.', 'NN'), ('Meier', 'NN'), ('Kommt', 'VB'), ('seine', 'PRP$'), ('Schwester', 'NN'), ('auch', 'RB'), ('mit', 'IN')]\n"
+  },
+  {
+   "in": "[word for word, tag in blob.tags if tag == \"NN\"]",
+   "out": "['Zug', 'Uhr', 'Bahnhof', 'Dr.', 'Meier', 'Schwester']\n"
+  },
+  {
+   "in": "blob.noun_phrases",
+   "out": "WordList(['8.15 Uhr', 'Dr. Meier', 'seine Schwester'])\n"
+  },
+  {
+   "in": "blob.words.lemmatize()",
+   "out": "WordList(['der', 'Zug', 'nach', 'Bern', 'fahren', 'um', '8.15', 'Uhr', 'Am', 'Bahnhof', 'warten', 'schon', 'Dr', 'Meier', 'Kommt', 'seine', 'Schwester', 'auch', 'mit'])\n"
+  },
+  {
+   "in": "TextBlobDE(\"Das Essen war wirklich gut.\").sentiment",
+   "out": "Sentiment(polarity=1.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "TextBlobDE(\"Der Film war langweilig und viel zu lang.\").sentiment",
+   "out": "Sentiment(polarity=-1.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "TextBlobDE(\"Der Zug fährt um acht Uhr.\").sentiment",
+   "out": "Sentiment(polarity=0.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "review = TextBlobDE(\"Das Hotel war schön. Das Frühstück war schlecht.\")",
+   "out": ""
+  },
+  {
+   "in": "for sentence in review.sentences:\n    print(sentence.sentiment.polarity, sentence)",
+   "out": "1.0 Das Hotel war schön.\n-1.0 Das Frühstück war schlecht.\n"
+  },
+  {
+   "in": "review.sentiment",
+   "out": "Sentiment(polarity=0.0, subjectivity=0.0)\n"
+  }
+ ],
+ "sentences-abbreviations": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.tokenizers import NLTKPunktTokenizer",
+   "out": ""
+  },
+  {
+   "in": "text = \"Siehe Abschn. 3 der lfd. Ausgabe.\"",
+   "out": ""
+  },
+  {
+   "in": "len(TextBlobDE(text).sentences)",
+   "out": "2\n"
+  },
+  {
+   "in": "tokenizer = NLTKPunktTokenizer(abbreviations=[\"Abschn.\", \"lfd.\"])",
+   "out": ""
+  },
+  {
+   "in": "len(TextBlobDE(text, tokenizer=tokenizer).sentences)",
+   "out": "1\n"
+  }
+ ],
+ "sentences-limits": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "TextBlobDE(\"Er kauft Brot, Käse usw. Dann geht er nach Hause.\").raw_sentences",
+   "out": "['Er kauft Brot, Käse usw.', 'Dann geht er nach Hause.']\n"
+  },
+  {
+   "in": "TextBlobDE(\"Er kauft Brot, Käse usw. Peter wartet draussen.\").raw_sentences",
+   "out": "['Er kauft Brot, Käse usw. Peter wartet draussen.']\n"
+  },
+  {
+   "in": "TextBlobDE(\"Das ist toll Ich komme morgen\").raw_sentences",
+   "out": "['Das ist toll Ich komme morgen']\n"
+  }
+ ],
+ "sentences-newlines": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.tokenizers import NLTKPunktTokenizer",
+   "out": ""
+  },
+  {
+   "in": "text = \"Ein Tag am See\\nAm Morgen war das Wasser noch kalt.\\nWir schwammen trotzdem.\"",
+   "out": ""
+  },
+  {
+   "in": "TextBlobDE(text).raw_sentences",
+   "out": "['Ein Tag am See\\nAm Morgen war das Wasser noch kalt.', 'Wir schwammen trotzdem.']\n"
+  },
+  {
+   "in": "TextBlobDE(text, tokenizer=NLTKPunktTokenizer(newlines=\"break\")).raw_sentences",
+   "out": "['Ein Tag am See', 'Am Morgen war das Wasser noch kalt.', 'Wir schwammen trotzdem.']\n"
+  },
+  {
+   "in": "TextBlobDE(text, tokenizer=NLTKPunktTokenizer(newlines=\"auto\")).raw_sentences",
+   "out": "['Ein Tag am See', 'Am Morgen war das Wasser noch kalt.', 'Wir schwammen trotzdem.']\n"
+  }
+ ],
+ "sentences-pattern": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.tokenizers import PatternTokenizer",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\"Heute ist der 3. Mai. Es regnet.\", tokenizer=PatternTokenizer())",
+   "out": ""
+  },
+  {
+   "in": "blob.raw_sentences",
+   "out": "['Heute ist der 3. Mai .', 'Es regnet .']\n"
+  },
+  {
+   "in": "blob.tokens",
+   "out": "WordList(['Heute', 'ist', 'der', '3.', 'Mai', '.', 'Es', 'regnet', '.'])\n"
+  }
+ ],
+ "sentences-positions": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\"Es regnet. Wir bleiben zu Hause!\")",
+   "out": ""
+  },
+  {
+   "in": "second = blob.sentences[1]",
+   "out": ""
+  },
+  {
+   "in": "second.start, second.end",
+   "out": "(11, 32)\n"
+  },
+  {
+   "in": "blob.raw[second.start:second.end]",
+   "out": "'Wir bleiben zu Hause!'\n"
+  },
+  {
+   "in": "blob.raw_sentences",
+   "out": "['Es regnet.', 'Wir bleiben zu Hause!']\n"
+  }
+ ],
+ "sentences-rules": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "text = \"Am 3. Mai kam Dr. Meier um ca. 8.30 Uhr an. «Wo bist du?», fragte er. Sie antwortete nicht ... Dann ging er z. B. ins Kino.\"",
+   "out": ""
+  },
+  {
+   "in": "for sentence in TextBlobDE(text).sentences:\n    print(sentence)",
+   "out": "Am 3. Mai kam Dr. Meier um ca. 8.30 Uhr an.\n«Wo bist du?», fragte er.\nSie antwortete nicht ...\nDann ging er z. B. ins Kino.\n"
+  }
+ ],
+ "sentiment-blobber": [
+  {
+   "in": "from textblob_de import BlobberDE, LexiconAnalyzer",
+   "out": ""
+  },
+  {
+   "in": "blobber = BlobberDE(analyzer=LexiconAnalyzer())",
+   "out": ""
+  },
+  {
+   "in": "reviews = [\"Sehr freundliches Personal!\", \"Das Essen war kalt und teuer.\", \"Das Hotel liegt am Bahnhof.\"]",
+   "out": ""
+  },
+  {
+   "in": "for review in reviews:\n    print(blobber(review).polarity, review)",
+   "out": "1.0 Sehr freundliches Personal!\n-1.0 Das Essen war kalt und teuer.\n0.0 Das Hotel liegt am Bahnhof.\n"
+  }
+ ],
+ "sentiment-default": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\"Das Hotel war schön. Das Frühstück war schlecht. Die Lage ist zentral.\")",
+   "out": ""
+  },
+  {
+   "in": "for sentence in blob.sentences:\n    print(sentence.sentiment.polarity, sentence)",
+   "out": "1.0 Das Hotel war schön.\n-1.0 Das Frühstück war schlecht.\n0.0 Die Lage ist zentral.\n"
+  },
+  {
+   "in": "blob.sentiment",
+   "out": "Sentiment(polarity=0.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "blob.polarity",
+   "out": "0.0\n"
+  }
+ ],
+ "sentiment-lexicon": [
+  {
+   "in": "from textblob_de import LexiconAnalyzer, TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "analyzer = LexiconAnalyzer()",
+   "out": ""
+  },
+  {
+   "in": "analyzer.analyze(\"Das war ein schöner Abend :-)\")",
+   "out": "Sentiment(polarity=1.0, subjectivity=0.5)\n"
+  },
+  {
+   "in": "analyzer.analyze(\"Das Essen war nicht gut.\")",
+   "out": "Sentiment(polarity=-1.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "analyzer.analyze(\"Kein Problem, alles gut!\", keep_assessments=True).assessments",
+   "out": "[(['Kein', 'Problem'], 1.0, 0.0, None), (['gut'], 1.0, 0.0, None)]\n"
+  },
+  {
+   "in": "TextBlobDE(\"Die Erfolge freuen uns sehr.\", analyzer=analyzer).sentiment",
+   "out": "Sentiment(polarity=1.0, subjectivity=0.0)\n"
+  }
+ ],
+ "sentiment-limits": [
+  {
+   "in": "from textblob_de import LexiconAnalyzer, TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "TextBlobDE(\"Na toll, schon wieder Regen.\").sentiment",
+   "out": "Sentiment(polarity=1.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "TextBlobDE(\"Das ist der Hammer!\").sentiment",
+   "out": "Sentiment(polarity=0.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "TextBlobDE(\"Das Zimmer war schmutzig.\").sentiment",
+   "out": "Sentiment(polarity=0.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "LexiconAnalyzer().analyze(\"Ich mag das nicht.\")",
+   "out": "Sentiment(polarity=1.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "TextBlobDE(\"Das Essen war wirklich gut.\").sentiment.subjectivity",
+   "out": "0.0\n"
+  },
+  {
+   "in": "TextBlobDE(\"Das ist gut.\").sentiment_assessments",
+   "out": "Traceback (most recent call last):\n  ...\nNotImplementedError\n"
+  }
+ ],
+ "sentiment-threshold": [
+  {
+   "in": "from textblob_de import LexiconAnalyzer",
+   "out": ""
+  },
+  {
+   "in": "LexiconAnalyzer().assessments(\"Die Aufgabe ist einfach.\")",
+   "out": "[(['einfach'], 0.7, 0.0, None)]\n"
+  },
+  {
+   "in": "LexiconAnalyzer().analyze(\"Die Aufgabe ist einfach.\")",
+   "out": "Sentiment(polarity=0.0, subjectivity=0.0)\n"
+  },
+  {
+   "in": "LexiconAnalyzer(threshold=0.0).analyze(\"Die Aufgabe ist einfach.\")",
+   "out": "Sentiment(polarity=0.7, subjectivity=0.0)\n"
+  },
+  {
+   "in": "LexiconAnalyzer().analyze(\"Die Aufgabe ist einfach und schnell gelöst.\")",
+   "out": "Sentiment(polarity=1.0, subjectivity=0.0)\n"
+  }
+ ],
+ "start": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\"Heute ist ein schöner Tag. Wir gehen in den Zoo und essen ein Eis.\")",
+   "out": ""
+  },
+  {
+   "in": "blob.sentences",
+   "out": "[Sentence(\"Heute ist ein schöner Tag.\"), Sentence(\"Wir gehen in den Zoo und essen ein Eis.\")]\n"
+  },
+  {
+   "in": "blob.words",
+   "out": "WordList(['Heute', 'ist', 'ein', 'schöner', 'Tag', 'Wir', 'gehen', 'in', 'den', 'Zoo', 'und', 'essen', 'ein', 'Eis'])\n"
+  },
+  {
+   "in": "blob.tags",
+   "out": "[('Heute', 'RB'), ('ist', 'VB'), ('ein', 'DT'), ('schöner', 'JJ'), ('Tag', 'NN'), ('Wir', 'PRP'), ('gehen', 'VB'), ('in', 'IN'), ('den', 'DT'), ('Zoo', 'NN'), ('und', 'CC'), ('essen', 'VB'), ('ein', 'DT'), ('Eis', 'NN')]\n"
+  },
+  {
+   "in": "blob.noun_phrases",
+   "out": "WordList(['schöner Tag', 'den Zoo'])\n"
+  },
+  {
+   "in": "blob.sentiment",
+   "out": "Sentiment(polarity=0.5, subjectivity=0.0)\n"
+  }
+ ],
+ "tagging-lemmas": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.lemmatizers import PatternParserLemmatizer",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\"Die Kinder spielten im Garten und lachten laut.\")",
+   "out": ""
+  },
+  {
+   "in": "blob.words.lemmatize()",
+   "out": "WordList(['die', 'Kinder', 'spielen', 'im', 'Garten', 'und', 'lachen', 'laut'])\n"
+  },
+  {
+   "in": "PatternParserLemmatizer().lemmatize(\"Die Kinder spielten im Garten und lachten laut.\")",
+   "out": "[('die', 'DT'), ('Kinder', 'NN'), ('spielen', 'VB'), ('im', 'IN'), ('Garten', 'NN'), ('und', 'CC'), ('lachen', 'VB'), ('laut', 'JJ')]\n"
+  }
+ ],
+ "tagging-limits": [
+  {
+   "in": "from textblob_de import TextBlobDE, Word",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.parsers import PatternParser",
+   "out": ""
+  },
+  {
+   "in": "TextBlobDE(\"Anna hat gestern ein spannendes Buch gelesen.\").tags",
+   "out": "[('Anna', 'NNP'), ('hat', 'VB'), ('gestern', 'RB'), ('ein', 'DT'), ('spannendes', 'NN'), ('Buch', 'NN'), ('gelesen', 'VBN')]\n"
+  },
+  {
+   "in": "TextBlobDE(\"Die Katzen schlafen auf den Dächern.\").words.lemmatize()",
+   "out": "WordList(['die', 'Katze', 'schlafen', 'auf', 'den', 'Dächern'])\n"
+  },
+  {
+   "in": "Word(\"Buch\").pluralize()",
+   "out": "'Büche'\n"
+  },
+  {
+   "in": "TextBlobDE(\"Er hat Hunger.\", parser=PatternParser(lemmata=True)).parse()",
+   "out": "'Er/PRP/B-NP/O/er hat/VB/B-VP/O/haben Hunger/NN/B-NP/O/hunger ././O/O/.'\n"
+  },
+  {
+   "in": "TextBlobDE(\"Er hat Hunger.\", parser=PatternParser(lemmata=True, tagset=\"stts\")).parse()",
+   "out": "'Er/PPER/O/O/er hat/VAFIN/B-PP/B-PNP/hat Hunger/NN/B-NP/I-PNP/hunger ./S/O/O/.'\n"
+  }
+ ],
+ "tagging-parse": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.parsers import PatternParser",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\"Die kleine Katze schläft auf dem warmen Dach.\")",
+   "out": ""
+  },
+  {
+   "in": "blob.parse()",
+   "out": "'Die/DT/B-NP/O kleine/JJ/I-NP/O Katze/NN/I-NP/O schläft/VB/B-VP/O auf/IN/B-PP/B-PNP dem/DT/B-NP/I-PNP warmen/JJ/I-NP/I-PNP Dach/NN/I-NP/I-PNP ././O/O'\n"
+  },
+  {
+   "in": "blob = TextBlobDE(\"Die kleine Katze schläft.\", parser=PatternParser(pprint=True, lemmata=True))",
+   "out": ""
+  },
+  {
+   "in": "blob.parse()",
+   "out": "          WORD   TAG    CHUNK   ROLE   ID     PNP    LEMMA      \n                                                                \n           Die   DT     NP      -      -      -      die        \n        kleine   JJ     NP ^    -      -      -      klein      \n         Katze   NN     NP ^    -      -      -      katze      \n       schläft   VB     VP      -      -      -      schlafen   \n             .   .      -       -      -      -      .          \n"
+  }
+ ],
+ "tagging-tags": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "blob = TextBlobDE(\"Die kleine Katze schläft auf dem warmen Dach.\")",
+   "out": ""
+  },
+  {
+   "in": "blob.tags",
+   "out": "[('Die', 'DT'), ('kleine', 'JJ'), ('Katze', 'NN'), ('schläft', 'VB'), ('auf', 'IN'), ('dem', 'DT'), ('warmen', 'JJ'), ('Dach', 'NN')]\n"
+  },
+  {
+   "in": "[word for word, tag in blob.tags if tag == \"JJ\"]",
+   "out": "['kleine', 'warmen']\n"
+  }
+ ],
+ "tagging-tagsets": [
+  {
+   "in": "from textblob_de import TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "from textblob_de.taggers import PatternTagger",
+   "out": ""
+  },
+  {
+   "in": "text = \"Die kleine Katze schläft auf dem warmen Dach.\"",
+   "out": ""
+  },
+  {
+   "in": "TextBlobDE(text, pos_tagger=PatternTagger(tagset=\"stts\")).tags",
+   "out": "[('Die', 'ARTDEF'), ('kleine', 'ADJA'), ('Katze', 'NN'), ('schläft', 'VVFIN'), ('auf', 'APPR'), ('dem', 'ARTDEF'), ('warmen', 'ADJA'), ('Dach', 'NN'), ('.', 'S')]\n"
+  },
+  {
+   "in": "TextBlobDE(text, pos_tagger=PatternTagger(include_punc=True)).tags[-2:]",
+   "out": "[('Dach', 'NN'), ('.', '.')]\n"
+  }
+ ],
+ "tagging-words": [
+  {
+   "in": "from textblob_de import Word",
+   "out": ""
+  },
+  {
+   "in": "Word(\"Häuser\").singularize()",
+   "out": "'Haus'\n"
+  },
+  {
+   "in": "Word(\"Katze\").pluralize()",
+   "out": "'Katzen'\n"
+  }
+ ]
+}

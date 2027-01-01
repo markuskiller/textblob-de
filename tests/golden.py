@@ -171,6 +171,7 @@ def read_texts():
 def analyse(text):
     """Return everything the golden file records for one text."""
     from textblob_de import (
+        LexiconAnalyzer,
         PatternParser,
         PatternTagger,
         PatternTokenizer,
@@ -190,6 +191,8 @@ def analyse(text):
         "parse": str(blob.parse()),
         "sentiment": list(blob.sentiment),
         "sentence_sentiments": [list(s.sentiment) for s in blob.sentences],
+        "lexicon_sentiment": list(LexiconAnalyzer().analyze(text)),
+        "lexicon_assessments": LexiconAnalyzer().assessments(text),
         "pattern_sentences": [str(s) for s in pattern_blob.sentences],
         "pattern_tokens": [str(t) for t in pattern_blob.tokens],
         "tags_stts": [

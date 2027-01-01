@@ -1,0 +1,11 @@
+{#- The switch between the two editions. The German edition lies in the
+    folder "de" of the English one (docs/build.py), with the same page names. -#}
+<nav class="handbook-languages" aria-label="{{ 'Sprache' if language == 'de' else 'Language' }}">
+  {%- if language == "de" %}
+  <a href="{{ pathto('../' ~ pagename ~ '.html', 1) }}" lang="en" hreflang="en" title="English">EN</a>
+  <a href="{{ pathto(pagename) }}" lang="de" hreflang="de" title="Deutsch" aria-current="true">DE</a>
+  {%- else %}
+  <a href="{{ pathto(pagename) }}" lang="en" hreflang="en" title="English" aria-current="true">EN</a>
+  <a href="{{ pathto('de/' ~ pagename ~ '.html', 1) }}" lang="de" hreflang="de" title="Deutsch">DE</a>
+  {%- endif %}
+</nav>

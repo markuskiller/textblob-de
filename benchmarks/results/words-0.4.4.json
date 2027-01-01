@@ -1,0 +1,65 @@
+{
+ "version": "0.4.4",
+ "tokenizers": {
+  "NLTKPunktTokenizer": {
+   "GSD": {
+    "tokens": 16225,
+    "f1": 0.9778,
+    "extra": 182,
+    "missed": 530,
+    "tokens_per_second": 230138
+   },
+   "HDT": {
+    "tokens": 37354,
+    "f1": 0.9929,
+    "extra": 122,
+    "missed": 410,
+    "tokens_per_second": 278065
+   },
+   "PUD": {
+    "tokens": 21001,
+    "f1": 0.9693,
+    "extra": 377,
+    "missed": 895,
+    "tokens_per_second": 249388
+   },
+   "LIT": {
+    "tokens": 40340,
+    "f1": 0.9959,
+    "extra": 131,
+    "missed": 198,
+    "tokens_per_second": 250437
+   }
+  },
+  "PatternTokenizer": {
+   "GSD": {
+    "tokens": 16225,
+    "f1": 0.9521,
+    "extra": 810,
+    "missed": 747,
+    "tokens_per_second": 339508
+   },
+   "HDT": {
+    "tokens": 37354,
+    "f1": 0.9943,
+    "extra": 285,
+    "missed": 143,
+    "tokens_per_second": 332229
+   },
+   "PUD": {
+    "tokens": 21001,
+    "f1": 0.9764,
+    "extra": 290,
+    "missed": 692,
+    "tokens_per_second": 360732
+   },
+   "LIT": {
+    "tokens": 40340,
+    "f1": 0.9957,
+    "extra": 135,
+    "missed": 210,
+    "tokens_per_second": 380436
+   }
+  }
+ }
+}

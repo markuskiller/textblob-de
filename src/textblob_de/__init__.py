@@ -14,13 +14,14 @@ from importlib import import_module
 # this module needs. Type checkers treat a variable of this name as true.
 TYPE_CHECKING = False
 
-__version__ = "0.5.0a1"
+__version__ = "0.5.0rc1"
 
 __author__ = "Markus Killer"
 __license__ = "MIT"
 
 __all__ = [
     "BlobberDE",
+    "LexiconAnalyzer",
     "NLTKPunktTokenizer",
     "PatternAnalyzer",
     "PatternParser",
@@ -44,6 +45,7 @@ _EXPORTS = {
     "PatternParserLemmatizer": "textblob_de.lemmatizers",
     "PatternParserNPExtractor": "textblob_de.np_extractors",
     "PatternParser": "textblob_de.parsers",
+    "LexiconAnalyzer": "textblob_de.sentiments",
     "PatternAnalyzer": "textblob_de.sentiments",
     "PatternTagger": "textblob_de.taggers",
     "NLTKPunktTokenizer": "textblob_de.tokenizers",
@@ -57,6 +59,7 @@ _SUBMODULES = frozenset(
         "classifiers",
         "ext",
         "lemmatizers",
+        "lexicon_sentiment",
         "np_extractors",
         "packages",
         "parsers",
@@ -84,7 +87,7 @@ if TYPE_CHECKING or sys.version_info >= (3, 15):
     from textblob_de.lemmatizers import PatternParserLemmatizer
     from textblob_de.np_extractors import PatternParserNPExtractor
     from textblob_de.parsers import PatternParser
-    from textblob_de.sentiments import PatternAnalyzer
+    from textblob_de.sentiments import LexiconAnalyzer, PatternAnalyzer
     from textblob_de.taggers import PatternTagger
     from textblob_de.tokenizers import NLTKPunktTokenizer, PatternTokenizer
 
@@ -93,12 +96,18 @@ if not TYPE_CHECKING:
 
     def __getattr__(name: str) -> object:
         """Import a public class or a submodule when it is first asked for."""
-        if name in _EXPORTS:
-            value = getattr(import_module(_EXPORTS[name]), name)
-        elif name in _SUBMODULES:
-            value = import_module(f"{__name__}.{name}")
-        else:
+        if name not in _EXPORTS and name not in _SUBMODULES:
             raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+        module = _EXPORTS.get(name, f"{__name__}.{name}")
+        try:
+            value = import_module(module)
+        except AttributeError as error:
+            # Python reports an AttributeError from this function as "cannot
+            # import name 'TextBlobDE'" and drops the reason. The reason is an
+            # error inside the imported module or one of its dependencies.
+            raise ImportError(f"cannot import {module}: {error}", name=module) from error
+        if name in _EXPORTS:
+            value = getattr(value, name)
         globals()[name] = value
         return value
 

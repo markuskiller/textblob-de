@@ -47,7 +47,9 @@ A release is published by the workflow `.github/workflows/publish.yml` when a Gi
 
 ### Steps
 
-1. Set the pre-release version (e.g. `0.4.5rc1`) in `src/textblob_de/__init__.py` and add the section for `0.4.5` to `CHANGELOG.md`. Merge the changes into `dev` by pull request. `README.md` is the description on PyPI.
+1. Set the pre-release version (e.g. `0.4.5rc1`) in `src/textblob_de/__init__.py` and add the section for `0.4.5` to `CHANGELOG.md`. Merge the changes into `dev` by pull request. `README.md` is the description on PyPI; its examples are recordings (`uv run python tools/record_casts.py --readme` writes their output).
+
+   In the same pull request, run `uv run python tools/update_year.py`. It sets the last year of the copyright line in `LICENSE` to the current year (in most releases it changes nothing). The workflow refuses to publish a release whose `LICENSE` does not end in the year of publication.
 
 2. Create a pre-release on `dev`:
 

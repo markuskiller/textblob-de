@@ -9,6 +9,7 @@ The exit status is 1 if there is any finding. The checks run in the test suite
 
 import sys
 
+import code_lists
 import sentiment_lexicon
 import tagger_lexicon
 import tagger_rules
@@ -19,6 +20,7 @@ CHECKS = {
     tagger_lexicon.FILE: tagger_lexicon.check,
     tagger_rules.FILE: tagger_rules.check,
     verb_table.FILE: verb_table.check,
+    code_lists.FILE: code_lists.check,
 }
 
 

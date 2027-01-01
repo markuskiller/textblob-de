@@ -47,9 +47,19 @@ Issues = "https://github.com/markuskiller/textblob-de/issues"
 # Development dependencies (PEP 735). "uv sync" installs the "dev" group.
 [dependency-groups]
 test = ["pytest>=8"]
-docs = ["sphinx>=8", "sphinx-rtd-theme>=3", "myst-parser>=4"]
+# Pinned: the handbook is built with exactly these versions, here, in CI and on
+# Read the Docs (Python 3.13). Dependabot proposes newer ones.
+docs = [
+    "sphinx==9.2.0; python_version >= '3.13'",
+    "shibuya==2026.7.12; python_version >= '3.13'",
+    "myst-parser==5.2.1; python_version >= '3.13'",
+    # docs/build.py builds the wheel that the console of the handbook installs.
+    "hatchling==1.33.0; python_version >= '3.13'",
+]
 lint = ["ruff>=0.9", "mypy>=1.14"]
 build = ["build", "twine>=6.1", "packaging"]
+# Not part of "dev": the browsers are large. See tools/check_browser.py.
+browser = ["playwright>=1.55"]
 dev = [
     { include-group = "test" },
     { include-group = "docs" },
@@ -83,14 +93,19 @@ include = [
 minversion = "8.0"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
-markers = ["slow: tests that take longer (deselect with -m 'not slow')"]
+markers = [
+    "slow: tests that take longer (deselect with -m 'not slow')",
+    "subprocess: starts another Python process (skipped in a browser)",
+    "threads: starts threads (skipped in a browser)",
+]
 
 [tool.ruff]
 line-length = 99
 target-version = "py310" # oldest supported Python version
 # The bundled pattern code keeps its upstream style. It is checked for
-# syntax errors and syntax warnings only (see AGENTS.md).
-extend-exclude = ["src/textblob_de/ext"]
+# syntax errors and syntax warnings only (see AGENTS.md). The examples of the
+# handbook are sessions at the prompt, line by line, not modules.
+extend-exclude = ["src/textblob_de/ext", "docs/examples"]
 
 [tool.ruff.lint]
 # Pinned rule set: newer Ruff releases enable a larger default set.

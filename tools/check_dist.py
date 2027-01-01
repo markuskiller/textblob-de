@@ -30,6 +30,7 @@ WHEEL_PACKAGE_FILES = {
     "textblob_de/blob.py",
     "textblob_de/classifiers.py",
     "textblob_de/lemmatizers.py",
+    "textblob_de/lexicon_sentiment.py",
     "textblob_de/np_extractors.py",
     "textblob_de/packages.py",
     "textblob_de/parsers.py",
@@ -78,7 +79,12 @@ SDIST_REQUIRED = {
     "src/textblob_de/data/de-sentiment.xml",
     "tests/test_golden.py",
     "tests/data/golden.json",
-    "docs/src/conf.py",
+    "docs/conf.py",
+    "docs/build.py",
+    "docs/casts.json",
+    "docs/en/index.md",
+    "tools/record_casts.py",
+    "tools/check_handbook.py",
 }
 SDIST_FORBIDDEN_TOP = {"benchmarks", ".local", ".venv", "dist", ".github"}
 MAX_WHEEL_BYTES = 5 * 1024 * 1024

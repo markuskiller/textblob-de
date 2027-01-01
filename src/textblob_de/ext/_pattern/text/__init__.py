@@ -1063,6 +1063,9 @@ def find_tokens(string, punctuation=PUNCTUATION, abbreviations=ABBREVIATIONS, re
     # Byte strings are decoded first (they were text in Python 2).
     if isinstance(string, bytes):
         string = decode_string(string)
+    # A soft hyphen (U+00AD) marks a place where a word may be broken at the
+    # end of a line. It is not part of the word (textblob-de 0.5.0).
+    string = string.replace(u"\u00ad", u"")
     # Handle periods separately.
     punctuation = tuple(punctuation.replace(".", ""))
     # Handle replacements (contractions).

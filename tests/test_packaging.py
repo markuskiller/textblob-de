@@ -4,6 +4,8 @@ import re
 from importlib import metadata
 from pathlib import Path
 
+import pytest
+
 import textblob_de
 
 PACKAGE = Path(textblob_de.__file__).resolve().parent
@@ -71,6 +73,7 @@ def test_typed_marker_is_installed():
     assert (PACKAGE / "py.typed").is_file()
 
 
+@pytest.mark.subprocess
 def test_import_leaves_sys_path_and_top_level_modules_alone():
     import subprocess
     import sys

@@ -810,8 +810,8 @@ class BlobberDE:
 
         >>> from textblob_de import BlobberDE
         >>> from textblob_de.taggers import PatternTagger
-        >>> from textblob.tokenizers import PatternTokenizer
-        >>> tb = Blobber(pos_tagger=PatternTagger(), tokenizer=PatternTokenizer())
+        >>> from textblob_de.tokenizers import PatternTokenizer
+        >>> tb = BlobberDE(pos_tagger=PatternTagger(), tokenizer=PatternTokenizer())
         >>> blob1 = tb("Das ist ein Blob.")
         >>> blob2 = tb("Dieser Blob benutzt die selben Tagger und Tokenizer.")
         >>> blob1.pos_tagger is blob2.pos_tagger
