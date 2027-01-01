@@ -47,7 +47,13 @@ Issues = "https://github.com/markuskiller/textblob-de/issues"
 # Development dependencies (PEP 735). "uv sync" installs the "dev" group.
 [dependency-groups]
 test = ["pytest>=8"]
-docs = ["sphinx>=8", "sphinx-rtd-theme>=3", "myst-parser>=4"]
+# Pinned: the handbook is built with exactly these versions, here, in CI and on
+# Read the Docs (Python 3.13). Dependabot proposes newer ones.
+docs = [
+    "sphinx==9.2.0; python_version >= '3.13'",
+    "shibuya==2026.7.12; python_version >= '3.13'",
+    "myst-parser==5.2.1; python_version >= '3.13'",
+]
 lint = ["ruff>=0.9", "mypy>=1.14"]
 build = ["build", "twine>=6.1", "packaging"]
 # Not part of "dev": the browsers are large. See tools/check_browser.py.
