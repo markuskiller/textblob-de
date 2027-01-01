@@ -80,6 +80,8 @@ SDIST_REQUIRED = {
     "tests/test_golden.py",
     "tests/data/golden.json",
     "docs/src/conf.py",
+    "docs/casts.json",
+    "tools/record_casts.py",
 }
 SDIST_FORBIDDEN_TOP = {"benchmarks", ".local", ".venv", "dist", ".github"}
 MAX_WHEEL_BYTES = 5 * 1024 * 1024

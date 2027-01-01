@@ -95,8 +95,9 @@ markers = [
 line-length = 99
 target-version = "py310" # oldest supported Python version
 # The bundled pattern code keeps its upstream style. It is checked for
-# syntax errors and syntax warnings only (see AGENTS.md).
-extend-exclude = ["src/textblob_de/ext"]
+# syntax errors and syntax warnings only (see AGENTS.md). The examples of the
+# handbook are sessions at the prompt, line by line, not modules.
+extend-exclude = ["src/textblob_de/ext", "docs/examples"]
 
 [tool.ruff.lint]
 # Pinned rule set: newer Ruff releases enable a larger default set.

@@ -1,0 +1,124 @@
+/* textblob-de handbook: the recorded examples and the language switch. */
+
+.handbook-languages {
+  display: flex;
+  gap: 0.25rem;
+  margin-inline: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.handbook-languages a {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--sy-c-border);
+  border-radius: 0.375rem;
+  color: var(--sy-c-text);
+  text-decoration: none;
+}
+.handbook-languages a[aria-current] {
+  background: var(--accent-9);
+  border-color: var(--accent-9);
+  color: var(--accent-contrast);
+}
+.handbook-languages a:hover,
+.handbook-languages a:focus-visible {
+  border-color: var(--accent-9);
+}
+
+/* A recorded example. The whole transcript is text on the page; the buttons
+   are added by handbook.js. Dark in both colour modes, like a terminal. */
+.cast {
+  margin: 1.25rem 0;
+  border: 1px solid #30363d;
+  border-radius: 0.5rem;
+  background: #161b22;
+  color: #e6edf3;
+  overflow: hidden;
+}
+.cast-body {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--sy-f-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 32rem;
+  overflow-y: auto;
+}
+.cast-body:focus-visible {
+  outline: 2px solid #58a6ff;
+  outline-offset: -2px;
+}
+.cast-step[hidden],
+.cast-out[hidden] {
+  display: none;
+}
+.cast-prompt {
+  color: #8b949e;
+  user-select: none;
+}
+.cast-out {
+  color: #c9d1d9;
+}
+.cast-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  vertical-align: text-bottom;
+  background: #e6edf3;
+}
+.cast-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  border-top: 1px solid #30363d;
+  background: #0d1117;
+}
+.cast-controls button {
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid #484f58;
+  border-radius: 0.375rem;
+  background: #21262d;
+  color: #e6edf3;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.cast-controls button:hover:not(:disabled) {
+  border-color: #8b949e;
+}
+.cast-controls button:focus-visible {
+  outline: 2px solid #58a6ff;
+  outline-offset: 1px;
+}
+.cast-controls button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.cast-status {
+  margin-inline-start: auto;
+  color: #8b949e;
+  font-size: 0.75rem;
+}
+/* A reader who asked for less motion gets no typing animation: the example
+   can still be shown step by step. */
+@media (prefers-reduced-motion: reduce) {
+  .cast-controls .cast-play {
+    display: none;
+  }
+}
+@media print {
+  .cast-controls {
+    display: none;
+  }
+  .cast-body {
+    max-height: none;
+  }
+}
