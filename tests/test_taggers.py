@@ -23,16 +23,14 @@ class TestPatternTagger:
         tags = _tagger.tag(self.text)
         logging.debug(f"tags: {tags}")
         words = ["Das", "ist", "ein", "schönes", "Auto"]
-        for i, word_tag in enumerate(tags):
-            assert word_tag[0] == words[i]
+        assert [word for word, _ in tags] == words
 
     def test_tag_blob_defaults(self):
         blob = TextBlob(self.text)
         tags = blob.tags
         logging.debug(f"tags: {tags}")
         words = ["Das", "ist", "ein", "schönes", "Auto"]
-        for i, word_tag in enumerate(tags):
-            assert word_tag[0] == words[i]
+        assert [word for word, _ in tags] == words
         assert tags[-1][0] == "Auto"
 
     def test_tag_blob_nltk_tok_include_punc(self):
@@ -42,8 +40,7 @@ class TestPatternTagger:
         tags = blob.tags
         logging.debug(f"tags: {tags}")
         words = ["Das", "ist", "ein", "schönes", "Auto", "."]
-        for i, word_tag in enumerate(tags):
-            assert word_tag[0] == words[i]
+        assert [word for word, _ in tags] == words
         assert tags[-1][0] == "."
 
     def test_tag_pattern_defaults(self):
@@ -51,16 +48,14 @@ class TestPatternTagger:
         tags = _tagger.tag(self.text)
         logging.debug(f"tags: {tags}")
         words = ["Das", "ist", "ein", "schönes", "Auto"]
-        for i, word_tag in enumerate(tags):
-            assert word_tag[0] == words[i]
+        assert [word for word, _ in tags] == words
 
     def test_tag_blob_pattern_tok(self):
         blob = TextBlob(self.text, tokenizer=PatternTokenizer(), pos_tagger=PatternTagger())
         tags = blob.tags
         logging.debug(f"tags: {tags}")
         words = ["Das", "ist", "ein", "schönes", "Auto"]
-        for i, word_tag in enumerate(tags):
-            assert word_tag[0] == words[i]
+        assert [word for word, _ in tags] == words
 
     def test_tag_blob_pattern_tok_include_punc(self):
         blob = TextBlob(
@@ -69,8 +64,7 @@ class TestPatternTagger:
         tags = blob.tags
         logging.debug(f"tags: {tags}")
         words = ["Das", "ist", "ein", "schönes", "Auto", "."]
-        for i, word_tag in enumerate(tags):
-            assert word_tag[0] == words[i]
+        assert [word for word, _ in tags] == words
 
     def test_tag_blob_nltk_tok_include_punc_stts(self):
         blob = TextBlob(
@@ -82,7 +76,5 @@ class TestPatternTagger:
         logging.debug(f"tags: {tags}")
         words = ["Das", "ist", "ein", "schönes", "Auto", "."]
         stts_tags = ["PDS", "VVFIN", "ARTIND", "ADJA", "NN", "S"]
-        for i, word_tag in enumerate(tags):
-            assert word_tag[0] == words[i]
-            assert word_tag[1] == stts_tags[i]
+        assert tags == list(zip(words, stts_tags))
         assert tags[-1][0] == "."
