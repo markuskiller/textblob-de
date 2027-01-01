@@ -8,6 +8,8 @@
 # git-commit: 2014-05-10 (2f944cb)
 
 # Modified: 2015-05-02 Markus Killer <m.killer@langui.ch>
+# Modified: 2027-01-01 textblob-de 0.5.0: lazy containers load once, also with threads;
+#           Verbs keeps every line of its file (Verbs.rows)
 
 ####################################################################################################
 import os
@@ -16,6 +18,7 @@ import re
 import string
 import types
 import codecs
+import threading
 
 from xml.etree import cElementTree
 from itertools import chain
@@ -124,19 +127,45 @@ def pprint(string, token=[WORD, POS, CHUNK, PNP], column=4):
 # A lazy dictionary is empty until one of its methods is called.
 # This way many instances (e.g., lexicons) can be created without using memory until used.
 
+# textblob-de 0.5.0: load() runs once, under a lock. Upstream called it without one,
+# so that a second thread could use a half-filled container, and a load() that failed
+# half-way left a container that looked loaded. The lock is re-entrant, because load()
+# may use another lazy container or a lazy method of its own.
+_LOADING = threading.RLock()
+
 class lazydict(dict):
+
+    _loading = False # True while load() runs.
 
     def load(self):
         # Must be overridden in a subclass.
         # Must load data with dict.__setitem__(self, k, v) instead of lazydict[k] = v.
         pass
 
+    def _ensure(self):
+        """ If the dictionary is empty, calls lazydict.load(), once (see _LOADING).
+            Returns True if this call has loaded the data.
+        """
+        if dict.__len__(self) != 0 and not self._loading:
+            return False
+        with _LOADING:
+            if dict.__len__(self) != 0 or self._loading:
+                return False
+            self._loading = True
+            try:
+                self.load()
+            except BaseException:
+                dict.clear(self) # Empty again: the next call loads again.
+                raise
+            finally:
+                self._loading = False
+            return True
+
     def _lazy(self, method, *args):
         """ If the dictionary is empty, calls lazydict.load().
             Replaces lazydict.method() with dict.method() and calls it.
         """
-        if dict.__len__(self) == 0:
-            self.load()
+        if self._ensure():
             setattr(self, method, types.MethodType(getattr(dict, method), self))
         return getattr(dict, method)(self, *args)
 
@@ -171,17 +200,37 @@ class lazydict(dict):
 
 class lazylist(list):
 
+    _loading = False # True while load() runs.
+
     def load(self):
         # Must be overridden in a subclass.
         # Must load data with list.append(self, v) instead of lazylist.append(v).
         pass
 
+    def _ensure(self):
+        """ If the list is empty, calls lazylist.load(), once (see _LOADING).
+            Returns True if this call has loaded the data.
+        """
+        if list.__len__(self) != 0 and not self._loading:
+            return False
+        with _LOADING:
+            if list.__len__(self) != 0 or self._loading:
+                return False
+            self._loading = True
+            try:
+                self.load()
+            except BaseException:
+                del self[:] # Empty again: the next call loads again.
+                raise
+            finally:
+                self._loading = False
+            return True
+
     def _lazy(self, method, *args):
         """ If the list is empty, calls lazylist.load().
             Replaces lazylist.method() with list.method() and calls it.
         """
-        if list.__len__(self) == 0:
-            self.load()
+        if self._ensure():
             setattr(self, method, types.MethodType(getattr(list, method), self))
         return getattr(list, method)(self, *args)
 
@@ -1665,15 +1714,29 @@ class Verbs(lazydict):
         self._format   = dict((TENSES_ID[id], i) for i, id in enumerate(format))
         self._default  = default
         self._inverse  = {}
+        self._rows     = []
 
     def load(self):
         # have,,,has,,having,,,,,had,had,haven't,,,hasn't,,,,,,,hadn't,hadn't
         id = self._format[TENSES_ID[INFINITIVE]]
+        # textblob-de 0.5.0: the inverse table and the rows are built aside and
+        # published when they are complete.
+        inverse, rows = {}, []
         for v in _read(self._path):
             v = v.split(",")
             dict.__setitem__(self, v[id], v)
+            rows.append(v)
             for x in (x for x in v if x):
-                self._inverse[x] = v[id]
+                inverse[x] = v[id]
+        self._inverse, self._rows = inverse, rows
+
+    @property
+    def rows(self):
+        """ Yields every line of the file as a list of forms (textblob-de 0.5.0).
+            A file may have two lines for one infinitive; the dictionary keeps the last.
+        """
+        self._ensure()
+        return self._rows
 
     @property
     def path(self):
@@ -1687,16 +1750,14 @@ class Verbs(lazydict):
     def infinitives(self):
         """ Yields a dictionary of (infinitive, [inflections])-items.
         """
-        if dict.__len__(self) == 0:
-            self.load()
+        self._ensure()
         return self
 
     @property
     def inflections(self):
         """ Yields a dictionary of (inflected, infinitive)-items.
         """
-        if dict.__len__(self) == 0:
-            self.load()
+        self._ensure()
         return self._inverse
 
     @property
@@ -1713,8 +1774,7 @@ class Verbs(lazydict):
     def lemma(self, verb, parse=True):
         """ Returns the infinitive form of the given verb, or None.
         """
-        if dict.__len__(self) == 0:
-            self.load()
+        self._ensure()
         if verb.lower() in self._inverse:
             return self._inverse[verb.lower()]
         if verb in self._inverse:
@@ -1941,8 +2001,7 @@ class Sentiment(lazydict):
                 id = "a-" + id
             if pos == ADVERB:
                 id = "r-" + id
-        if dict.__len__(self) == 0:
-            self.load()
+        self._ensure()
         try:
             return tuple(self._synsets[id])[:2]
         except KeyError: # Some WordNet id's are not zero padded.

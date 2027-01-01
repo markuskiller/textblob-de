@@ -18,6 +18,7 @@ This module is internal. The public interface is
 """
 
 import re
+import threading
 from collections.abc import Iterable, Iterator
 from functools import lru_cache
 from pathlib import Path
@@ -146,13 +147,23 @@ def normalize_abbreviations(entries: Iterable[str] | str | None) -> frozenset[st
     return frozenset(found)
 
 
-@lru_cache(maxsize=1)
+# One thread at a time reads the file and builds a Punkt tokenizer: lru_cache
+# alone lets two threads that start together do the work twice.
+_LOCK = threading.RLock()
+_bundled_abbreviations: frozenset[str] | None = None
+
+
 def bundled_abbreviations() -> frozenset[str]:
-    """The abbreviations of ``data/de-abbreviations.txt``."""
-    lines = ABBREVIATIONS_FILE.read_text(encoding="utf-8").splitlines()
-    return normalize_abbreviations(
-        line for line in lines if line.strip() and not line.startswith("#")
-    )
+    """The abbreviations of ``data/de-abbreviations.txt``, read once per process."""
+    global _bundled_abbreviations
+    if _bundled_abbreviations is None:
+        with _LOCK:
+            if _bundled_abbreviations is None:
+                lines = ABBREVIATIONS_FILE.read_text(encoding="utf-8").splitlines()
+                _bundled_abbreviations = normalize_abbreviations(
+                    line for line in lines if line.strip() and not line.startswith("#")
+                )
+    return _bundled_abbreviations
 
 
 @lru_cache(maxsize=16)
@@ -285,7 +296,8 @@ class SentenceSplitter:
 
     def span_tokenize(self, text: str, realign_boundaries: bool = True) -> list[tuple[int, int]]:
         """Return the (start, end) positions of the sentences in the text."""
-        punkt = _punkt(self.abbreviations)
+        with _LOCK:
+            punkt = _punkt(self.abbreviations)
         spans: list[tuple[int, int]] = []
         for start, end in _paragraphs(text, self.newlines):
             part = text[start:end].rstrip()

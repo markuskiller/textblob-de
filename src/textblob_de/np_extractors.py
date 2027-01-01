@@ -4,8 +4,8 @@
 
 """
 
+import threading
 from collections import defaultdict
-from pathlib import Path
 from typing import Any
 
 from textblob.base import BaseNPExtractor
@@ -17,7 +17,8 @@ pattern_parse = pattern_de.parse
 Verbs = pattern_de.inflect.Verbs
 verbs = pattern_de.inflect.verbs
 
-_VERB_TABLE = Path(__file__).resolve().parent / "ext" / "_pattern" / "text" / "de" / "de-verbs.txt"
+_VERB_LEXICON: defaultdict[str, set[str]] | None = None
+_VERB_LEXICON_LOCK = threading.Lock()
 
 INSIGNIFICANT = [
     "der",
@@ -48,16 +49,20 @@ START_NEW_NP = ["der", "des", "und", "oder"]
 
 
 def _get_verb_lexicon() -> defaultdict[str, set[str]]:
-    verb_lexicon: defaultdict[str, set[str]] = defaultdict(set)
+    """Return the forms of all verbs, by the first letter of the infinitive.
 
-    with open(_VERB_TABLE, encoding="utf-8") as _vl:
-        for line in _vl:
-            verb_lexicon[line[0].lower()] = set(
-                list(verb_lexicon[line[0].lower()]) + line.strip().split(",")
-            )
-
-    setattr(_get_verb_lexicon, "cached", verb_lexicon)
-    return verb_lexicon
+    Built once per process from the rows of the verb table that the bundled
+    parser has loaded (``de-verbs.txt`` is not read a second time).
+    """
+    global _VERB_LEXICON
+    if _VERB_LEXICON is None:
+        with _VERB_LEXICON_LOCK:
+            if _VERB_LEXICON is None:
+                verb_lexicon: defaultdict[str, set[str]] = defaultdict(set)
+                for row in verbs.rows:
+                    verb_lexicon[row[0][0].lower()].update(row)
+                _VERB_LEXICON = verb_lexicon
+    return _VERB_LEXICON
 
 
 class PatternParserNPExtractor(BaseNPExtractor):
@@ -78,6 +83,9 @@ class PatternParserNPExtractor(BaseNPExtractor):
         self.tokenizer = tokenizer if tokenizer is not None else PatternTokenizer()
         # The verb table that the bundled parser has loaded already: a new
         # Verbs() would read the file again for every extractor, i.e. every blob.
+        # It is shared with the parser and all other extractors: to use other
+        # verbs in one extractor, assign a Verbs() of your own to this attribute
+        # instead of changing the table.
         self.verb_morphology = verbs
 
     def extract(self, text: str) -> list[str]:
@@ -182,11 +190,4 @@ class PatternParserNPExtractor(BaseNPExtractor):
                 return False
 
     def _is_in_verb_lexicon(self, word_form: str) -> bool:
-        try:
-            verb_lexicon = getattr(_get_verb_lexicon, "cached")
-        except AttributeError:
-            verb_lexicon = _get_verb_lexicon()
-        if word_form in verb_lexicon[word_form[0].lower()]:
-            return True
-        else:
-            return False
+        return word_form in _get_verb_lexicon().get(word_form[0].lower(), ())

@@ -51,6 +51,7 @@ _EXPORTS = {
 }
 _SUBMODULES = frozenset(
     {
+        "_sentences",
         "base",
         "blob",
         "classifiers",
