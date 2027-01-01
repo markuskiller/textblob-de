@@ -13,7 +13,9 @@
 ;;;     their first tag, which the contextual rules expect; the tagger returns VAFIN.
 ;;;   - The 1,858 entries with the tag VB, which is not an STTS tag, have STTS tags.
 ;;;   - 25 entries with a wrong part of speech were corrected (schönen, durchs, Alltag ...).
-;;;   - Added: the missing forms of the auxiliary and modal verbs, and 17,016 forms of
+;;;   - 45 entries in which "ue", "ae" or "oe" had wrongly been made an umlaut were
+;;;     corrected or, where the right form is listed, removed (Feür, Qülle, aktüll ...).
+;;;   - Added: the missing forms of the auxiliary and modal verbs, and 16,995 forms of
 ;;;     the verb table de-verbs.txt (bist, hast, gibst, nimmst, siehst ...).
 ;;;   The checks of tools/audit keep the file in this form. CHANGELOG.md has the details.
 ;;; 
@@ -677,7 +679,6 @@ Abenteuerin NN
 Abenteuerlichkeit NN 
 Abenteurer NN 
 Abenteurerin NN 
-Abenteür NN 
 Aber KON 
 Aberglaube NN 
 Aberglauben NN 
@@ -2209,7 +2210,6 @@ Augenbinde NN
 Augenblick NE 
 Augenbraue NN 
 Augenbrauen NN 
-Augenbraü NN 
 Augenfarbe NN 
 Augenheilkunde NN 
 Augenhöhle NN 
@@ -2259,7 +2259,6 @@ Ausbruch NN
 Ausbrüche NNS 
 Auschwitz NE 
 Ausdauer NN 
-Ausdaür NN 
 Ausdehnung NN 
 Ausdehnungen NNS 
 Ausdruck NN 
@@ -2501,7 +2500,6 @@ Azalee NN
 Azeton NN 
 Azetylcholin NN 
 Azubi NN 
-Aü NN 
 B NN 
 B-dur NN 
 BBW NE 
@@ -2786,7 +2784,6 @@ Bayerischen ADJA
 Bayern NE 
 Bayreuth NE 
 Bazillus NN 
-Baür NN 
 Beach-Volleyball NN 
 Beach-Volleyball-Felder NN 
 Beach-Volleyball-Feldern NN 
@@ -3249,7 +3246,6 @@ Bestellnummer NN
 Bestellung NN 
 Bestellungen NN 
 Besteuerung NN 
-Besteürung NN 
 Bestie NN 
 Bestimmung NN 
 Bestimmungen NN 
@@ -3452,7 +3448,6 @@ Bildersturm NN
 Bilderstürmer NN 
 Bilderstürmerei NN 
 Bildhauer NN 
-Bildhaür NN 
 Bildnis NN 
 Bildpunkt NN 
 Bildschirm NN 
@@ -3840,7 +3835,6 @@ Brausepulver NN
 Braut NN 
 Brautkleid NN 
 Bravour NN 
-Braürei NN 
 Break NN 
 Brecheisen NN 
 Brechnuss NN 
@@ -4149,7 +4143,6 @@ Bärtierchen NN
 Bäuerchen NN 
 Bäuerin NN 
 Bäume NNS 
-Bäürin NN 
 Béarn NE 
 Bö NN 
 Böhmen NE 
@@ -5314,7 +5307,6 @@ Dörfer NN
 Dübel NN 
 Düfte NNS 
 Düker NN 
-Düll NN 
 Düne NN 
 Dünengazelle NN 
 Düngemittel NN 
@@ -6056,7 +6048,7 @@ Erachten NN
 Erarbeitung NN 
 Erastes NN 
 Erbarmen NN 
-Erbaür NN 
+Erbauer NN 
 Erbe NN 
 Erben NNS 
 Erbfolge NN 
@@ -6914,9 +6906,6 @@ Feuerwerk NN
 Feuerwerkskörper NN 
 Feuerzeug NN 
 Feuilleton NN 
-Feür NN 
-Feürwehr NN 
-Feürwerk NN 
 Fiaker NN 
 Fiasko NN 
 Fibel NN 
@@ -10253,7 +10242,6 @@ Intellekt NN
 Intellektualismus NN 
 Intellektuelle NN 
 Intellektueller NN 
-Intellektülle NN 
 Intelligenz NN 
 Intelligenzen NNS 
 Intelligenzquotient NN 
@@ -11471,6 +11459,7 @@ Kochsalz NN
 Kochtopf NN 
 Kodierung NN 
 Koeffizient NN 
+Koexistenz NN 
 Koffein NN 
 Koffer NN 
 Kofferraum NN 
@@ -12338,7 +12327,6 @@ Körperteile NN
 Körperverletzung NN 
 Köstler NE 
 Köter NN 
-Köxistenz NN 
 Küche NN 
 Küchen NN 
 Küchenmaschine NN 
@@ -12594,7 +12582,6 @@ Lebensbedingung NN
 Lebensbedingungen NNS 
 Lebensbereichen NN 
 Lebensdauer NN 
-Lebensdaür NN 
 Lebenserwartung NN 
 Lebensfrage NN 
 Lebensfragen NNS 
@@ -13674,7 +13661,6 @@ Mayo NN
 Mayonnaise NN 
 Mazedonien NE 
 Mazedonisch NE 
-Maür NN 
 Mebibyte NN 
 Mechanik NN 
 Mechaniker NN 
@@ -14881,6 +14867,7 @@ Neudruck NN
 Neue ADJA 
 Neuenburg NE 
 Neuere ADJA 
+Neuerer NN 
 Neuerlass NN 
 Neuerscheinung NN 
 Neuerscheinungen NN 
@@ -14946,7 +14933,6 @@ Neuwahlen NNS
 Nevada NE 
 New FM 
 Newton NN 
-Neürer NN 
 Niacin NN 
 Niagarafälle NE 
 Nicaragua NE 
@@ -16274,6 +16260,7 @@ Podium NN
 Podiumsdiskussion NN 
 Poesie NN 
 Poet NN 
+Poetik NN 
 Pogrom NN 
 Pointe NN 
 Pokal NN 
@@ -16855,8 +16842,6 @@ Päderastie NN
 Pädophilie NN 
 Pässe NNS 
 Pääbo NE 
-Pösie NN 
-Pötik NN 
 Pünktlichkeit NN 
 Püree NN 
 Quacksalber NN 
@@ -16949,8 +16934,6 @@ Quotient NN
 Quäker NN 
 Quästor NN 
 Québec NE 
-Qücksilber NN 
-Qülle NN 
 R NN 
 R-Gespräch NN 
 R. NE 
@@ -18176,7 +18159,6 @@ Saxophon NN
 Saxophone NN 
 Saxophonist NN 
 Saxophonistin NN 
-Saürstoff NN 
 Scandium NN 
 Scanner NN 
 Schabe NN 
@@ -18293,7 +18275,6 @@ Schauspielerin NN
 Schauspielerinnen NNS 
 Schauspielhaus NN 
 Schauspielhäuser NNS 
-Schaür NN 
 Scheck NN 
 Scheckabschnitt NN 
 Schecke NNS 
@@ -19248,7 +19229,6 @@ Septillion CARD
 Septime NN 
 Septuaginta NE 
 Sequenz NN 
-Seqünz NN 
 Seraph NN 
 Seraphina NE 
 Seraphine NE 
@@ -20126,7 +20106,6 @@ Statue NN
 Status NN 
 Statut NN 
 Statuten NNS 
-Statü NN 
 Stau NN 
 Staub NN 
 Staube NNS 
@@ -20252,14 +20231,13 @@ Steuern NN
 Steueroase NN 
 Steuerparadies NN 
 Steuerrechnung NN 
+Steuerreform NN 
 Steuersünder NN 
 Steuerung NN 
 Steuerungsausschuss NN 
 Steuerungsänderungen NN 
 Steuerzahler NN 
 Stewardess NN 
-Steürreform NN 
-Steürzahler NN 
 Stich NN 
 Stiche NNS 
 Stichsäge NN 
@@ -21596,6 +21574,7 @@ Traubensaft NN
 Traubenzucker NN 
 Trauer NN 
 Trauerameisenwürger NN 
+Trauerfeier NN 
 Trauerschwan NN 
 Trauerweide NN 
 Traum NN 
@@ -21606,8 +21585,6 @@ Trauring NN
 Traute NE 
 Trauung NN 
 Trauungen NNS 
-Traür NN 
-Traürfeier NN 
 Trecker NN 
 Treff NN 
 Treffen NN 
@@ -21641,7 +21618,6 @@ Tretlager NN
 Tretmühle NN 
 Treue NN 
 Treuhänder NN 
-Treü NN 
 Triangel NN 
 Trias NN 
 Triathlon NN 
@@ -21950,7 +21926,7 @@ Umsatz NN
 Umsatzrückgang NN 
 Umsatzsteigerung NN 
 Umsatzsteigerungen NNS 
-Umsatzsteür NN 
+Umsatzsteuer NN 
 Umschalttaste NN 
 Umschlag NN 
 Umschläge NNS 
@@ -22017,7 +21993,6 @@ Ungarischlektorats NN
 Ungarn NE 
 Ungeduld NN 
 Ungeheuer NN 
-Ungeheür NN 
 Ungehorsam NN 
 Ungeist NN 
 Ungenauigkeit NN 
@@ -22703,7 +22678,7 @@ Verteidigungen NNS
 Verteidigungsminister NN 
 Verteilung NN 
 Verteilungstheorie NN 
-Verteürung NN 
+Verteuerung NN 
 Vertiefung NN 
 Vertiefungen NNS 
 Vertiefungsjahr NN 
@@ -24504,7 +24479,6 @@ Zusatzstudium NN
 Zusatzzahl NN 
 Zusatzzahlen NNS 
 Zuschauer NN 
-Zuschaür NN 
 Zuschlag NN 
 Zuschuss NN 
 Zuschüsse NNS 
@@ -25040,7 +25014,6 @@ aktuell ADJ
 aktuelle ADJA 
 aktuellen ADJA 
 aktuelles ADJA 
-aktüll ADJD 
 akustisch ADJ 
 akut ADJD 
 akuten ADJA 
@@ -26083,7 +26056,7 @@ banden VVFIN
 bandet VVFIN 
 bandst VVFIN 
 bang ADJ 
-bange VVFIN 
+bange ADJA 
 bangen VVINF 
 bangest VVFIN 
 banget VVFIN 
@@ -27585,18 +27558,16 @@ beordertest VVFIN
 beordertet VVFIN 
 bepissen VVINF 
 bequem ADJ 
+bequeme ADJA 
 bequemen VVINF 
-beqüm ADJD 
-beqüme VVFIN 
-beqümen VVINF 
-beqümest VVFIN 
-beqümet VVFIN 
-beqümst VVFIN 
-beqümt VVFIN 
-beqümte VVFIN 
-beqümten VVFIN 
-beqümtest VVFIN 
-beqümtet VVFIN 
+bequemest VVFIN 
+bequemet VVFIN 
+bequemst VVFIN 
+bequemt VVFIN 
+bequemte VVFIN 
+bequemten VVFIN 
+bequemtest VVFIN 
+bequemtet VVFIN 
 berate VVFIN 
 beraten VVPP VVINF
 beratend ADJD 
@@ -27725,6 +27696,7 @@ bergig ADJ
 bergt VVFIN 
 berichten VVINF 
 berichtest VVFIN 
+berichtet VVFIN 
 berichtete VVFIN 
 berichteten VVFIN 
 berichtetest VVFIN 
@@ -29121,7 +29093,7 @@ bleibet VVFIN
 bleibst VVFIN 
 bleibt VVFIN 
 bleich ADJD 
-bleiche VVFIN 
+bleiche ADJA 
 bleichen VVINF 
 bleichest VVFIN 
 bleichet VVFIN 
@@ -29360,7 +29332,6 @@ braven ADJA
 braver ADJA 
 braves ADJA 
 bravourös ADJ 
-braü VVIMP 
 breche VVFIN 
 brechen VVINF 
 brechest VVFIN 
@@ -29539,7 +29510,7 @@ bäte VVFIN
 bäten VVFIN 
 bätest VVFIN 
 bätet VVFIN 
-bäürlich ADJD 
+bäuerlich ADJD 
 böge VVFIN 
 bögen VVFIN 
 böget VVFIN 
@@ -30546,7 +30517,7 @@ egozentrisch ADJ
 eh ADV 
 ehe KON 
 ehelich ADJ 
-eheliche VVFIN 
+eheliche ADJA 
 ehelichen VVINF 
 ehelichest VVFIN 
 ehelichet VVFIN 
@@ -33429,7 +33400,7 @@ evangelischem ADJA
 evangelischen ADJA 
 evangelischer ADJA 
 evangelisches ADJA 
-eventüll ADJD 
+eventuell ADJD 
 evolutionistisch ADJ 
 evolutionär ADJ 
 ewig ADJD 
@@ -33662,8 +33633,8 @@ fauchten VVFIN
 fauchtest VVFIN 
 fauchtet VVFIN 
 faul ADJD 
-faule VVFIN 
-faulen VVINF 
+faule ADJA 
+faulen ADJA 
 faulenzen VVINF 
 faulest VVFIN 
 faulet VVFIN 
@@ -33863,8 +33834,8 @@ fett ADJ
 fettig ADJ 
 fettleibig ADJ 
 feucht ADJD 
-feuchte VVFIN 
-feuchten VVINF 
+feuchte ADJA 
+feuchten ADJA 
 feuchtest VVFIN 
 feuchtet VVFIN 
 feuchtete VVFIN 
@@ -35339,6 +35310,7 @@ geliebt VVPP
 geliefert VVPP 
 geliehen VVPP 
 gelieren VVINF 
+gelindert VVPP 
 gelingen VVINF 
 gelingende ADJA 
 gelingt VVFIN 
@@ -35537,10 +35509,10 @@ geprügelt VVPP
 gepumpt VVPP 
 gepunktet ADJ 
 geputzt VVPP 
+gequellt VVPP 
+gequetscht VVPP 
 gequollen VVPP 
 gequält VVPP 
-geqüllt VVPP 
-geqütscht VVPP 
 gerade ADV 
 geradeaus ADV 
 geradezu ADV 
@@ -36579,7 +36551,7 @@ gründeten VVFIN
 gründetest VVFIN 
 gründetet VVFIN 
 gründlich ADJD 
-grüne VVFIN 
+grüne ADJA 
 grünen VVINF 
 grünes ADJA 
 grünest VVFIN 
@@ -36701,6 +36673,7 @@ gütlich ADJ
 h) LINUM 
 h.c. ADJA 
 haarig ADJ 
+hab VAFIN 
 habe VAFIN 
 haben VAFIN VVFIN VAINF
 habest VAFIN 
@@ -37867,8 +37840,8 @@ integrierte VVFIN
 integrierten VVFIN 
 integriertest VVFIN 
 integriertet VVFIN 
+intellektuell ADJD 
 intellektuellen ADJA 
-intellektüll ADJD 
 intelligent ADJD 
 intelligente ADJA 
 intelligentem ADJA 
@@ -38062,7 +38035,6 @@ isomorph ADJ
 isotherm ADJ 
 isotrop ADJ 
 israelisch ADJ 
-isrälisch ADJD 
 iss VVIMP 
 isst VVFIN 
 ist VVFIN VAFIN
@@ -39427,7 +39399,7 @@ krocht VVFIN
 krumm ADJD 
 kryptisch ADJ 
 kräftig ADJD 
-kräftige VVFIN 
+kräftige ADJA 
 kräftigen ADJA VVINF
 kräftigest VVFIN 
 kräftiget VVFIN 
@@ -39496,15 +39468,15 @@ kundtat VVFIN
 kundtaten VVFIN 
 kundtatet VVFIN 
 kundtatst VVFIN 
+kundtuen VVFIN 
+kundtuest VVFIN 
+kundtuet VVFIN 
 kundtun VVINF 
 kundtust VVFIN 
 kundtäte VVFIN 
 kundtäten VVFIN 
 kundtätest VVFIN 
 kundtätet VVFIN 
-kundtün VVFIN 
-kundtüst VVFIN 
-kundtüt VVFIN 
 kupfern ADJ 
 kupieren VVINF 
 kurdisch ADJ 
@@ -41198,8 +41170,8 @@ mässen VVFIN
 mässest VVFIN 
 mässet VVFIN 
 mässig ADJD 
-mässige VVFIN 
-mässigen VVINF 
+mässige ADJA 
+mässigen ADJA 
 mässiges ADJA 
 mässigest VVFIN 
 mässiget VVFIN 
@@ -42944,8 +42916,25 @@ quasi ADV
 quasseln VVINF 
 quatschen VVINF 
 quellen VVINF 
+quellest VVFIN 
+quellet VVFIN 
+quellst VVFIN 
+quellt VVFIN 
+quellte VVFIN 
+quellten VVFIN 
+quelltest VVFIN 
+quelltet VVFIN 
 queren VVINF 
+quetsche VVFIN 
 quetschen VVINF 
+quetschest VVFIN 
+quetschet VVFIN 
+quetschst VVFIN 
+quetscht VVFIN 
+quetschte VVFIN 
+quetschten VVFIN 
+quetschtest VVFIN 
+quetschtet VVFIN 
 quietschen VVINF 
 quietschend ADJ 
 quietschfidel ADJ 
@@ -42982,25 +42971,6 @@ quölle VVFIN
 quöllen VVFIN 
 quöllest VVFIN 
 quöllt VVFIN 
-qüllen VVINF 
-qüllest VVFIN 
-qüllet VVFIN 
-qüllst VVFIN 
-qüllt VVFIN 
-qüllte VVFIN 
-qüllten VVFIN 
-qülltest VVFIN 
-qülltet VVFIN 
-qütsche VVFIN 
-qütschen VVINF 
-qütschest VVFIN 
-qütschet VVFIN 
-qütschst VVFIN 
-qütscht VVFIN 
-qütschte VVFIN 
-qütschten VVFIN 
-qütschtest VVFIN 
-qütschtet VVFIN 
 rabbinisch ADJ 
 rachsüchtig ADJ 
 radebrechen VVINF 
@@ -43178,8 +43148,8 @@ rauchtest VVFIN
 rauchtet VVFIN 
 raufen VVINF 
 rauh ADJD 
-rauhe VVFIN 
-rauhen VVINF 
+rauhe ADJA 
+rauhen ADJA 
 rauhest VVFIN 
 rauhet VVFIN 
 rauhn VVFIN 
@@ -44205,7 +44175,6 @@ sausten VVFIN
 saustest VVFIN 
 saustet VVFIN 
 sautieren VVINF 
-saür ADJD 
 scannen VVINF 
 schaben VVINF 
 schachern VVINF 
@@ -44872,7 +44841,7 @@ schneidet VVFIN
 schneidig ADJ 
 schneien VVINF 
 schnell ADJD 
-schnelle VVFIN 
+schnelle ADJA 
 schnellen VVINF 
 schneller ADJD 
 schnellest VVFIN 
@@ -46567,6 +46536,7 @@ stetiger ADJA
 stetiges ADJA 
 stets ADV 
 steuere VVFIN 
+steuerfrei ADJD 
 steuerlich ADJ 
 steuern VVINF 
 steuerst VVFIN 
@@ -46575,7 +46545,6 @@ steuerte VVFIN
 steuerten VVFIN 
 steuertest VVFIN 
 steuertet VVFIN 
-steürfrei ADJD 
 stibitzen VVINF 
 stichst VVFIN 
 sticht VVFIN 
@@ -46746,7 +46715,7 @@ strafen VVINF
 strafest VVFIN 
 strafet VVFIN 
 straff ADJD 
-straffe VVFIN 
+straffe ADJA 
 straffen VVINF 
 straffest VVFIN 
 straffet VVFIN 
@@ -47450,7 +47419,6 @@ tetragonal ADJ
 teuer ADJ 
 teuerste ADJA 
 teuflisch ADJ 
-teür ADJD 
 thailändisch ADJ 
 the FM 
 theatralisch ADJ 
@@ -47812,7 +47780,7 @@ trösteten VVFIN
 tröstetest VVFIN 
 tröstetet VVFIN 
 trüb ADJ 
-trübe VVFIN 
+trübe ADJA 
 trüben VVINF 
 trübest VVFIN 
 trübet VVFIN 
@@ -47842,6 +47810,10 @@ tschuwaschisch ADJ
 tschüs PTKANT 
 tschüss PTKANT 
 tu VVFIN 
+tue VVFIN 
+tuen VVFIN 
+tuest VVFIN 
+tuet VVFIN 
 tummeln VVINF 
 tummelst VVFIN 
 tummelt VVFIN 
@@ -47926,10 +47898,8 @@ tötete VVFIN
 töteten VVFIN 
 tötetest VVFIN 
 tötetet VVFIN 
-tü VVIMP 
 tüchtig ADJD 
 tüfteln VVINF 
-tün VVFIN 
 türkis ADJ 
 türkisch ADJD 
 türmen VVINF 
@@ -47941,8 +47911,6 @@ türmte VVFIN
 türmten VVFIN 
 türmtest VVFIN 
 türmtet VVFIN 
-tüst VVFIN 
-tüt VVFIN 
 u. APPR 
 udmurtisch ADJ 
 ueber ADV 
@@ -49409,7 +49377,7 @@ verdunkelten VVFIN
 verdunkeltest VVFIN 
 verdunkeltet VVFIN 
 verdächtig ADJD 
-verdächtige VVFIN 
+verdächtige ADJA 
 verdächtigen VVINF 
 verdächtigest VVFIN 
 verdächtiget VVFIN 
@@ -50845,6 +50813,7 @@ versagen VVINF
 versagest VVFIN 
 versaget VVFIN 
 versagst VVFIN 
+versagt VVFIN 
 versagte VVFIN 
 versagten VVFIN 
 versagtest VVFIN 
@@ -53136,8 +53105,8 @@ will VMFIN
 willen APZR 
 willens ADJ 
 willig ADJD 
-willige VVFIN 
-willigen VVINF 
+willige ADJA 
+willigen ADJA 
 willigest VVFIN 
 williget VVFIN 
 willigst VVFIN 
@@ -54945,17 +54914,16 @@ zürnen VVINF
 überprüften VVFIN 
 überprüftest VVFIN 
 überprüftet VVFIN 
+überquere VVFIN 
 überqueren VVINF 
-überqüre VVFIN 
-überqüren VVINF 
-überqürest VVFIN 
-überqüret VVFIN 
-überqürst VVFIN 
-überqürt VVFIN 
-überqürte VVFIN 
-überqürten VVFIN 
-überqürtest VVFIN 
-überqürtet VVFIN 
+überquerest VVFIN 
+überqueret VVFIN 
+überquerst VVFIN 
+überquert VVFIN 
+überquerte VVFIN 
+überquerten VVFIN 
+überquertest VVFIN 
+überquertet VVFIN 
 überrage VVFIN 
 überragen VVINF 
 überragest VVFIN 
@@ -55050,6 +55018,7 @@ zürnen VVINF
 überschatte VVFIN 
 überschatten VVINF 
 überschattest VVFIN 
+überschattet VVFIN 
 überschattete VVFIN 
 überschatteten VVFIN 
 überschattetest VVFIN 
