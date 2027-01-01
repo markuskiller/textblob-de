@@ -9,7 +9,7 @@ changes made for 0.5.0 are listed in the pull request that made them.
 from collections import Counter
 from pathlib import Path
 
-from common import Findings, package_directory
+from common import Findings, damaged_umlaut, package_directory
 
 FILE = "ext/_pattern/text/de/de-lexicon.txt"
 VERBS = "ext/_pattern/text/de/de-verbs.txt"
@@ -32,6 +32,38 @@ LOWER_CASE_NOUNS_ACCEPTED = {
 
 # The present participle is an adjective in STTS and is not listed as a verb form.
 PRESENT_PARTICIPLE = 6
+
+# Forms of the verb table that the lexicon does not list: the same word with a capital
+# letter is an entry of the lexicon (nearly always a noun: ass/Ass, biss/Biss, wand/Wand,
+# frage/Frage), and adding the form in lower case made one sentiment test set worse.
+# Whether to add them is an open question of pull request #50.
+VERB_FORMS_NOT_LISTED = frozenset((
+    "alliierte ass backe beauftragte beauftragten befehle begabten belege belieben bereinigen "
+    "berge berichte berufe beschlagnahme beschlagnahmen bestände beständen bete betrieb "
+    "betriebe binde biss bissen blase bleibe blende blitze bogen braue brause braut bremse "
+    "buche bucht buchten bände delegierten dienst dinge dingen ehre eile ende entscheide "
+    "enttäuschten entwürfe erachten erbe erfolge erlasse ermessen ernte esse falle falte "
+    "filme fische flamme flammen flechte floh floss flucht fluchten folge forschen frage "
+    "frass fresse funke fülle gaben gebet gebiete gebot gebärde gebühren geselle grenze "
+    "gruben gründe grüsse göre halle halte hasse haue hause hausen haut hetze hieb hocke "
+    "hülle hüte illustrierte kehre kippe klage klammern klang klappe klemme klinge klänge "
+    "knarre knie kniff knöpfe kost krache kratze kreise kreuze kriege kämme kühle kürze küsse "
+    "lade last laufe leere lehne lehre leiste lese lichte liege lobe locke länge lüfte lüge "
+    "malte mass massen messe miete mühe naht neige nähe paare parke peitsche pfeife pfiff "
+    "pfiffe pflanze pflege plage plane planet predigt preise preisen presse probe pumpe "
+    "quelle rage rang rast rate recke reife reihe reihen reise reize ringe rinne ritt rochen "
+    "rolle ruhe runde rutsche rängen räume schale schalen scharte scheide scheine schenke "
+    "scherze schiene schienen schlangen schleife schleppe schlinge schloss schlucke schmiede "
+    "schminke schneide schnitt schnitte schosse schraube schrecke schritt schritte schuft "
+    "schule schwamm schwelle schwur schwäche schärfe schätze schöne schütze sehne siebe sinne "
+    "sog sorge spalte spann speise spende sperre spiele spinne spritze spucke stelle stich "
+    "stifte stimme strebe strecke streife streite strich striche stärke stürme stütze suche "
+    "summe süsse tage taste taufe teile trage traute trieb trog träume türme unterlagen "
+    "unterschied unterschiede urteile verbot verbündete verdienst vereine vereinzelte "
+    "vergleiche vergnügen verlaufe verletzte verlobte verstand vertrieb vertriebe verwundete "
+    "wachse wacht wand warte weide weiden weihe weile weine weisse wende wette widerstand "
+    "wiege wiese wiesen winde wuchs wände wärme zeuge ziele übereinkommen übergriff"
+).split())  # fmt: skip
 
 
 def tag_set() -> set[str]:
@@ -91,6 +123,10 @@ def check() -> list[str]:
             if not form.isprintable() or "\ufffd" in form or "Ã" in form
         ],
     )
+    findings.add(
+        "form in which ue, ae or oe was wrongly made an umlaut",
+        [form for form in forms if damaged_umlaut(form)],
+    )
     lower_case_nouns = {
         form for form, listed in entries if listed[0] in NOUN_TAGS and form[:1].islower()
     }
@@ -108,11 +144,21 @@ def check() -> list[str]:
         "form of an auxiliary or modal verb that is missing or not tagged as a verb",
         sorted(form for form in _auxiliaries() if not first.get(form, "").startswith("V")),
     )
-    known = {form.lower() for form in forms}
+    known, verb_forms = set(forms), _verb_forms(directory)
     findings.add(
         "form of the verb table that is not in the lexicon",
-        sorted(_verb_forms(directory) - known),
+        sorted(verb_forms - known - VERB_FORMS_NOT_LISTED),
     )
+    findings.add(
+        "verb form accepted as not listed that is listed, is not a form of the verb table"
+        " or has no entry with a capital letter",
+        sorted(
+            form
+            for form in VERB_FORMS_NOT_LISTED
+            if form in known or form not in verb_forms or form.capitalize() not in known
+        ),
+    )
+    findings.add("file has no entries", [] if entries else [FILE])
     return findings.messages
 
 
@@ -130,6 +176,6 @@ def _verb_forms(directory: Path) -> set[str]:
             continue
         for index, form in enumerate(line.split(",")):
             form = form.replace("ß", "ss")
-            if form and index != PRESENT_PARTICIPLE and " " not in form and form.islower():
+            if form and index != PRESENT_PARTICIPLE and " " not in form:
                 forms.add(form)
     return forms
