@@ -64,7 +64,7 @@ WordList(['Heute', 'ist', 'der', '3.', 'Mai', ...]
 # Not perfect, but a start (relies heavily on parser accuracy)
 >>> blob.noun_phrases
 WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen',
-'meiner Brieftasche'])
+'ich nur noch EUR', 'meiner Brieftasche'])
 ```
 
 ```python

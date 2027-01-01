@@ -325,3 +325,81 @@ class TestVerbLemmaWithEszett:
     def test_the_lemmatizer_writes_ss(self):
         lemmas = dict(PatternParserLemmatizer().lemmatize("Sie schließt die Tür."))
         assert "schliessen" in lemmas
+
+
+class TestLexicalCondition:
+    """A contextual rule changes a known word only to a tag that the lexicon lists for it."""
+
+    def test_the_lexicon_keeps_every_tag_of_an_entry(self):
+        lexicon = pattern_de.parser.lexicon
+        assert lexicon.tags("ihr") == ("PPER", "PPOSAT")
+        assert lexicon.tags("Hund") == ("NN",)
+        assert lexicon.tags("Xyzzy") is None
+        # The tagger still starts from the first tag.
+        assert lexicon["ihr"] == "PPER"
+
+    def rule(self, text):
+        context = Context()
+        list.append(context, text.split())
+        return context
+
+    def test_a_known_word_keeps_its_tag_if_the_new_tag_is_not_listed(self):
+        context = self.rule("NN ADV NEXTTAG VVFIN")
+        tagged = [["Kinder", "NN"], ["spielen", "VVFIN"]]
+        assert context.apply(tagged, [("NN",), ("VVFIN",)])[0] == ["Kinder", "NN"]
+
+    def test_a_known_word_changes_to_a_listed_tag(self):
+        context = self.rule("NN ADV NEXTTAG VVFIN")
+        tagged = [["Morgen", "NN"], ["kommt", "VVFIN"]]
+        assert context.apply(tagged, [("NN", "ADV"), ("VVFIN",)])[0] == ["Morgen", "ADV"]
+
+    def test_an_unknown_word_changes_freely(self):
+        context = self.rule("NN ADV NEXTTAG VVFIN")
+        tagged = [["Vorgestern", "NN"], ["kam", "VVFIN"]]
+        assert context.apply(tagged, [None, ("VVFIN",)])[0] == ["Vorgestern", "ADV"]
+
+    def test_without_the_list_every_rule_applies_as_in_pattern(self):
+        context = self.rule("NN ADV NEXTTAG VVFIN")
+        assert context.apply([["Kinder", "NN"], ["spielen", "VVFIN"]])[0] == ["Kinder", "ADV"]
+
+    def test_the_condition_can_be_switched_off(self):
+        tokens = "Er hat es gesehen .".split()
+        assert pattern_de.parser.find_tags(tokens, tagset="stts")[3] == ["gesehen", "VVPP"]
+        free = pattern_de.parser.find_tags(tokens, tagset="stts", lexical=False)
+        assert free[3] == ["gesehen", "PTKVZ"]
+
+    @pytest.mark.parametrize(
+        ("text", "expected"),
+        [
+            ("Kinder spielen gern.", "Kinder/NN spielen/VVFIN gern/ADV"),
+            ("Er hat es gesehen.", "Er/PPER hat/VAFIN es/PPER gesehen/VVPP"),
+            ("Gestern hat er gelacht.", "Gestern/ADV hat/VAFIN er/PPER gelacht/VVPP"),
+            ("Frau Keller hatte keine Zeit.", "Frau/NN Keller/NN hatte/VAFIN keine/PIAT Zeit/NN"),
+            ("Wir gehen morgen ins Kino.", "Wir/PPER gehen/VVFIN morgen/ADV ins/APPRART Kino/NN"),
+            (
+                "Sie sah ihn und rief laut.",
+                "Sie/PPER sah/VVFIN ihn/PPER und/KON rief/VVFIN laut/ADJD",
+            ),
+            (
+                "Ihr seid da. Ihr Hund bellt.",
+                "Ihr/PPER seid/VAFIN da/ADV Ihr/PPOSAT Hund/NN bellt/VVFIN",
+            ),
+            ("Das ist sein Hund.", "Das/PDS ist/VAFIN sein/PPOSAT Hund/NN"),
+            ("Er will es sein.", "Er/PPER will/VMFIN es/PPER sein/VAINF"),
+        ],
+    )
+    def test_sentences(self, text, expected):
+        tags = [(word, tag) for word, tag in stts(text) if word != "."]
+        assert " ".join(f"{word}/{tag}" for word, tag in tags) == expected
+
+    def test_a_capitalised_word_can_be_its_lower_case_twin(self):
+        # "Liebe" is a noun; at the start of a sentence before a noun it is the adjective.
+        assert pattern_de.parser.lexicon.tags("Liebe")[:2] == ("NN", "ADJA")
+        assert stts("Liebe Kinder, das war gut.")[0] == ("Liebe", "ADJA")
+        assert stts("Die Liebe ist gross.")[1] == ("Liebe", "NN")
+
+    def test_a_form_has_every_verb_tag_of_the_verb_table(self):
+        # "besuchen" is the infinitive and the form of "wir" and "sie" in the verb table.
+        assert pattern_de.parser.lexicon.tags("besuchen")[:2] == ("VVINF", "VVFIN")
+        assert stts("Wir besuchen ihn morgen.")[1] == ("besuchen", "VVFIN")
+        assert stts("Wir wollen kommen.")[2] == ("kommen", "VVINF")

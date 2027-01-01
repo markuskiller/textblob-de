@@ -4,28 +4,28 @@
  "sets": {
   "SB10k": {
    "texts": 870,
-   "macro_f1": 0.47,
-   "accuracy": 0.472,
-   "not_neutral": 475,
+   "macro_f1": 0.474,
+   "accuracy": 0.476,
+   "not_neutral": 484,
    "failed": 0,
-   "ms_per_text": 1.93
+   "ms_per_text": 1.33
   },
   "GermEval": {
    "texts": 2369,
-   "macro_f1": 0.376,
-   "accuracy": 0.455,
-   "not_neutral": 1302,
+   "macro_f1": 0.371,
+   "accuracy": 0.447,
+   "not_neutral": 1325,
    "failed": 0,
-   "ms_per_text": 3.47
+   "ms_per_text": 2.29
   },
   "PotTS": {
    "texts": 1514,
-   "macro_f1": 0.421,
-   "accuracy": 0.45,
-   "not_neutral": 505,
+   "macro_f1": 0.416,
+   "accuracy": 0.447,
+   "not_neutral": 511,
    "failed": 0,
-   "ms_per_text": 2.27
+   "ms_per_text": 1.56
   }
  },
- "mean_macro_f1": 0.422
+ "mean_macro_f1": 0.42
 }
