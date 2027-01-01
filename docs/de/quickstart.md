@@ -101,6 +101,6 @@ Die Polarität kommt aus einer Wortliste. Sie versteht keine Ironie, und sie ken
 
 ## Wie weiter
 
-- [Rezepte für den Unterricht](classroom.md): Wörter zählen, Satzlängen vergleichen, Rezensionen ordnen.
+- [Rezepte für Unterricht und Lehre](classroom.md): Wörter zählen, Satzlängen vergleichen, Rezensionen ordnen.
 - [Was die Bibliothek kann und was nicht](limits.md): wie oft jedes Resultat stimmt.
 - Die Bibliothek hat die gleichen Methoden wie TextBlob. Der [Schnellstart von TextBlob](https://textblob.readthedocs.io/en/dev/quickstart.html) (englisch) zeigt weitere; schreib `TextBlobDE`, wo dort `TextBlob` steht. Methoden, die englische Daten brauchen (Rechtschreibkorrektur, Wortbedeutungen), und die Übersetzung gibt es für Deutsch nicht; siehe [die Liste](limits.md#nicht-verfügbar).

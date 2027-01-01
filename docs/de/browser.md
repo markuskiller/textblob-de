@@ -1,6 +1,6 @@
 # textblob-de im Browser
 
-Python kann in einem Webbrowser laufen, ohne dass auf dem Computer etwas installiert ist. textblob-de arbeitet dort wie auf einem Computer: Eine Zeile installiert es, und danach werden keine Daten mehr heruntergeladen. Gedacht ist das für Klassen, in denen die Schülerinnen und Schüler einen Browser haben und sonst nichts: ein Tablet oder einen Schulcomputer, auf dem nichts installiert werden darf.
+Python kann in einem Webbrowser laufen, ohne dass auf dem Computer etwas installiert ist. textblob-de arbeitet dort wie auf einem Computer: Eine Zeile installiert es, und danach werden keine Daten mehr heruntergeladen. Gedacht ist das für Kurse und Workshops, in denen die Teilnehmenden einen Browser haben und sonst nichts: ein Tablet oder einen Computer einer Schule, Hochschule oder Bibliothek, auf dem nichts installiert werden darf.
 
 ## Hier ausprobieren
 
@@ -21,7 +21,7 @@ Eine Python-Eingabe in dieser Seite. Sie ist die Eingabe aus den Beispielen dies
 
 - Die Seite lädt Python und textblob-de beim ersten Klick auf den Knopf, nicht vorher: etwa 9 MB, wie die Konsole oben. Danach läuft jedes Programm sofort.
 - Der Text, den jemand eintippt, wird nirgendwohin geschickt. Das Programm läuft im Browser.
-- Die Seite ist eine einzige Datei. Speichere sie (Rechtsklick auf den Link, *Link speichern unter*) und leg sie auf die Lernplattform der Schule. Sie funktioniert von jeder Webadresse aus.
+- Die Seite ist eine einzige Datei. Speichere sie (Rechtsklick auf den Link, *Link speichern unter*) und leg sie auf die Lernplattform oder die Website deines Kurses. Sie funktioniert von jeder Webadresse aus.
 - Sie wird bei jeder Änderung der Bibliothek in Chrome, in Firefox und mit dem Browserkern von Safari getestet.
 
 ## In einem Notebook im Browser
@@ -51,7 +51,7 @@ Danach funktioniert alles in diesem Handbuch so, wie es dasteht, angefangen mit 
 - **Speicher.** Jeder offene Tab hält sein eigenes Python. Auf einem alten Tablet hilft es, die anderen Tabs zu schliessen.
 - Die Methoden, die es auf einem Computer nicht gibt, gibt es auch hier nicht; siehe [die Liste](limits.md#nicht-verfügbar).
 
-## Wenn das Schulnetz den Download sperrt
+## Wenn das Netz den Download sperrt
 
 Die Konsole, die Seite zum Weitergeben und die Notebooks holen Python und die Pakete von drei Servern:
 
@@ -63,6 +63,6 @@ Die Konsole, die Seite zum Weitergeben und die Notebooks holen Python und die Pa
 
 Wenn die Konsole oder die Seite meldet, dass das Laden fehlgeschlagen ist:
 
-1. Probier die Seite zu Hause oder über die Verbindung eines Handys aus. Wenn sie dort läuft, sperrt das Schulnetz einen der Server.
-2. Bitte die Person, die das Schulnetz betreut, die drei Server freizugeben. Es sind die üblichen Server für Python-Pakete; es braucht kein Konto, und es wird nichts an sie geschickt.
-3. Wenn das nicht geht, installiere Python auf dem Computer der Lehrperson und zeig die Beispiele mit dem Beamer: `pip install textblob-de`, wie im [Schnellstart](quickstart.md).
+1. Probier die Seite zu Hause oder über die Verbindung eines Handys aus. Wenn sie dort läuft, sperrt das Netz der Schule, der Hochschule oder der Firma einen der Server.
+2. Bitte die Leute, die dieses Netz betreuen, die drei Server freizugeben. Es sind die üblichen Server für Python-Pakete; es braucht kein Konto, und es wird nichts an sie geschickt.
+3. Wenn das nicht geht, installiere Python auf deinem eigenen Computer und zeig die Beispiele mit dem Beamer: `pip install textblob-de`, wie im [Schnellstart](quickstart.md).

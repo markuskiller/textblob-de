@@ -59,7 +59,7 @@ print(f"installed in {time.perf_counter() - start:.1f} s:", ", ".join(installed)
 if installed != sorted(EXPECTED):
     raise SystemExit(f"installed packages differ from the expected list {sorted(EXPECTED)}")
 
-# 2. The quick-start, as a pupil would type it.
+# 2. The quick-start, as a learner would type it.
 start = time.perf_counter()
 from textblob_de import TextBlobDE
 

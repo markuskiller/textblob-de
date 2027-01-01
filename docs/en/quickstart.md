@@ -101,6 +101,6 @@ The polarity comes from a list of words. It does not understand irony, and it do
 
 ## What next
 
-- [Recipes for the classroom](classroom.md): count words, compare sentence lengths, sort reviews.
+- [Recipes for teaching](classroom.md): count words, compare sentence lengths, sort reviews.
 - [What the library can and cannot do](limits.md): how often each result is right.
 - The library has the same methods as TextBlob. The [TextBlob quick-start](https://textblob.readthedocs.io/en/dev/quickstart.html) shows more of them; write `TextBlobDE` where it says `TextBlob`. Methods that need English data (spelling correction, word definitions) and translation are not available for German; see [the list](limits.md#not-available).

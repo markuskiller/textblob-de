@@ -1,6 +1,6 @@
-# Rezepte für den Unterricht
+# Rezepte für Unterricht und Lehre
 
-Fünf kurze Aufgaben zu einem Text. Jede läuft in einer Python-Sitzung so, wie sie hier steht, und auf der Seite [textblob-de im Browser](browser.md) ohne Installation. Mit *Schritt* lässt sich ein Rezept mit der Klasse Zeile um Zeile durchgehen.
+Fünf kurze Aufgaben zu einem Text: für eine Lektion an der Schule, einen Einführungskurs an der Hochschule, einen Workshop oder zum Selberlernen. Jede läuft in einer Python-Sitzung so, wie sie hier steht, und auf der Seite [textblob-de im Browser](browser.md) ohne Installation. Mit *Schritt* lässt sich ein Rezept mit einer Gruppe Zeile um Zeile durchgehen.
 
 Die Resultate stehen da, wie die Bibliothek sie liefert, mit ihren Fehlern. Die Fehler zu finden, gehört zur Aufgabe.
 
@@ -56,5 +56,5 @@ Die ersten zwei Rezensionen sind eindeutig, die dritte ist neutral. Die vierte z
 ## Mehr
 
 - [Stimmung](sentiment.md) erklärt, was die Analyse zählt und was sie nicht sehen kann.
-- [Was die Bibliothek kann und was nicht](limits.md) sagt, wie oft jedes Resultat stimmt. Es lohnt sich, einer Klasse diese Zahlen zu zeigen: Ein Programm, das in vier von fünf Fällen recht hat, taugt zum Zählen, und bei einem einzelnen Wort ist ihm nicht zu trauen.
+- [Was die Bibliothek kann und was nicht](limits.md) sagt, wie oft jedes Resultat stimmt. Es lohnt sich, diese Zahlen in einem Kurs zu zeigen: Ein Programm, das in vier von fünf Fällen recht hat, taugt zum Zählen, und bei einem einzelnen Wort ist ihm nicht zu trauen.
 - [Die mitgelieferten Funktionen von pattern](pattern.md) hat mehr zu Verben, Nomen und Adjektiven.

@@ -11,7 +11,7 @@
 
    This script adds four buttons to each example. "Play" types the input and
    shows the output, step by step. "Step" shows the next input, then its
-   output, one click each: a class can say what Python will answer before it
+   output, one click each: a group can say what Python will answer before it
    appears. "Show all" brings back the whole transcript. "Copy input" copies
    the statements without prompts and output. Nothing moves before a button
    is pressed, and with the system setting "reduce motion" there is no
