@@ -12,6 +12,7 @@
 ####################################################################################################
 # German linguistical tools using fast regular expressions.
 import os
+import re
 
 try:
     MODULE = os.path.dirname(os.path.realpath(__file__))
@@ -156,7 +157,7 @@ AUXILIARY_FORMS = frozenset((
     "sein bin bist ist sind seid war warst waren wart sei seist seiest seien seiet "
     "wäre wärst wärest wären wärt wäret gewesen "
     "haben habe hast hat habt hatte hattest hatten hattet hätte hättest hätten hättet "
-    "habest habet gehabt "
+    "habest habet gehabt hab "
     "werden werde wirst wird werdet wurde wurdest wurden wurdet würde würdest würden "
     "würdet ward werdest geworden worden"
 ).split())
@@ -175,7 +176,8 @@ MODAL_FORMS = frozenset((
 
 def verb_class(token, tag):
     """ Returns the tag with the verb class that STTS gives to the word:
-        ist/VVFIN => VAFIN, kann/VVFIN => VMFIN, gewesen/VVPP => VAPP.
+        ist/VVFIN => VAFIN, kann/VVFIN => VMFIN, gewesen/VVPP => VAPP,
+        and kommt/VAFIN => VVFIN (some contextual rules make an auxiliary of any verb).
         Only a word that was tagged as a verb is changed ("sein/PPOSAT" is not).
     """
     if tag[:2] in ("VV", "VA", "VM") and tag[2:] in ("FIN", "INF", "PP", "IMP"):
@@ -184,6 +186,7 @@ def verb_class(token, tag):
             return "VM" + (tag[2:] if tag[2:] != "IMP" else "FIN")
         if form in AUXILIARY_FORMS:
             return "VA" + tag[2:]
+        return "VV" + tag[2:]
     return tag
 
 def stts2penntreebank(token, tag):
@@ -226,27 +229,28 @@ ABBREVIATIONS = set((
     "BGBl.", "ABl.", "Bundesgesetzbl.",
 ))
 
+# The infinitives of de-verbs.txt that standard German writes with "ß": after "ie" and
+# a diphthong always (heißen, schließen, äußern), after a long vowel in these stems
+# (grüßen, büßen, mäßigen, stoßen, süßen, vergrößern). All others keep "ss" (lassen,
+# küssen, müssen). tests/test_tagging.py has the whole list.
+RE_ESZETT = re.compile(u"(ie|ei|au|eu|äu|grü|bü|mä|sto|sü|grö)ss")
+
 def verb_lemma_eszett(word, lemma):
     """ Returns the lemma of a verb form that is written with "ß".
         textblob-de 0.5.0: the verb table (de-verbs.txt) is written with "ss", so a
         form with "ß" was never found in it and its lemma was guessed by rule
-        (ließ => laßen, heißt => heeißen). The form is now also looked up with "ss":
-        - aß => essen, ließ => lassen, weiß => wissen (the lemma of the table);
-        - heißt => heißen, grüßt => grüßen (the lemma has the stem of the word:
-          it is written with "ß" like the word, not with the "ss" of the table);
-        - hieß => heißen, schloß => schließen (the stem of the lemma ends in "ie" or
-          a diphthong, after which German never writes "ss").
+        (ließ => laßen, heißt => heeißen). The form is now also looked up with "ss",
+        and the lemma of the table is returned in standard spelling:
+        - ließ => lassen, weiß => wissen, vergaß => vergessen, and in the spelling
+          from before 1996 laßt => lassen, mußte => müssen;
+        - heißt => heißen, hieß => heißen, schloß => schließen, grüßt => grüßen,
+          stieß => stoßen (see RE_ESZETT).
         The given lemma, the guess, is returned for a form that the table does not have.
     """
     known = verbs.lemma(word.replace(u"ß", "ss"), parse=False)
     if known is None:
         return lemma
-    stem = word.lower().split(u"ß")[0]
-    if known.startswith(stem + "ss"):
-        return stem + u"ß" + known[len(stem) + 2:]
-    if known.endswith("ssen") and known[-6:-4] in ("ie", "ei", "au", "eu", u"äu"):
-        return known[:-4] + u"ßen"
-    return known
+    return RE_ESZETT.sub(lambda m: m.group(1) + u"ß", known, 1)
 
 def find_lemmata(tokens):
     """ Annotates the tokens with lemmata for plural nouns and conjugated verbs,
@@ -267,9 +271,9 @@ def find_lemmata(tokens):
     
 def sentences(tokens):
     """ Splits a list of tokens into sentences: a sentence ends with ".", "!" or "?"
-        as a token of its own, and the next one starts with the next token that has
-        a letter or a digit (a quotation mark in between stays with the sentence
-        before it).
+        as a token of its own (also "?!" or "!!"), and the next one starts with the
+        next token that has a letter or a digit (a quotation mark in between stays
+        with the sentence before it).
         ["Ich", "bin", ".", "Du", "bist", "."] => [["Ich", "bin", "."], ["Du", "bist", "."]]
     """
     found, ended = [[]], False
@@ -278,9 +282,18 @@ def sentences(tokens):
             found.append([])
             ended = False
         found[-1].append(token)
-        if token in (".", "!", "?"):
+        if token == "." or (token and not token.strip("!?")):
             ended = True
     return found
+
+def first_word(tokens):
+    """ Returns the index of the first token that has a letter or a digit, or 0:
+        the first word of a sentence that starts with a quotation mark or a dash.
+    """
+    for i, token in enumerate(tokens):
+        if any(ch.isalnum() for ch in token):
+            return i
+    return 0
 
 class Parser(_Parser):
     
@@ -301,7 +314,9 @@ class Parser(_Parser):
             kwargs.setdefault("map", lambda token, tag: stts2penntreebank(token, tag))
         if kwargs.get("tagset") == UNIVERSAL:
             kwargs.setdefault("map", lambda token, tag: stts2universal(token, tag))
-        if kwargs.get("tagset") == STTS:
+        if kwargs.get("tagset") not in (PENN, None, UNIVERSAL):
+            # STTS, and any other name: the tags of the lexicon (as before), with
+            # the verb class of STTS.
             kwargs.setdefault("map", lambda token,tag: (token, verb_class(token, tag)))
         # The lexicon uses Swiss spelling: "ss" instead of "ß".
         # We restore the "ß" after parsing.
@@ -312,6 +327,11 @@ class Parser(_Parser):
         # read across the end of a sentence.
         tagged = []
         for sentence in sentences(tokens_ss):
+            # The base class looks only the first token up in lower case. A first
+            # word after a quotation mark or a dash gets the same look-up here.
+            i = first_word(sentence)
+            if i > 0 and sentence[i] not in self.lexicon and sentence[i].lower() in self.lexicon:
+                sentence[i] = sentence[i].lower()
             tagged.extend(_Parser.find_tags(self, sentence, **kwargs))
         return [[w] + tagged[i][1:] for i, w in enumerate(tokens)]
 
