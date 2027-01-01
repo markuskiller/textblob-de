@@ -1,3 +1,4 @@
 .. _changelog:
 
-.. include:: ../../HISTORY.rst
+.. include:: ../../CHANGELOG.md
+   :parser: myst_parser.sphinx_
