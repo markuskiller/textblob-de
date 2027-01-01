@@ -21,7 +21,7 @@ except:
 # Import parser base classes.
 from .. import (
     Lexicon, Model, Morphology, Context, Parser as _Parser, ngrams, pprint, commandline,
-    PUNCTUATION
+    PUNCTUATION, decode_string
 )
 # Import parser universal tagset.
 from .. import (
@@ -205,9 +205,9 @@ class Parser(_Parser):
         kwargs.setdefault("replace", {})
         # textblob-de: the full stop of an ordinal number inside a sentence
         # ("der 3. Mai") is hidden from the tokenizer and put back afterwards.
-        if isinstance(tokens, bytes):
-            tokens = tokens.decode("utf-8")
-        return restore_ordinals(_Parser.find_tokens(self, protect_ordinals(tokens), **kwargs))
+        # Byte strings are decoded as in the base class (UTF-8, then Windows-1252).
+        tokens, mark = protect_ordinals(decode_string(tokens))
+        return restore_ordinals(_Parser.find_tokens(self, tokens, **kwargs), mark)
         
     def find_lemmata(self, tokens, **kwargs):
         return find_lemmata(tokens)
