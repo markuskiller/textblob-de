@@ -11,7 +11,8 @@
   - One README and one changelog, in Markdown: `README.md`, `CHANGELOG.md` (was `HISTORY.rst`, dates are ISO dates now), `AUTHORS.md`, `CONTRIBUTING.md`. The `.rst` twins, `prepare_docs.py` and the pandoc step are removed. The description on PyPI is `README.md`
   - Removed the Wing IDE project files and the unused theme copy `docs/src/_themes`; removed the docs pages about the Makefile
   - CI: tests run on Python 3.10 to 3.15 with `TextBlob` 0.15.3 (the declared minimum, was 0.17.1) and the newest release. The new job *CI passed* summarises all jobs and is the only required check. `dependabot.yml` keeps the pinned actions and the development dependencies current
-- `CONTRIBUTING.md` describes how a release is published, and how a release tag is changed
+- `CONTRIBUTING.md` describes how a release is published, and how a release tag is changed. The upload jobs of `publish.yml` stop if the release tag no longer points to the commit they built
+- Docs: the licence page describes the three licences of the package and shows `NOTICE`
 - Tests: `tests/test_golden.py` compares the output on a fixed German text (46 texts, about 275 sentences, written for this project) with `tests/data/golden.json`, which was recorded with release 0.4.4 as installed from PyPI: sentences, tokens, tags, lemmas, noun phrases, parse output and sentiment, and the bundled inflection functions on a word list. `python tests/golden.py --write` regenerates the file. A change that is not meant to alter output must leave it untouched
 
 ## 0.4.4 (2026-12-31)

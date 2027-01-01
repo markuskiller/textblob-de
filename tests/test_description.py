@@ -31,9 +31,37 @@ def test_pyproject_uses_the_readme_as_description():
     assert re.search(r'^readme = "README\.md"$', read("pyproject.toml"), re.M)
 
 
-def test_readme_code_fences_are_balanced():
+def unclosed_fence(text):
+    """The opening line of a code fence (``` or ~~~) that is never closed, or None.
+
+    As in CommonMark: a fence is closed by a line of the same character, at
+    least as long as the opening, with nothing after it.
+    """
+    opened = None
+    for line in text.splitlines():
+        match = re.match(r" {0,3}(`{3,}|~{3,})(.*)$", line)
+        if not match:
+            continue
+        fence, rest = match.groups()
+        if opened is None:
+            opened = (fence, line)
+        elif fence[0] == opened[0][0] and len(fence) >= len(opened[0]) and not rest.strip():
+            opened = None
+    return opened[1] if opened else None
+
+
+@pytest.mark.parametrize("name", ["README.md", "CHANGELOG.md", "CONTRIBUTING.md"])
+def test_code_fences_are_closed(name):
     # A fence without a partner shows all text after it as code.
-    assert len(re.findall(r"^\s*```", read("README.md"), re.M)) % 2 == 0
+    assert unclosed_fence(read(name)) is None
+
+
+def test_unclosed_fence_is_found():
+    assert unclosed_fence("a\n```python\nx = 1\n```\nb") is None
+    assert unclosed_fence("a\n~~~\nx = 1\n~~~\nb") is None
+    assert unclosed_fence("a\n~~~\nx = 1\nb") == "~~~"
+    assert unclosed_fence("a\n```python\nx = 1\n~~~\nb") == "```python"
+    assert unclosed_fence("````\n```\n````") is None
 
 
 def test_readme_has_only_absolute_links():

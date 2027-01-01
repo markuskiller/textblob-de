@@ -84,26 +84,37 @@ If an upload stops half-way, use *Re-run failed jobs* on the page of the workflo
 
 This is only useful as long as the version is not on PyPI or TestPyPI, for example when a release was created on the wrong commit and the upload has not been approved yet. A version that is on an index cannot be replaced: use a new version number and leave the old tag as it is.
 
-1. Disable the rule: on GitHub, open *Settings > Rules > Rulesets > Release tags*, set *Enforcement status* to *Disabled* and save. Or:
+1. Cancel the workflow run of the old tag. A run that waits for approval would still upload the files of the old commit, under a version whose tag then points elsewhere:
+
+   ```
+   $ gh run list --workflow publish.yml --limit 5
+   $ gh run cancel <run id>
+   ```
+
+   Never approve a run that was started before the tag was changed. As a second safeguard, the upload jobs compare the tag with the commit of their run and stop if they differ.
+
+2. Disable the rule: on GitHub, open *Settings > Rules > Rulesets > Release tags*, set *Enforcement status* to *Disabled* and save. Or:
 
    ```
    $ gh api -X PUT repos/markuskiller/textblob-de/rulesets/30997333 -f enforcement=disabled
    ```
 
-2. Delete the release and its tag, and create the release again on the right commit:
+   From here on, release tags are unprotected. Go through steps 3 to 5 without a break. **If step 3 fails or you stop for any reason, do steps 4 and 5 first**, then look for the cause.
+
+3. Delete the release and its tag, and create the release again on the right commit:
 
    ```
    $ gh release delete 0.4.5 --cleanup-tag --yes
    $ gh release create 0.4.5 --target main --title "0.4.5" --latest --notes-file notes.md
    ```
 
-3. Enable the rule again: set *Enforcement status* to *Active* and save. Or:
+4. Enable the rule again: set *Enforcement status* to *Active* and save. Or:
 
    ```
    $ gh api -X PUT repos/markuskiller/textblob-de/rulesets/30997333 -f enforcement=active
    ```
 
-4. Check that the rule is active:
+5. Check that the rule is active. The procedure is not finished before this command prints `active`:
 
    ```
    $ gh api repos/markuskiller/textblob-de/rulesets/30997333 --jq .enforcement
