@@ -76,7 +76,9 @@ class PatternParserNPExtractor(BaseNPExtractor):
 
     def __init__(self, tokenizer: Any = None) -> None:
         self.tokenizer = tokenizer if tokenizer is not None else PatternTokenizer()
-        self.verb_morphology = Verbs()
+        # The verb table that the bundled parser has loaded already: a new
+        # Verbs() would read the file again for every extractor, i.e. every blob.
+        self.verb_morphology = verbs
 
     def extract(self, text: str) -> list[str]:
         """Return a list of noun phrases (strings) for a body of text.
