@@ -10,10 +10,17 @@ into the folder that ``EDITIONS`` names. The layout of the result::
     index.html, quickstart.html, ...       English (docs/en)
     de/index.html, de/quickstart.html ...  German (docs/de), same page names
 
+The console of the page "textblob-de in the browser" installs textblob-de
+from the handbook itself: the script builds the wheel of this source tree and
+puts it into ``_static`` of every edition, under the name that ``docs/conf.py``
+gives to ``console.js``. The console therefore runs the version that the pages
+describe, also before that version is on PyPI.
+
 After the build the script checks what Sphinx does not: that all editions
 have the same pages, that the addresses of the old documentation still exist,
-that each edition says which language it is in, and that every link inside
-the handbook leads to a page and a place that exist.
+that each edition says which language it is in, that every link inside
+the handbook leads to a page and a place that exist, and that the wheel which
+the console asks for is there.
 """
 
 import argparse
@@ -25,6 +32,7 @@ from pathlib import Path
 from urllib.parse import unquote
 
 DOCS = Path(__file__).resolve().parent
+ROOT = DOCS.parent
 # Language and the folder of its edition in the result ("": the top folder).
 EDITIONS = {"en": "", "de": "de"}
 # Addresses of the documentation before 0.5.0. They must not disappear:
@@ -57,6 +65,19 @@ def build(language: str, out: Path) -> None:
         sys.exit(f"the {language} edition was not built: see the messages of Sphinx above")
 
 
+def build_wheel() -> Path:
+    """Build the wheel of this source tree for the console; the file."""
+    directory = DOCS / "_build" / "wheel"
+    if directory.exists():
+        shutil.rmtree(directory)
+    command = [sys.executable, "-m", "hatchling", "build", "-t", "wheel", "-d", str(directory)]
+    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    wheels = sorted(directory.glob("*.whl")) if done.returncode == 0 else []
+    if len(wheels) != 1:
+        sys.exit(f"the wheel for the console was not built:\n{done.stdout}{done.stderr}")
+    return wheels[0]
+
+
 def check(out: Path) -> list[str]:
     """What is wrong with the built handbook (an empty list: nothing)."""
     problems = []
@@ -78,6 +99,14 @@ def check(out: Path) -> list[str]:
             if not tag or f'lang="{language}"' not in tag.group(0):
                 problems.append(f'{language}: {name}.html does not say lang="{language}"')
             problems += [f"{language}: {name}.html: {link}" for link in dead_links(page, html)]
+            if name == "browser":
+                wheel = re.search(r'data-wheel="([^"]+)"', html)
+                if not wheel:
+                    problems.append(f"{language}: {name}.html names no wheel for the console")
+                elif not (out / folder / "_static" / wheel[1]).is_file():
+                    problems.append(
+                        f"{language}: the wheel of the console, {wheel[1]}, is missing"
+                    )
     return problems
 
 
@@ -105,8 +134,10 @@ def main(argv: list[str] | None = None) -> int:
     out = args.out.resolve()
     if out.exists():
         shutil.rmtree(out)
+    wheel = build_wheel()
     for language, folder in EDITIONS.items():
         build(language, out / folder)
+        shutil.copy(wheel, out / folder / "_static")
     problems = check(out)
     for problem in problems:
         print(problem, file=sys.stderr)

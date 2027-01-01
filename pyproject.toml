@@ -53,6 +53,8 @@ docs = [
     "sphinx==9.2.0; python_version >= '3.13'",
     "shibuya==2026.7.12; python_version >= '3.13'",
     "myst-parser==5.2.1; python_version >= '3.13'",
+    # docs/build.py builds the wheel that the console of the handbook installs.
+    "hatchling==1.33.0; python_version >= '3.13'",
 ]
 lint = ["ruff>=0.9", "mypy>=1.14"]
 build = ["build", "twine>=6.1", "packaging"]

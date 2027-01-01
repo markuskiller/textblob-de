@@ -181,7 +181,13 @@ def test_the_console_and_the_hand_out_page_load_the_same_python():
     for name in ("PYODIDE", "PYODIDE_INTEGRITY"):
         value = re.search(rf'{name} =\s*"([^"]+)"', console)
         assert value and f'const {name} = "{value[1]}"' in page, name
-    assert '"textblob-de>=0.5.0"' in console and '"textblob-de>=0.5.0"' in page
+    # The hand-out page installs the release from PyPI; the console installs the
+    # wheel that docs/build.py puts into the handbook (docs/conf.py names it).
+    assert '"textblob-de>=0.5.0"' in page
+    assert "SCRIPT.dataset.wheel" in console and "textblob-de>=" not in console
+    assert '("console.js", {"data-wheel": WHEEL})' in (DOCS / "conf.py").read_text(
+        encoding="utf-8"
+    )
 
 
 @pytest.mark.parametrize("edition", EDITIONS)
