@@ -63,6 +63,23 @@ def test_sentiment_lexicon_without_mistakes(tmp_path, monkeypatch):
             "capital letter on an entry of one word that is not a noun",
         ),
         ([GOOD.format("gut", "0.5", "JJ")], "polarity is not one of"),
+        ([GOOD.format("gut", "gut", "JJ")], "polarity is not one of"),
+        (
+            [GOOD.format("gut", "1.0", "JJ").replace('confidence="1.0"', 'confidence="high"')],
+            "confidence is not a number above 0 and at most 1: gut",
+        ),
+        (
+            [GOOD.format("gut", "1.0", "JJ").replace('confidence="1.0"', 'confidence="1.5"')],
+            "confidence is not a number above 0 and at most 1: gut",
+        ),
+        (
+            [GOOD.format("gut", "1.0", "JJ").replace('subjectivity="0.0"', 'subjectivity="x"')],
+            "subjectivity is not between 0 and 1: gut",
+        ),
+        (
+            [GOOD.format("gut", "1.0", "JJ").replace('intensity="1.0"', 'intensity="x"')],
+            "intensity is not above 0: gut",
+        ),
         ([GOOD.format("gut", "1.0", "ADJ")], "part of speech is not NN, JJ, VB or RB: gut (ADJ)"),
         ([GOOD.format("groß", "0.7", "JJ")], "form is not a word: 'groß'"),
         ([GOOD.format("sehr gut", "1.0", "JJ")], "form is not a word: 'sehr gut'"),

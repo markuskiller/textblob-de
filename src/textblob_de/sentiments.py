@@ -161,22 +161,31 @@ class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
                 known = p != 0 or i != 1
             if known:
                 negated_before = bool(found) and found[-1]["n"] < 0
+                label = self.labeler.get(w)
                 if modifier is None:
-                    found.append({"w": [w], "p": p, "s": s, "i": i, "n": 1})
+                    found.append({"w": [w], "p": p, "s": s, "i": i, "n": 1, "x": label})
                 elif self._is_noun(w) and self._is_adjective(modifier):
                     # "kein schöner Erfolg": the negation covers the noun too.
                     found.append(
-                        {"w": [w], "p": p, "s": s, "i": i, "n": -1 if negated_before else 1}
+                        {
+                            "w": [w],
+                            "p": p,
+                            "s": s,
+                            "i": i,
+                            "n": -1 if negated_before else 1,
+                            "x": label,
+                        }
                     )
                 elif p == 0 and found[-1]["p"] != 0:
                     # "gut, viel ...": an intensity word does not take the value
                     # of the word before it; it belongs to the word that follows.
-                    found.append({"w": [w], "p": p, "s": s, "i": i, "n": 1})
+                    found.append({"w": [w], "p": p, "s": s, "i": i, "n": 1, "x": label})
                 else:
                     found[-1]["w"].append(w)
                     found[-1]["p"] = max(-1.0, min(p * found[-1]["i"], +1.0))
                     found[-1]["s"] = max(-1.0, min(s * found[-1]["i"], +1.0))
                     found[-1]["i"] = i
+                    found[-1]["x"] = label
                 if negator is not None:
                     found[-1]["w"].insert(0, negator)
                     found[-1]["i"] = 1.0 / found[-1]["i"]
@@ -222,7 +231,7 @@ class Sentiment(_Sentiment):  # type: ignore[misc, valid-type]
         ]
 
     def _only_intensity(self, assessment: dict[str, Any]) -> bool:
-        if "x" in assessment or assessment["p"] != 0:
+        if assessment.get("x") is not None or assessment["p"] != 0:
             return False
         return all(w in self.negations or self[w][None][0] == 0 for w in assessment["w"])
 

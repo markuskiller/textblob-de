@@ -13,6 +13,7 @@ import pytest
 from textblob_de import NLTKPunktTokenizer, PatternTokenizer
 from textblob_de import PatternAnalyzer as DeAnalyzer
 from textblob_de import TextBlobDE as TextBlob
+from textblob_de.sentiments import Sentiment
 from textblob_de.sentiments import sentiment as sentiment_lexicon
 
 
@@ -146,6 +147,26 @@ def test_assessments_of_nouns_and_intensity_words():
     assert assess("Das war eine Freude :-)") == [
         (["Freude"], 1.0, 0.0, None),
         ([":-)"], 0.5, 1.0, "mood"),
+    ]
+
+
+def test_assessments_keep_the_label_of_a_word():
+    """A word that was annotated with a label gives that label, as in the bundled code."""
+    lexicon = Sentiment(path="", language="de", negations=("nicht",), modifiers=("RB", "JJ"))
+    lexicon.annotate("verdammt", pos="JJ", polarity=-1.0, label="profanity")
+    lexicon.annotate("Mist", pos="NN", polarity=-1.0, label="profanity")
+    lexicon.annotate("gut", pos="JJ", polarity=1.0)
+    lexicon.annotate("sehr", pos="RB", polarity=0.0, intensity=2.0)
+    assert lexicon.assessments([("verdammt", None)]) == [(["verdammt"], -1.0, 0.0, "profanity")]
+    assert lexicon.assessments([("gut", None)]) == [(["gut"], 1.0, 0.0, None)]
+    # after an intensity word the label is that of the word itself
+    assert lexicon.assessments([("sehr", None), ("verdammt", None)]) == [
+        (["sehr", "verdammt"], -1.0, 0.0, "profanity")
+    ]
+    # an adjective and a noun are two assessments, each with its label
+    assert lexicon.assessments([("gut", None), ("Mist", None)]) == [
+        (["gut"], 1.0, 0.0, None),
+        (["Mist"], -1.0, 0.0, "profanity"),
     ]
 
 

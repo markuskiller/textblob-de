@@ -122,6 +122,8 @@ def tag_and_lemmatize(tokens: list[str]) -> list[tuple[str, str]]:
 
     text = " ".join(token.replace("/", "&slash;") for token in tokens)
     options = {"tokenize": False, "tags": True, "chunks": False, "lemmata": True}
+    # parse() returns a TaggedString. Its split() is not str.split(): it gives a
+    # list of sentences, each a list of [word, tag, lemma] lists.
     tagged = [w for s in pattern_de.parse(text, tagset="stts", **options).split() for w in s]
     if len(tagged) != len(tokens):
         return [("XY", token) for token in tokens]

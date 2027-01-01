@@ -22,11 +22,15 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+from fetch_sentiment import FILES
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("SENTIMENT_DIR", ROOT / "benchmarks" / "data" / "sentiment"))
 LABELS = ("negative", "neutral", "positive")
 
 Example = tuple[str, str]
+# The sixteen test files of PotTS, as fetch_sentiment.py names them.
+POTTS_FILES = sorted(name for name, _, _ in FILES if name.startswith("potts/"))
 
 
 def sb10k(*parts: str) -> list[Example]:
@@ -52,7 +56,8 @@ def germeval() -> list[Example]:
 def potts() -> list[Example]:
     """The tweets of the test files, each text once."""
     examples, seen = [], set()
-    for path in sorted((DATA / "potts" / "test").glob("*.tsv")):
+    for name in POTTS_FILES:
+        path = DATA / name
         for line in path.read_text(encoding="utf-8").split("\n"):
             columns = line.split("\t")
             if len(columns) >= 3 and columns[1] in LABELS and columns[2] not in seen:
@@ -68,6 +73,24 @@ SETS: dict[str, Callable[[], list[Example]]] = {
     "SB10k train": lambda: sb10k("train", "val"),
 }
 TEST_SETS = ("SB10k", "GermEval", "PotTS")
+# A set with another number of texts is incomplete or not the pinned version.
+TEXTS = {"SB10k": 870, "GermEval": 2369, "PotTS": 1514, "SB10k train": 2163}
+
+
+def load(name: str) -> list[Example]:
+    """The examples of a set; stops if a file is missing or the set is not complete."""
+    try:
+        examples = SETS[name]()
+    except FileNotFoundError as error:
+        raise SystemExit(
+            f"{name}: {error.filename} is missing; run benchmarks/fetch_sentiment.py"
+        ) from error
+    if len(examples) != TEXTS[name]:
+        raise SystemExit(
+            f"{name}: {len(examples)} texts instead of {TEXTS[name]}; "
+            "run benchmarks/fetch_sentiment.py"
+        )
+    return examples
 
 
 def macro_f1(gold: list[str], predicted: list[str]) -> float:
@@ -144,7 +167,7 @@ def main() -> int:
         f"{'set':<12} {'texts':>6} {'macro-F1':>9} {'accuracy':>9} {'not neutral':>12} {'ms/text':>8}"
     )
     for name in names:
-        row = results[name] = measure(SETS[name](), polarity)
+        row = results[name] = measure(load(name), polarity)
         print(
             f"{name:<12} {row['texts']:>6} {row['macro_f1']:>9.3f} {row['accuracy']:>9.3f} "
             f"{row['not_neutral']:>12} {row['ms_per_text']:>8}"

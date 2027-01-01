@@ -59,6 +59,10 @@ def check() -> list[str]:
         ],
     )
     findings.add(
+        "confidence is not a number above 0 and at most 1",
+        [form for form, _, a in entries if not 0 < _number(a["confidence"], 0) <= 1],
+    )
+    findings.add(
         "subjectivity is not between 0 and 1",
         [form for form, _, a in entries if not 0 <= _number(a["subjectivity"], -1) <= 1],
     )
