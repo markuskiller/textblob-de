@@ -140,8 +140,6 @@ class PatternParser(BaseParser):
         else:
             _tokenized = text
 
-        print(_tokenized)
-
         _parsed = pattern_parsetree(
             _tokenized,
             # text is tokenized before it is passed on

@@ -423,3 +423,86 @@ def test_the_verb_table_has_the_forms_that_were_damaged():
     assert lemma("tue") == "tun"
     assert lemma("wuchsen") == "wachsen"
     assert "qüllen" not in pattern_de.verbs
+
+
+# --- lists in code ----------------------------------------------------------------
+
+
+def test_lists_in_code_without_mistakes():
+    import code_lists
+
+    assert code_lists.check() == []
+
+
+@pytest.mark.parametrize(
+    ("module", "name", "value", "finding"),
+    [
+        ("de", "ABBREVIATIONS", {"Dr.", " S."}, "abbreviation with a space at its start or end"),
+        ("de", "ABBREVIATIONS", {"Dr.", "usw"}, "without its full stop: 'usw'"),
+        (
+            "inflect",
+            "plural_inflections",
+            [("rau", "raün"), ("aal", "äle")],
+            "ue, ae or oe was wrongly made an umlaut: raün",
+        ),
+        (
+            "inflect",
+            "plural_inflections",
+            [("rau", "rauen"), ("frau", "frauen")],
+            "plural rule that never applies: frau (after rau)",
+        ),
+        (
+            "inflect",
+            "singular_inflections",
+            [("en", ""), ("innen", "in")],
+            "singular rule that never applies: innen (after en)",
+        ),
+        ("inflect", "gender_neuter", ("chen", "ung"), "gender ending listed twice: ung"),
+        ("inflect", "prefix_separable", ("ab", "weg", "weg"), "verb prefix listed twice: weg"),
+    ],
+)
+def test_mistakes_in_the_lists_in_code_are_found(monkeypatch, module, name, value, finding):
+    import code_lists
+
+    from textblob_de.ext._pattern.text import de
+    from textblob_de.ext._pattern.text.de import inflect
+
+    monkeypatch.setattr({"de": de, "inflect": inflect}[module], name, value)
+    findings = code_lists.check()
+    assert any(finding in message for message in findings), findings
+
+
+def test_a_gender_ending_behind_a_shorter_one_is_found(monkeypatch):
+    """The state before 0.5.0: the lists were tried one after the other."""
+    import code_lists
+
+    from textblob_de.ext._pattern.text.de import inflect
+
+    def in_order(word, pos="NN"):
+        for gender, endings in (
+            ("m", inflect.gender_masculine),
+            ("f", inflect.gender_feminine),
+            ("n", inflect.gender_neuter),
+        ):
+            if word.endswith(endings):
+                return gender
+        return None
+
+    monkeypatch.setattr(inflect, "gender", in_order)
+    assert code_lists.check() == [
+        "gender ending that never applies (gender() does not return its gender): lein (n), ma (n)"
+    ]
+
+
+def test_an_emoticon_in_two_classes_and_a_negation_twice_are_found(monkeypatch):
+    import code_lists
+
+    from textblob_de.ext._pattern import text as pattern
+    from textblob_de.sentiments import sentiment
+
+    monkeypatch.setitem(pattern.EMOTICONS, ("again", 0.5), {":-)"})
+    monkeypatch.setattr(sentiment, "negations", ("nicht", "kein", "nicht", "Nie"))
+    assert code_lists.check() == [
+        "emoticon in two classes: :-)",
+        "negation listed twice or not in lower case: nicht, Nie",
+    ]
