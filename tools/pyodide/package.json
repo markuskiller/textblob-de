@@ -1,0 +1,10 @@
+{
+  "name": "textblob-de-pyodide-tests",
+  "description": "Runs the tests of textblob-de in Pyodide: Python as WebAssembly, as in a browser",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "pyodide": "314.0.8"
+  }
+}

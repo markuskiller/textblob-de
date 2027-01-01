@@ -50,6 +50,8 @@ test = ["pytest>=8"]
 docs = ["sphinx>=8", "sphinx-rtd-theme>=3", "myst-parser>=4"]
 lint = ["ruff>=0.9", "mypy>=1.14"]
 build = ["build", "twine>=6.1", "packaging"]
+# Not part of "dev": the browsers are large. See tools/check_browser.py.
+browser = ["playwright>=1.55"]
 dev = [
     { include-group = "test" },
     { include-group = "docs" },
@@ -83,7 +85,11 @@ include = [
 minversion = "8.0"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
-markers = ["slow: tests that take longer (deselect with -m 'not slow')"]
+markers = [
+    "slow: tests that take longer (deselect with -m 'not slow')",
+    "subprocess: starts another Python process (skipped in a browser)",
+    "threads: starts threads (skipped in a browser)",
+]
 
 [tool.ruff]
 line-length = 99

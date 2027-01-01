@@ -96,12 +96,18 @@ if not TYPE_CHECKING:
 
     def __getattr__(name: str) -> object:
         """Import a public class or a submodule when it is first asked for."""
-        if name in _EXPORTS:
-            value = getattr(import_module(_EXPORTS[name]), name)
-        elif name in _SUBMODULES:
-            value = import_module(f"{__name__}.{name}")
-        else:
+        if name not in _EXPORTS and name not in _SUBMODULES:
             raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+        module = _EXPORTS.get(name, f"{__name__}.{name}")
+        try:
+            value = import_module(module)
+        except AttributeError as error:
+            # Python reports an AttributeError from this function as "cannot
+            # import name 'TextBlobDE'" and drops the reason. The reason is an
+            # error inside the imported module or one of its dependencies.
+            raise ImportError(f"cannot import {module}: {error}", name=module) from error
+        if name in _EXPORTS:
+            value = getattr(value, name)
         globals()[name] = value
         return value
 

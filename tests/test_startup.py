@@ -54,6 +54,7 @@ def opened_files(work, prepare=""):
     return out.splitlines()[-1].split(",") if out else []
 
 
+@pytest.mark.subprocess
 def test_import_does_not_import_nltk_or_textblob():
     out = run(
         "import sys, textblob_de\n"
@@ -67,6 +68,7 @@ def test_import_does_not_import_nltk_or_textblob():
     assert version == textblob_de.__version__
 
 
+@pytest.mark.subprocess
 def test_bundled_pattern_functions_need_neither_nltk_nor_textblob():
     out = run(
         "import sys\n"
@@ -86,6 +88,7 @@ def test_every_public_name_is_imported_on_first_use():
     assert set(textblob_de.__all__) <= set(dir(textblob_de))
 
 
+@pytest.mark.subprocess
 def test_from_import_and_star_import():
     out = run(
         "from textblob_de import TextBlobDE, PatternTagger\n"
@@ -96,6 +99,7 @@ def test_from_import_and_star_import():
     assert out == "textblob_de.blob textblob_de.taggers BlobberDE 13"
 
 
+@pytest.mark.subprocess
 def test_submodules_are_attributes_of_the_package():
     # As before 0.5.0, when the package imported all of them at once.
     out = run(
@@ -108,6 +112,22 @@ def test_submodules_are_attributes_of_the_package():
     )
 
 
+def test_an_error_inside_a_dependency_is_not_reported_as_a_missing_name(monkeypatch):
+    """Seen in Pyodide 0.27: NLTK failed with an AttributeError while it was imported, and
+    ``from textblob_de import TextBlobDE`` said "cannot import name 'TextBlobDE'"."""
+
+    def broken(module):
+        raise AttributeError("module 'http.client' has no attribute 'HTTPSConnection'")
+
+    monkeypatch.setattr(textblob_de, "import_module", broken)
+    monkeypatch.delitem(vars(textblob_de), "TextBlobDE", raising=False)
+    monkeypatch.delitem(vars(textblob_de), "blob", raising=False)
+    with pytest.raises(ImportError, match="cannot import textblob_de.blob: module 'http.client'"):
+        textblob_de.TextBlobDE  # noqa: B018
+    with pytest.raises(ImportError, match="cannot import textblob_de.blob: module 'http.client'"):
+        textblob_de.blob  # noqa: B018
+
+
 def test_unknown_attribute():
     with pytest.raises(AttributeError, match="has no attribute 'nothing'"):
         textblob_de.nothing  # noqa: B018
@@ -117,10 +137,12 @@ def test_lazy_modules_list_names_the_modules_of_the_public_names():
     assert sorted(textblob_de.__lazy_modules__) == sorted(set(textblob_de._EXPORTS.values()))
 
 
+@pytest.mark.subprocess
 def test_no_data_file_is_read_at_import():
     assert opened_files("import textblob_de.blob, textblob_de.classifiers") == []
 
 
+@pytest.mark.subprocess
 def test_data_files_are_read_on_first_use_and_only_once():
     work = (
         f"b = TextBlobDE({TEXT!r})\n"
@@ -141,6 +163,7 @@ def test_data_files_are_read_on_first_use_and_only_once():
     assert second == []
 
 
+@pytest.mark.subprocess
 def test_data_files_are_read_once_when_threads_start_together():
     work = (
         "import threading\n"
@@ -243,6 +266,7 @@ class SlowList(pattern_text.lazylist):
         list.append(self, "last")
 
 
+@pytest.mark.threads
 @pytest.mark.parametrize("container", [SlowTable, SlowList])
 def test_lazy_container_is_complete_for_every_thread(container):
     table = container()

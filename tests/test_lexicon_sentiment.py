@@ -32,6 +32,7 @@ def run(code):
 
 
 class TestModule:
+    @pytest.mark.subprocess
     def test_it_needs_neither_nltk_nor_textblob(self):
         out = run(
             "import sys\n"
@@ -41,6 +42,7 @@ class TestModule:
         )
         assert out.splitlines() == ["(1.0, 0.0)", "[]"]
 
+    @pytest.mark.subprocess
     def test_no_file_is_read_at_import_and_each_file_once(self):
         out = run(
             "import sys, threading\n"

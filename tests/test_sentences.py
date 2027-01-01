@@ -515,6 +515,7 @@ def test_pattern_parser_takes_bytes(encoding):
 # --- no NLTK data, no model -----------------------------------------------------------
 
 
+@pytest.mark.subprocess
 def test_quick_start_runs_without_nltk_data(tmp_path):
     """The default pipeline loads no NLTK resource: it works with an empty data directory."""
     code = """
