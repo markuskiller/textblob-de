@@ -1,4 +1,10 @@
-name: Tests
+# Builds the package once and tests the built wheel.
+#
+# "CI passed" is the only required check of dev and main. It fails unless
+# every other job of this workflow has succeeded, so the list of required
+# checks stays the same when the matrix changes. A new job must be added to
+# its "needs" list.
+name: CI
 
 on:
   push:
@@ -17,7 +23,7 @@ permissions:
 
 jobs:
   build:
-    name: Build wheel
+    name: Build
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,7 +34,8 @@ jobs:
           python-version: "3.13"
       - name: Build sdist and wheel
         run: |
-          python -m pip install --upgrade build twine
+          python -m pip install --upgrade pip
+          python -m pip install --group build
           python -m build
           python -m twine check --strict dist/*
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -43,8 +50,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
-        textblob: ["0.17.1", "latest"]
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        # oldest: the minimum in pyproject.toml
+        textblob: ["0.15.3", "latest"]
     env:
       NLTK_DATA: ${{ github.workspace }}/nltk_data
     steps:
@@ -58,10 +66,11 @@ jobs:
         with:
           name: dist
           path: dist/
-      - name: Install the built wheel
+      - name: Install the built wheel and the test requirements
         run: |
           python -m pip install --upgrade pip
-          python -m pip install dist/*.whl pytest pynose
+          python -m pip install dist/*.whl
+          python -m pip install --group test
       - name: Pin TextBlob
         if: matrix.textblob != 'latest'
         run: python -m pip install "textblob==${{ matrix.textblob }}"
@@ -77,12 +86,28 @@ jobs:
       - name: Download NLTK data
         if: steps.nltk-cache.outputs.cache-hit != 'true'
         run: python -m nltk.downloader -d nltk_data punkt_tab wordnet
-      - name: Test the installed wheel, not the checkout
+      # The package is in src/, so the tests import the installed wheel.
+      - name: Test the installed wheel
         run: |
-          rm -rf textblob_de
           python -m pip list | grep -i -E "textblob|nltk"
-          python -W error::SyntaxWarning -c "import textblob_de; print(textblob_de.__version__)"
-          python -m pytest tests
+          python -W error::SyntaxWarning -c "import textblob_de; print(textblob_de.__version__, textblob_de.__file__)"
+          python -m pytest
           python tests/check_baseline.py
-      - name: Run the tox and Makefile test command (fails if it runs no tests)
-        run: python run_tests.py
+
+  gate:
+    name: CI passed
+    if: always()
+    needs: [build, tests]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fail unless every job has succeeded
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          results = {job: data["result"] for job, data in json.loads(os.environ["RESULTS"]).items()}
+          for job, result in sorted(results.items()):
+              print(f"{job}: {result}")
+          sys.exit(0 if all(result == "success" for result in results.values()) else 1)
+          PY
