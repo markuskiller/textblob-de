@@ -215,6 +215,40 @@
    "out": "Traceback (most recent call last):\n  ...\nNotImplementedError\n"
   }
  ],
+ "limits-words": [
+  {
+   "in": "from textblob_de import LexiconAnalyzer, TextBlobDE",
+   "out": ""
+  },
+  {
+   "in": "text = \"Sie sagte: „Ich komme morgen.“\"",
+   "out": ""
+  },
+  {
+   "in": "TextBlobDE(text).words",
+   "out": "WordList(['Sie', 'sagte', '„Ich', 'komme', 'morgen.“'])\n"
+  },
+  {
+   "in": "TextBlobDE(text).tags",
+   "out": "[('Sie', 'PRP'), ('sagte', 'VB'), ('„Ich', 'NN'), ('komme', 'VB'), ('morgen.“', 'NN')]\n"
+  },
+  {
+   "in": "TextBlobDE(text.replace(\"„\", '\"').replace(\"“\", '\"')).words",
+   "out": "WordList(['Sie', 'sagte', 'Ich', 'komme', 'morgen'])\n"
+  },
+  {
+   "in": "TextBlobDE(\"Das war „schlecht“.\").polarity",
+   "out": "0.0\n"
+  },
+  {
+   "in": "LexiconAnalyzer().analyze(\"Das war „schlecht“.\").polarity",
+   "out": "-1.0\n"
+  },
+  {
+   "in": "TextBlobDE(\"Die Qing-Dynastie schrieb E-Mails.\").words",
+   "out": "WordList(['Die', 'Qing-Dynastie', 'schrieb', 'E-Mails'])\n"
+  }
+ ],
  "pattern-adjectives": [
   {
    "in": "from textblob_de.packages import pattern_de",

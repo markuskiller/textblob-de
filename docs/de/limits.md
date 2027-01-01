@@ -9,7 +9,7 @@ Diese Seite sagt, wie oft. Gemessen wurde an veröffentlichten Testtexten, in de
 | Aufgabe | Richtig, von 100 | Gut für | Nicht gut für |
 |---|---|---|---|
 | Sätze | 90 von 100 Satzenden gefunden; 99 von 100 gesetzten stimmen | Fliesstext mit Satzzeichen | Titel, Listen, Text ohne Schlusszeichen (siehe die Option [`newlines`](sentences.md)) |
-| Wörter eines Satzes | 97 bis 100 (gemessen für 0.4.4) | jeden Text | |
+| Wörter eines Satzes | 97 bis 100 | Fliesstext | direkte Rede in deutschen Anführungszeichen (`„Ich`), siehe [Wörter](#wörter) |
 | Wortarten (Wortklasse) | 85 bis 89 | Nomen, Verben, Adjektive eines Textes zählen | eine Aussage über ein einzelnes Wort |
 | Wortarten (genaues deutsches Tag) | 79 bis 83 | | Grammatikanalyse |
 | Grundformen | 76 bis 78 von 100 Nomen, Verben und Adjektiven | gebräuchliche Verben und Adjektive | Nomen im Plural, seltene Wörter |
@@ -51,6 +51,26 @@ Für Text mit Titeln oder Listen hilft die Option `newlines` des Tokenizers. Fal
 | LIT | Zeilen mit höchstens 38 Zeichen | 2 / 93 | 139 / 46 | 6'076 / 5 |
 
 `"auto"` findet die meisten Titel, wenn eine Zeile ein Absatz ist. Für schmale Spalten eignet es sich nicht, und `"break"` nur für Text mit einem Satz oder Titel pro Zeile.
+
+## Wörter
+
+Gemessen an den Sätzen der vier Sammlungen. Ein Wort gilt als gefunden, wenn es dort beginnt und endet, wo die Sammlung ein Wort hat. Der Wert ist F1, wie oben.
+
+| Testtext | Wörter | 0.4.4 | 0.5.0 |
+|---|---|---|---|
+| GSD: Web, Nachrichten, Rezensionen | 16'225 | 0.978 | 0.978 |
+| HDT: Computernachrichten | 37'354 | 0.993 | 0.993 |
+| PUD: Nachrichten, Wikipedia | 21'001 | 0.969 | 0.970 |
+| LIT: Prosa um 1800 | 40'340 | 0.996 | 0.996 |
+
+```{cast} limits-words
+```
+
+In Worten:
+
+- 97 bis 100 von 100 Wörtern werden dort getrennt, wo die Sammlungen trennen.
+- **Deutsche Anführungszeichen bleiben am Wort daneben hängen**: `„Ich`, `morgen.“`, ebenso `«` und `»`. Ein solches Wort wird in den Wortlisten nicht gefunden: Es gilt als Nomen, und die Standard-Stimmungsanalyse findet keinen Wert dafür (`LexiconAnalyzer` trennt die Wörter selbst und findet ihn). Gerade Anführungszeichen (`"`) werden abgetrennt. Ersetze bei einem Text mit direkter Rede zuerst die Zeichen, wie im Beispiel.
+- Ein Kompositum mit Bindestrich bleibt ein Wort (`Qing-Dynastie`, `E-Mails`). Die Sammlungen trennen am Bindestrich; das ist der häufigste Unterschied und eine Frage der Konvention.
 
 ## Wortarten und Grundformen
 
@@ -134,6 +154,7 @@ Die Programme, die diese Zahlen geliefert haben, liegen im Ordner [`benchmarks`]
 uv run python benchmarks/fetch_ud.py
 uv run python benchmarks/sentences.py
 uv run python benchmarks/newlines.py
+uv run python benchmarks/words.py
 uv run python benchmarks/tagging.py
 uv run python benchmarks/fetch_sentiment.py
 uv run python benchmarks/sentiment.py
