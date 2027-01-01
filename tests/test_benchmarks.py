@@ -50,3 +50,21 @@ def test_rules_are_put_back_after_an_error(benchmark):
 def test_unknown_rule(benchmark):
     with pytest.raises(ValueError, match="unknown rules"), benchmark.rules_switched_off(["R9"]):
         pass
+
+
+def test_sentiment_benchmark_passes_options_to_the_analyzer(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    spec = importlib.util.spec_from_file_location(
+        "benchmark_sentiment", SCRIPT.parent / "sentiment.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.parse_options([]) == {}
+    assert module.parse_options(["lemmatize=false", "threshold=0.5"]) == {
+        "lemmatize": False,
+        "threshold": 0.5,
+    }
+    assert module.polarity_function("LexiconAnalyzer")("Das ist nicht gut.") == -1.0
+    assert module.polarity_function("LexiconAnalyzer", {"negation": False})("nicht gut") == 1.0
+    assert module.polarity_function("pattern")("Das ist gut.") == 1.0

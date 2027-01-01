@@ -13,6 +13,8 @@ SB10k is the only text on which a threshold may be tuned.
     python benchmarks/sentiment.py                  # table for the installed version
     python benchmarks/sentiment.py --set "SB10k train"
     python benchmarks/sentiment.py --json out.json
+    python benchmarks/sentiment.py --analyzer LexiconAnalyzer
+    python benchmarks/sentiment.py --analyzer LexiconAnalyzer --option lemmatize=false
 """
 
 import argparse
@@ -113,13 +115,24 @@ def label(polarity: float, threshold: float = 0.0) -> str:
     return "neutral"
 
 
-def polarity_function(analyzer: str) -> Callable[[str], float]:
+def parse_options(options: list[str]) -> dict[str, object]:
+    """``["lemmatize=false", "threshold=0"]`` as keyword arguments (values are JSON)."""
+    parsed = {}
+    for option in options:
+        name, _, value = option.partition("=")
+        parsed[name] = json.loads(value)
+    return parsed
+
+
+def polarity_function(
+    analyzer: str, options: dict[str, object] | None = None
+) -> Callable[[str], float]:
     import textblob_de
     from textblob_de import TextBlobDE
 
     if analyzer == "pattern":
         return lambda text: TextBlobDE(text).sentiment.polarity
-    instance = getattr(textblob_de, analyzer)()
+    instance = getattr(textblob_de, analyzer)(**(options or {}))
     return lambda text: instance.analyze(text)[0]
 
 
@@ -152,6 +165,13 @@ def main() -> int:
         help="'pattern' (the default of TextBlobDE) or the name of an analyzer class of textblob_de",
     )
     parser.add_argument(
+        "--option",
+        action="append",
+        default=[],
+        metavar="NAME=VALUE",
+        help="keyword argument for the analyzer class, the value as JSON (lemmatize=false)",
+    )
+    parser.add_argument(
         "--set", action="append", choices=list(SETS), help="default: the three test sets"
     )
     parser.add_argument("--json", metavar="FILE", help="write the results to FILE")
@@ -159,10 +179,12 @@ def main() -> int:
 
     import textblob_de
 
-    polarity = polarity_function(args.analyzer)
+    options = parse_options(args.option)
+    polarity = polarity_function(args.analyzer, options)
     names = args.set or list(TEST_SETS)
     results = {}
-    print(f"textblob-de {textblob_de.__version__}, analyzer: {args.analyzer}")
+    described = "".join(f", {name}={value!r}" for name, value in options.items())
+    print(f"textblob-de {textblob_de.__version__}, analyzer: {args.analyzer}{described}")
     print(
         f"{'set':<12} {'texts':>6} {'macro-F1':>9} {'accuracy':>9} {'not neutral':>12} {'ms/text':>8}"
     )
@@ -175,6 +197,7 @@ def main() -> int:
     record: dict[str, object] = {
         "version": textblob_de.__version__,
         "analyzer": args.analyzer,
+        "options": options,
         "sets": results,
     }
     if all(name in results for name in TEST_SETS):

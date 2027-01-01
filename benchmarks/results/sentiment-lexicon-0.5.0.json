@@ -1,0 +1,32 @@
+{
+ "version": "0.5.0a1",
+ "analyzer": "LexiconAnalyzer",
+ "options": {},
+ "sets": {
+  "SB10k": {
+   "texts": 870,
+   "macro_f1": 0.547,
+   "accuracy": 0.554,
+   "not_neutral": 459,
+   "failed": 0,
+   "ms_per_text": 0.13
+  },
+  "GermEval": {
+   "texts": 2369,
+   "macro_f1": 0.364,
+   "accuracy": 0.469,
+   "not_neutral": 1119,
+   "failed": 0,
+   "ms_per_text": 0.11
+  },
+  "PotTS": {
+   "texts": 1514,
+   "macro_f1": 0.629,
+   "accuracy": 0.682,
+   "not_neutral": 740,
+   "failed": 0,
+   "ms_per_text": 0.06
+  }
+ },
+ "mean_macro_f1": 0.513
+}
