@@ -10,13 +10,7 @@ The project uses [uv](https://docs.astral.sh/uv/) for environments and tasks. Ru
 uv sync
 ```
 
-Creates `.venv`, installs the package in editable mode and the `dev` dependency group (tests, docs, lint, build). Nothing else is needed before running the tests, except the NLTK data below.
-
-```
-uv run python -m nltk.downloader punkt_tab
-```
-
-The sentence splitter still loads NLTK's `punkt_tab`. No other NLTK data is needed.
+Creates `.venv`, installs the package in editable mode and the `dev` dependency group (tests, docs, lint, build). Nothing else is needed before running the tests: the package and its tests use no NLTK data.
 
 ## Tests
 
@@ -41,6 +35,17 @@ Test another Python or TextBlob version:
 ```
 uv run --python 3.10 --with "textblob==0.17.1" pytest
 ```
+
+## Benchmarks
+
+```
+uv run python benchmarks/fetch_ud.py                 # once: test sets, to benchmarks/data (ignored)
+uv run python benchmarks/sentences.py                # sentence splitting, development sets
+uv run python benchmarks/sentences.py --errors GSD   # read the errors of one development set
+uv run python benchmarks/sentences.py --heldout      # held-out part: totals only
+```
+
+`benchmarks/` is not part of the sdist or the wheel. The downloaded corpora are data for measuring: nothing from them enters the repository. A new sentence rule must follow the protocol in [CONTRIBUTING.md](CONTRIBUTING.md#sentence-rules).
 
 ## Lint and format
 
