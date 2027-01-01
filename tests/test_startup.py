@@ -93,7 +93,7 @@ def test_from_import_and_star_import():
         "print(TextBlobDE.__module__, PatternTagger.__module__, BlobberDE.__name__, "
         "len([n for n in dir() if not n.startswith('_')]))"
     )
-    assert out == "textblob_de.blob textblob_de.taggers BlobberDE 12"
+    assert out == "textblob_de.blob textblob_de.taggers BlobberDE 13"
 
 
 def test_submodules_are_attributes_of_the_package():

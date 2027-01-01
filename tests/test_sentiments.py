@@ -150,6 +150,21 @@ def test_assessments_of_nouns_and_intensity_words():
     ]
 
 
+@pytest.mark.parametrize(
+    "text", ["Ich will mehr!", "Kaum!", "Das ist viel!", "Versprich mehr, als du halten kannst!"]
+)
+def test_exclamation_mark_after_an_intensity_word(text):
+    """``PatternAnalyzer(lemmatize=False)`` raised ``KeyError: '!'`` (0.5.0 before its release)."""
+    assert DeAnalyzer(lemmatize=False).analyze(text) == (0.0, 0.0)
+    assert DeAnalyzer().analyze(text) == (0.0, 0.0)
+    assert sentiment_lexicon(text).assessments == []
+
+
+def test_exclamation_mark_after_an_intensity_word_and_a_known_word():
+    assert DeAnalyzer(lemmatize=False).analyze("Das ist gut, viel!") == (1.0, 0.0)
+    assert DeAnalyzer(lemmatize=False).analyze("Das ist viel schöner!").polarity > 0
+
+
 def test_assessments_keep_the_label_of_a_word():
     """A word that was annotated with a label gives that label, as in the bundled code."""
     lexicon = Sentiment(path="", language="de", negations=("nicht",), modifiers=("RB", "JJ"))

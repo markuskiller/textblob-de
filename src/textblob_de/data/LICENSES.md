@@ -12,6 +12,8 @@ Every data file in the `textblob-de` wheel, with its source, its licence and whe
 | `ext/_pattern/text/de/de-frequency.txt` | Relative word frequencies, 12,535 words | as above | BSD-3-Clause | No |
 | `ext/_pattern/text/de/de-verbs.txt` | Verb table, 2,007 lines | as above | BSD-3-Clause | Yes. For textblob-de 0.5.0 (2027): 57 forms of seven verbs in which `ue` had been turned into `ü` corrected (`überqueren`, `quellen`, `bequemen`, `quetschen`, `tun`, `kundtun`, `brauen`), one form with a capital letter corrected. The header of the file names them |
 
+The table of emoji, the emoticon patterns and the list of negations in `lexicon_sentiment.py` are part of the code (MIT). They were written for textblob-de from the maintainers' own knowledge; nothing is copied from another lexicon or emoji list.
+
 Schneider, G. & Volk, M. (1998). Adding Manual Constraints and Lexical Look-up to a Brill-Tagger for German. Proceedings of the ESSLLI workshop on recent advances in corpus annotation. Saarbrücken, Germany.
 
 The Python code under `ext/_pattern/` is a copy of parts of pattern (BSD-3-Clause, Copyright (c) 2011-2013 University of Antwerp, Belgium) with modifications by Markus Killer; each file names its upstream commit. All other code is part of textblob-de (MIT).

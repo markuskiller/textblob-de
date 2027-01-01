@@ -506,3 +506,23 @@ def test_an_emoticon_in_two_classes_and_a_negation_twice_are_found(monkeypatch):
         "emoticon in two classes: :-)",
         "negation listed twice or not in lower case: nicht, Nie",
     ]
+
+
+def test_mistakes_in_the_emoji_table_and_the_negations_of_the_lexicon_analyzer_are_found(
+    monkeypatch,
+):
+    import code_lists
+
+    from textblob_de import lexicon_sentiment
+
+    monkeypatch.setattr(
+        lexicon_sentiment, "_EMOJI_POSITIVE", "\U0001f600\u2764\ufe0f\U0001f44d\U0001f3fdx"
+    )
+    monkeypatch.setattr(lexicon_sentiment, "_EMOJI_NEGATIVE", "\U0001f61e\U0001f600")
+    monkeypatch.setattr(lexicon_sentiment, "NEGATIONS", frozenset({"nicht", "Kein", "gar nicht"}))
+    assert code_lists.check() == [
+        "emoji listed twice or in two classes: \U0001f600",
+        "entry of the emoji table that is not one sign (a letter, a modifier, a variation "
+        "selector): U+FE0F, U+1F3FD, U+0078",
+        "negation of the lexicon analyzer that is not a word in lower case: Kein, gar nicht",
+    ]

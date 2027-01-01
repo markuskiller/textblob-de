@@ -30,6 +30,7 @@ WHEEL_PACKAGE_FILES = {
     "textblob_de/blob.py",
     "textblob_de/classifiers.py",
     "textblob_de/lemmatizers.py",
+    "textblob_de/lexicon_sentiment.py",
     "textblob_de/np_extractors.py",
     "textblob_de/packages.py",
     "textblob_de/parsers.py",
