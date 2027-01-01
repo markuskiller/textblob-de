@@ -75,6 +75,16 @@ A release is published by the workflow `.github/workflows/publish.yml` when a Gi
 
 If an upload stops half-way, use *Re-run failed jobs* on the page of the workflow run. Do not use *Re-run all jobs*.
 
+### Sentence Rules
+
+The default tokenizer splits sentences by rule (`src/textblob_de/_sentences.py`): a list of abbreviations (`src/textblob_de/data/de-abbreviations.txt`) and the rules R1 to R8. A change to the rules or the list changes output, so it needs figures:
+
+1. Nothing from a text that a rule was tuned on enters the repository: no sentences, no excerpts, no derived tables. Tests use sentences written for them.
+2. `python benchmarks/sentences.py` measures the *development sets* (the test files of four German Universal Dependencies treebanks and the two dialogue texts in `tests/data`). Their errors may be read (`--errors GSD`). `--heldout` measures sentences from two training files; only its totals are looked at, never its errors.
+3. A rule is accepted if it states a general convention of written German, repairs at least five development errors, causes no new development error and does not raise the held-out error total (false splits plus missed boundaries). No rule for a single word or a single case.
+4. An abbreviation is only added to the list if it is not also an ordinary word or a first name that can end a sentence (`max`, `art`, `so`, `dir`, `mag`, `jan`, ...): an abbreviation of the list never ends a sentence before a noun.
+5. The pull request reports the table before and after, and regenerates `tests/data/golden.json` and `benchmarks/results/`.
+
 ### Protected Branches and Tags
 
 - `dev` and `main` can only be changed by pull request. The check *CI passed* must be green, and all review comments must be resolved. This applies to administrators, too. *CI passed* is the last job of `.github/workflows/tests.yml`; it fails unless every other job of that workflow has succeeded. It is the only required check, so the list of required checks (*Settings > Branches*) stays the same when Python versions, platforms or jobs are added or removed. A new job must be added to the `needs` list of *CI passed*.

@@ -9,15 +9,15 @@
 """Various tokenizer implementations."""
 
 import string
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from itertools import chain
 from typing import Any
 
 import nltk
 from textblob.base import BaseTokenizer
-from textblob.decorators import requires_nltk_corpus
 from textblob.utils import strip_punc
 
+from textblob_de._sentences import SentenceSplitter, protect_ordinals, restore_ordinals
 from textblob_de.packages import pattern_de, pattern_text
 
 find_sentences = pattern_text.find_tokens
@@ -27,24 +27,56 @@ ABBREVIATIONS_DE = pattern_de.ABBREVIATIONS
 
 
 class NLTKPunktTokenizer(BaseTokenizer):
-    """Tokenizer included in ``nltk.tokenize.punkt`` package.
+    """The default tokenizer of ``textblob-de``.
 
-    This is the default tokenizer in ``textblob-de``
+    Sentences are found by the code of NLTK's Punkt tokenizer, used *without*
+    a trained model: a list of German abbreviations and a set of rules for
+    quotation marks, ordinal numbers, dates and ellipses take its place. No
+    NLTK data has to be downloaded. Words are split by NLTK's Treebank
+    tokenizer.
 
-    **PROs:**
+    Abbreviations of your own texts can be added::
 
-    * trained model available for German
-    * deals with many abbreviations and common German tokenization problems oob
+        >>> from textblob_de import TextBlobDE
+        >>> from textblob_de.tokenizers import NLTKPunktTokenizer
+        >>> tokenizer = NLTKPunktTokenizer(abbreviations=["Abschn.", "lfd."])
+        >>> blob = TextBlobDE("Siehe Abschn. Drei der lfd. Ausgabe.", tokenizer=tokenizer)
+        >>> len(blob.sentences)
+        1
 
-    **CONs:**
+    :param abbreviations: (optional) abbreviations in addition to the bundled
+        list (``textblob_de/data/de-abbreviations.txt``). Upper or lower case,
+        with or without the final full stop: ``"Abschn."``, ``"i.d.R."``.
+    :param newlines: (optional) what a single line break means.
+        ``"space"`` (default): nothing, it counts as a space; only a blank
+        line ends a sentence.
+        ``"break"``: every line break ends a sentence (one sentence or
+        heading per line).
+        ``"auto"``: a line break ends a sentence if the line has no final
+        punctuation, does not end in a comma or a hyphen and is clearly
+        shorter than a full line. For headings and lists in running text;
+        not suitable for narrow columns.
 
-    * not very flexible (model has to be re-trained on your own corpus)
+    **Limits:**
+
+    * a sentence without final punctuation (a heading, for example) is only
+      found at a blank line, or with ``newlines="break"`` or ``"auto"``
+    * after an abbreviation of the list, a new sentence is only found if it
+      starts with an article, pronoun, preposition, conjunction or adverb
+      (``... Brot usw. Dann geht er.``), not if it starts with a noun or a
+      name (``... Brot usw. Peter wartet.`` stays one sentence)
+
+    .. versionchanged:: 0.5.0
+        Rule-only sentence splitting; the NLTK resource ``punkt_tab`` is no
+        longer used. New parameters ``abbreviations`` and ``newlines``.
 
     """
 
-    def __init__(self) -> None:
+    def __init__(
+        self, abbreviations: Iterable[str] | str | None = None, newlines: str = "space"
+    ) -> None:
         self.tokens: list[Any] = []
-        self.sent_tok = nltk.tokenize.load("tokenizers/punkt/german.pickle")
+        self.sent_tok = SentenceSplitter(abbreviations=abbreviations, newlines=newlines)
         self.word_tok = nltk.tokenize.TreebankWordTokenizer()
 
     def tokenize(self, text: str, include_punc: bool = True, nested: bool = False) -> list[Any]:
@@ -65,19 +97,19 @@ class NLTKPunktTokenizer(BaseTokenizer):
         else:
             return list(chain.from_iterable(self.tokens))
 
-    @requires_nltk_corpus
     def sent_tokenize(self, text: str, **kwargs: Any) -> list[str]:
-        """NLTK's sentence tokenizer (currently PunktSentenceTokenizer).
+        """Return the sentences of the text as a list of strings.
 
-        Uses an unsupervised algorithm to build a model for abbreviation
-        words, collocations, and words that start sentences, then uses
-        that to find sentence boundaries.
+        Every sentence is a part of the text, unchanged.
+
+        :param realign_boundaries: (optional) closing quotation marks and
+            brackets after the end of a sentence belong to that sentence.
+            Default: True.
 
         """
-        sentences = self.sent_tok.tokenize(
+        return self.sent_tok.tokenize(
             text, realign_boundaries=kwargs.get("realign_boundaries", True)
         )
-        return sentences
 
     def word_tokenize(self, text: str, include_punc: bool = True) -> list[str]:
         """The Treebank tokenizer uses regular expressions to tokenize text as
@@ -134,8 +166,16 @@ class PatternTokenizer(BaseTokenizer):
 
     **CONs:**
 
-    * ordinal numbers cause sentence breaks
     * indices of Sentence() objects cannot be computed
+
+    Numbers with a full stop are treated by the same rules as in
+    :class:`NLTKPunktTokenizer`: an ordinal inside a sentence (``der 3. Mai``,
+    ``im 2. Stock``, ``am 3. und 4. Mai``) does not end it, a number at the
+    end of a sentence (``Er ist 3. Sie ist 4.``) does.
+
+    .. versionchanged:: 0.5.0
+        Ordinals are recognised by rule. In 0.4.4 the numbers ``0.`` to
+        ``31.`` never ended a sentence.
 
     """
 
@@ -168,14 +208,15 @@ class PatternTokenizer(BaseTokenizer):
 
         """
 
+        protected, mark = protect_ordinals(text)
         sentences = find_sentences(
-            text,
+            protected,
             punctuation=kwargs.get("punctuation", PUNCTUATION),
             abbreviations=kwargs.get("abbreviations", ABBREVIATIONS_DE),
             replace=kwargs.get("replace", replacements),
             linebreak=r"\n{2,}",
         )
-        return sentences
+        return restore_ordinals(sentences, mark)
 
     def word_tokenize(self, sentences: str, include_punc: bool = True) -> list[str]:
         #: Do not process empty strings (Issue #3)

@@ -31,23 +31,17 @@ This Python package is being developed as a `TextBlob` **Language Extension**. S
 
 ```
 $ pip install -U textblob-de
-$ python -m textblob.download_corpora
 ```
 
 Or the latest development version:
 
 ```
 $ pip install -U git+https://github.com/markuskiller/textblob-de.git@dev
-$ python -m textblob.download_corpora
 ```
 
 > **Note**
 >
-> `TextBlob` will be installed/upgraded automatically when running `pip install`. The second line (`python -m textblob.download_corpora`) downloads/updates nltk corpora and language models used in `TextBlob`.
-
-> **Note**
->
-> With `TextBlob` older than 0.19, one more download can be necessary. If you get `LookupError: Resource punkt_tab not found`, run `python -m nltk.downloader punkt_tab`.
+> `TextBlob` is installed automatically. Nothing else has to be downloaded: since 0.5.0 `textblob-de` needs no NLTK data and no language model (`python -m textblob.download_corpora` is only needed for the English classes of `TextBlob`).
 
 ## Usage
 
@@ -93,6 +87,23 @@ WordList(['Mai 2014', 'Dr. Meier', 'seinen 43. Geburtstag', 'Kuchen einzukaufen'
 >>> blob.tags
 [('Das', 'DT'), ('Auto', 'NN'), ('ist', 'VB'), ('sehr', 'RB'), ('schön', 'JJ'), ('.', '.')]
 ```
+
+Sentences are found by rule, with a list of German abbreviations. Abbreviations of your own texts can be added, and you can say what a line break means:
+
+```python
+>>> from textblob_de import NLTKPunktTokenizer
+>>> text = "Das Gerät ist lt. Hst. Angabe wartungsfrei. Es läuft seit Jahren."
+>>> TextBlob(text).sentences
+[Sentence("Das Gerät ist lt. Hst."), Sentence("Angabe wartungsfrei."), Sentence("Es läuft seit Jahren.")]
+>>> tokenizer = NLTKPunktTokenizer(abbreviations=["Hst."])
+>>> TextBlob(text, tokenizer=tokenizer).sentences
+[Sentence("Das Gerät ist lt. Hst. Angabe wartungsfrei."), Sentence("Es läuft seit Jahren.")]
+>>> page = "Einkaufsliste\nBrot und Käse\nWir gehen am Samstag auf den Markt und kaufen dort alles ein."
+>>> TextBlob(page, tokenizer=NLTKPunktTokenizer(newlines="auto")).sentences
+[Sentence("Einkaufsliste"), Sentence("Brot und Käse"), Sentence("Wir gehen am Samstag auf den Markt und kaufen dort alles ein.")]
+```
+
+`newlines="space"` (the default) treats a single line break as a space, `newlines="break"` ends a sentence at every line break, and `newlines="auto"` ends it after a short line without final punctuation (headings, lists). A blank line always ends a sentence.
 
 ```python
 >>> blob = TextBlob("Das Auto ist sehr schön.")

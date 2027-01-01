@@ -21,7 +21,7 @@ except:
 # Import parser base classes.
 from .. import (
     Lexicon, Model, Morphology, Context, Parser as _Parser, ngrams, pprint, commandline,
-    PUNCTUATION
+    PUNCTUATION, decode_string
 )
 # Import parser universal tagset.
 from .. import (
@@ -59,6 +59,9 @@ from .inflect import (
 )
 # Import all submodules.
 from . import inflect
+
+# textblob-de: rules for ordinal numbers (the package five levels up).
+from ....._sentences import protect_ordinals, restore_ordinals
 
 #--- GERMAN PARSER ---------------------------------------------------------------------------------
 # The German parser (accuracy 96% for known words) is based on Schneider & Volk's language model:
@@ -163,8 +166,9 @@ def stts2universal(token, tag):
     return penntreebank2universal(*stts2penntreebank(token, tag))
 
 #let's add some legal abbreviations, too
-#let's also completely rule out at least simple ordinals
-#let's also rule out anything that could be a date
+# textblob-de 0.5.0: the ordinals "0." to "31." are no longer listed here.
+# Rules decide whether a number with a full stop is an ordinal inside a
+# sentence, see Parser.find_tokens() below and textblob_de/_sentences.py.
 ABBREVIATIONS = set((
     "Abs.", "Abt.", "Ass.", "Br.", "Ch.", "Chr.", "Cie.", "Co.", "Dept.", "Diff.", 
     "Dr.", "Eidg.", "Exp.", "Fam.", "Fr.", "Hrsg.", "Inc.", "Inv.", "Jh.", "Jt.", "Kt.", 
@@ -177,10 +181,6 @@ ABBREVIATIONS = set((
     "d.h.", "h.c.", u"o.ä.", "u.a.", "z.B.", "z.T.", "z.Zt.", "z. B.", "d. h.", "h. c.", 
     u"o. ä.", "u. a.", "z. B.", "z. T.", "z. Zt.",
     "BGBl.", "ABl.", "Bundesgesetzbl.",
-    "0.", "1.", "2.", "3.", "4.", "5.", "6.", "7.", "8.", "9.", "10.", "11.", "12.", "13.",
-    "14.", "15.", "16.", "17.", "18.", "19.", "20.", "21.", "22.", "23.", "24.", "25.", "26.",
-    "27.", "28.", "29.", "30.", "31."
-    
 ))
 
 def find_lemmata(tokens):
@@ -203,7 +203,11 @@ class Parser(_Parser):
     def find_tokens(self, tokens, **kwargs):
         kwargs.setdefault("abbreviations", ABBREVIATIONS)
         kwargs.setdefault("replace", {})
-        return _Parser.find_tokens(self, tokens, **kwargs)
+        # textblob-de: the full stop of an ordinal number inside a sentence
+        # ("der 3. Mai") is hidden from the tokenizer and put back afterwards.
+        # Byte strings are decoded as in the base class (UTF-8, then Windows-1252).
+        tokens, mark = protect_ordinals(decode_string(tokens))
+        return restore_ordinals(_Parser.find_tokens(self, tokens, **kwargs), mark)
         
     def find_lemmata(self, tokens, **kwargs):
         return find_lemmata(tokens)

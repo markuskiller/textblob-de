@@ -53,7 +53,7 @@ jobs:
           path: dist/
 
   tests:
-    name: Python ${{ matrix.python-version }}, TextBlob ${{ matrix.textblob }}, ${{ matrix.os }}
+    name: Python ${{ matrix.python-version }}, TextBlob ${{ matrix.textblob }}, ${{ matrix.os }}${{ matrix.nltk && format(', NLTK {0}', matrix.nltk) || '' }}
     needs: build
     runs-on: ${{ matrix.os }}
     strategy:
@@ -63,8 +63,18 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
         # oldest: the minimum in pyproject.toml
         textblob: ["0.15.3", "latest"]
+        include:
+          # The sentence splitter uses NLTK's Punkt code with its own settings.
+          # The oldest combination on Linux also gets an old NLTK release
+          # (this entry adds the key to that job, it does not add a job): the
+          # output (golden test) must not depend on the NLTK version.
+          - os: ubuntu-24.04
+            python-version: "3.10"
+            textblob: "0.15.3"
+            nltk: "3.8.1"
     env:
-      NLTK_DATA: ${{ github.workspace }}/nltk_data
+      # No NLTK data is downloaded: the package and its tests need none.
+      NLTK_DATA: ${{ github.workspace }}/no-nltk-data
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,19 +95,9 @@ jobs:
       - name: Pin TextBlob
         if: matrix.textblob != 'latest'
         run: python -m pip install "textblob==${{ matrix.textblob }}"
-      - name: Cache NLTK data
-        id: nltk-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: nltk_data
-          key: nltk-data-punkt_tab-v2
-          enableCrossOsArchive: true
-      # punkt_tab is enough: NLTK >= 3.9 serves 'tokenizers/punkt/german.pickle'
-      # (requested in textblob_de/tokenizers.py) from punkt_tab and no longer
-      # loads the pickle files of the old 'punkt' package.
-      - name: Download NLTK data
-        if: steps.nltk-cache.outputs.cache-hit != 'true'
-        run: python -m nltk.downloader -d nltk_data punkt_tab
+      - name: Pin NLTK
+        if: matrix.nltk
+        run: python -m pip install "nltk==${{ matrix.nltk }}"
       # The package is in src/, so the tests import the installed wheel.
       - name: Test the installed wheel
         run: |

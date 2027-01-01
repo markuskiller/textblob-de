@@ -9,6 +9,7 @@ import textblob_de
 PACKAGE = Path(textblob_de.__file__).resolve().parent
 
 DATA_FILES = [
+    "data/de-abbreviations.txt",
     "data/de-sentiment.xml",
     "data/LICENSES.md",
     "ext/_pattern/text/de/de-context.txt",

@@ -221,8 +221,7 @@ class TestPatternTokenizer:
             "Meier",
             "feiert",
             "seinen",
-            "43",
-            ".",
+            "43.",
             "Geburtstag",
             ".",
             "Er",
@@ -281,10 +280,10 @@ class TestPatternTokenizer:
                 "Meier",
                 "feiert",
                 "seinen",
-                "43",
+                "43.",
+                "Geburtstag",
                 ".",
             ],
-            ["Geburtstag", "."],
             [
                 "Er",
                 "wünscht",
@@ -310,13 +309,13 @@ class TestPatternTokenizer:
     def test_sent_tokenize(self):
         sents = self.tokenizer.sent_tokenize(self.text)
         assert sents == [
-            "Heute ist der 3. Mai 2014 und Dr. Meier feiert seinen 43 .",
-            "Geburtstag .",
+            "Heute ist der 3. Mai 2014 und Dr. Meier feiert seinen 43. Geburtstag .",
             "Er wünscht sich z. B. einen Pullover von Frau v. Stein .",
         ]
 
     def test_ordinals_and_dates_do_not_end_a_sentence(self):
-        # Since 0.4.4, "0." to "31." are abbreviations (0.4.3 split after them).
+        # 0.4.3 split after every number with a full stop, 0.4.4 never after
+        # "0." to "31."; since 0.5.0 rules decide (see textblob_de/_sentences.py).
         assert self.tokenizer.sent_tokenize("Heute ist der 3. Mai 2014.") == [
             "Heute ist der 3. Mai 2014 ."
         ]
@@ -325,13 +324,35 @@ class TestPatternTokenizer:
             "Sie auch .",
         ]
 
-    def test_sentence_final_number_up_to_31_is_not_split(self):
-        # Known limitation of the ordinals: a sentence that ends in a number
-        # from 0 to 31 runs into the next sentence. Larger numbers are split.
-        assert self.tokenizer.sent_tokenize("Er ist 3. Sie ist 4.") == ["Er ist 3. Sie ist 4."]
+    def test_sentence_final_number_ends_the_sentence(self):
+        # In 0.4.4 a sentence that ended in a number from 0 to 31 ran into
+        # the next one.
+        assert self.tokenizer.sent_tokenize("Er ist 3. Sie ist 4.") == [
+            "Er ist 3 .",
+            "Sie ist 4 .",
+        ]
         assert self.tokenizer.sent_tokenize("Er ist 32. Sie ist 40.") == [
             "Er ist 32 .",
             "Sie ist 40 .",
+        ]
+
+    def test_ordinals_by_rule(self):
+        one = self.tokenizer.sent_tokenize
+        # any number, not only up to 31, after determiner or preposition
+        assert one("Sie feiert ihren 43. Geburtstag.") == ["Sie feiert ihren 43. Geburtstag ."]
+        assert one("Das ist die 100. Ausgabe.") == ["Das ist die 100. Ausgabe ."]
+        # day and month, also without a determiner
+        assert one("Ostern, 5. April 2015, war kalt.") == ["Ostern , 5. April 2015 , war kalt ."]
+        # a lower-case word follows
+        assert one("Er kommt am 3. und am 4. Mai.") == ["Er kommt am 3. und am 4. Mai ."]
+        # issue 8
+        assert one("Mein 1. Hauptfach war doof mein 2. Versuch war etwas besser.") == [
+            "Mein 1. Hauptfach war doof mein 2. Versuch war etwas besser ."
+        ]
+        # an article or a pronoun after the number starts a new sentence
+        assert one("Sie wohnt im 3. Der Lift ist defekt.") == [
+            "Sie wohnt im 3 .",
+            "Der Lift ist defekt .",
         ]
 
     def test_legal_abbreviation_at_sentence_end_is_not_split(self):

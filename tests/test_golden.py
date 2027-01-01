@@ -1,25 +1,17 @@
 """The output on a fixed German text must equal ``tests/data/golden.json``.
 
-The file was written with release 0.4.4. A work package that changes output
-on purpose regenerates it (``python tests/golden.py --write``) and reports
-the differences; every other change must leave it untouched.
+The file was first written with release 0.4.4. A work package that changes
+output on purpose regenerates it (``python tests/golden.py --write``) and
+reports the differences; every other change must leave it untouched.
+
+Since 0.5.0 the sentence splitter does not depend on the installed NLTK
+version (its language settings are fixed in ``textblob_de/_sentences.py``), so
+the file holds for every supported NLTK release.
 """
 
-import nltk
 import pytest
 
 from tests import golden
-
-# The golden file was recorded with NLTK 3.10.4. NLTK 3.9, the newest release
-# for Python 3.8 and 3.9, splits sentences at guillemets (» «) differently, so
-# with it everything that depends on the sentence boundaries differs.
-NLTK_VERSION = tuple(int(n) for n in nltk.__version__.split(".")[:2])
-SENTENCE_DEPENDENT = {"sentences", "lemmas", "noun_phrases", "sentiment", "sentence_sentiments"}
-needs_recorded_nltk = pytest.mark.skipif(
-    NLTK_VERSION < (3, 10),
-    reason=f"golden file recorded with NLTK 3.10; NLTK {nltk.__version__} splits sentences "
-    "differently",
-)
 
 
 @pytest.fixture(scope="module")
@@ -69,8 +61,6 @@ def test_golden_file_covers_the_input(expected):
     ],
 )
 def test_text_output(expected, current, field):
-    if field in SENTENCE_DEPENDENT and NLTK_VERSION < (3, 10):
-        pytest.skip(f"depends on sentence boundaries, which differ with NLTK {nltk.__version__}")
     changed = {
         name: (expected["texts"][name][field], current["texts"][name][field])
         for name in expected["texts"]
@@ -101,7 +91,6 @@ def test_inflection_output(expected, current, function):
     assert current["inflection"][function] == expected["inflection"][function]
 
 
-@needs_recorded_nltk
 def test_no_unexpected_sections(expected, current):
     assert not golden.differences(expected, current)
 

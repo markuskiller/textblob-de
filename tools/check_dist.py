@@ -25,6 +25,7 @@ DIST = ROOT / "dist"
 
 WHEEL_PACKAGE_FILES = {
     "textblob_de/__init__.py",
+    "textblob_de/_sentences.py",
     "textblob_de/base.py",
     "textblob_de/blob.py",
     "textblob_de/classifiers.py",
@@ -37,6 +38,7 @@ WHEEL_PACKAGE_FILES = {
     "textblob_de/taggers.py",
     "textblob_de/tokenizers.py",
     "textblob_de/data/LICENSES.md",
+    "textblob_de/data/de-abbreviations.txt",
     "textblob_de/data/de-sentiment.xml",
     "textblob_de/ext/__init__.py",
     "textblob_de/ext/_pattern/__init__.py",
