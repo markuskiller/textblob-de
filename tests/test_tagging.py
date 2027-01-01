@@ -175,6 +175,11 @@ class TestSentenceBySentence:
         alone = [t for s in sentences for t in pattern_de.parser.find_tags(s.split())]
         assert together == alone
 
+    def test_the_tag_set_is_compared_by_value(self):
+        # A name that was built at run time is not the same object as the constant.
+        name = "".join(["st", "ts"])
+        assert pattern_de.parser.find_tags(["Er", "ist", "da"], tagset=name)[1] == ["ist", "VAFIN"]
+
     def test_words_keep_their_eszett(self):
         assert pattern_de.parser.find_tags(["Er", "weiß", "es", "."])[1] == ["weiß", "VB"]
 
@@ -293,6 +298,12 @@ class TestVerbLemmaWithEszett:
             ("heißt", "heißen"),
             ("schließt", "schließen"),
             ("schloß", "schließen"),
+            ("hieß", "heißen"),
+            ("stieß", "stossen"),  # no diphthong: written as in the table
+            ("beschließt", "beschließen"),
+            ("genießt", "genießen"),
+            ("verläßt", "verlassen"),
+            ("fußt", "fußen"),
             ("grüßt", "grüßen"),
             ("muß", "müssen"),
         ],

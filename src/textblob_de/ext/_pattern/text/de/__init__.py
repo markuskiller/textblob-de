@@ -12,7 +12,6 @@
 ####################################################################################################
 # German linguistical tools using fast regular expressions.
 import os
-import re
 
 try:
     MODULE = os.path.dirname(os.path.realpath(__file__))
@@ -231,22 +230,23 @@ def verb_lemma_eszett(word, lemma):
     """ Returns the lemma of a verb form that is written with "ß".
         textblob-de 0.5.0: the verb table (de-verbs.txt) is written with "ss", so a
         form with "ß" was never found in it and its lemma was guessed by rule
-        (weißt => weeißen). The form is now also looked up with "ss":
-        - weißt => wissen, aß => essen, ließ => lassen (lemma of the table);
-        - heißt => heißen, schloß => schließen ("ß" is put back after "ie" and after
-          a diphthong, where German never writes "ss");
-        - grüßt => grüßen (the guess kept the stem of the word and only differs
-          from the table in ß/ss: the guess stays).
+        (ließ => laßen, heißt => heeißen). The form is now also looked up with "ss":
+        - aß => essen, ließ => lassen, weiß => wissen (the lemma of the table);
+        - heißt => heißen, grüßt => grüßen (the lemma has the stem of the word:
+          it is written with "ß" like the word, not with the "ss" of the table);
+        - hieß => heißen, schloß => schließen (the stem of the lemma ends in "ie" or
+          a diphthong, after which German never writes "ss").
+        The given lemma, the guess, is returned for a form that the table does not have.
     """
     known = verbs.lemma(word.replace(u"ß", "ss"), parse=False)
     if known is None:
         return lemma
-    stem = word.lower()[:word.index(u"ß") + 1]
-    if known == lemma.replace(u"ß", "ss") and lemma.startswith(stem):
-        return lemma
-    return _EI_SS.sub(u"\\1ß", known)
-
-_EI_SS = re.compile(u"(ie|ei|au|eu|äu)ss")
+    stem = word.lower().split(u"ß")[0]
+    if known.startswith(stem + "ss"):
+        return stem + u"ß" + known[len(stem) + 2:]
+    if known.endswith("ssen") and known[-6:-4] in ("ie", "ei", "au", "eu", u"äu"):
+        return known[:-4] + u"ßen"
+    return known
 
 def find_lemmata(tokens):
     """ Annotates the tokens with lemmata for plural nouns and conjugated verbs,
@@ -301,7 +301,7 @@ class Parser(_Parser):
             kwargs.setdefault("map", lambda token, tag: stts2penntreebank(token, tag))
         if kwargs.get("tagset") == UNIVERSAL:
             kwargs.setdefault("map", lambda token, tag: stts2universal(token, tag))
-        if kwargs.get("tagset") is STTS:
+        if kwargs.get("tagset") == STTS:
             kwargs.setdefault("map", lambda token,tag: (token, verb_class(token, tag)))
         # The lexicon uses Swiss spelling: "ss" instead of "ß".
         # We restore the "ß" after parsing.
