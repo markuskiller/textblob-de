@@ -208,14 +208,15 @@ class PatternTokenizer(BaseTokenizer):
 
         """
 
+        protected, mark = protect_ordinals(text)
         sentences = find_sentences(
-            protect_ordinals(text),
+            protected,
             punctuation=kwargs.get("punctuation", PUNCTUATION),
             abbreviations=kwargs.get("abbreviations", ABBREVIATIONS_DE),
             replace=kwargs.get("replace", replacements),
             linebreak=r"\n{2,}",
         )
-        return restore_ordinals(sentences)
+        return restore_ordinals(sentences, mark)
 
     def word_tokenize(self, sentences: str, include_punc: bool = True) -> list[str]:
         #: Do not process empty strings (Issue #3)

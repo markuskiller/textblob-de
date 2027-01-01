@@ -23,7 +23,8 @@ import argparse
 import json
 import os
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -149,35 +150,58 @@ RULES = {
     "R5": ["_R5"],
     "R6": ["_R6_PREVIOUS"],
     "R7": ["_R7_PREVIOUS"],
-    "R8": [],  # the sentence starters, emptied below
+    "R8": [],  # the sentence starters, emptied in rules_switched_off()
 }
 
 
-def installed_splitter(without: list[str] | None = None) -> Splitter:
+def installed_splitter(without_abbreviations: Iterable[str] = ()) -> Splitter:
     """The default tokenizer of the installed version.
 
-    ``without`` switches off rules (``R1``, ``R2``, ``R3``, ``R5``, ``R6``,
-    ``R7``, ``R8``) or removes abbreviations (any other name), to measure
-    what each of them contributes. Only for 0.5.0 and later.
+    ``without_abbreviations`` removes abbreviations from this tokenizer only,
+    to measure what they contribute (0.5.0 and later).
     """
     from textblob_de.tokenizers import NLTKPunktTokenizer
 
     tokenizer = NLTKPunktTokenizer()
-    if without:
-        import re
-
-        from textblob_de import _sentences
-
-        never = re.compile(r"(?!)")
-        for name in without:
-            if name == "R8":
-                _sentences._punkt(tokenizer.sent_tok.abbreviations)._params.sent_starters.clear()
-            elif name in RULES:
-                for pattern in RULES[name]:
-                    setattr(_sentences, pattern, never)
-            else:
-                tokenizer.sent_tok.abbreviations -= {name.lower().rstrip(".")}
+    removed = {name.lower().rstrip(".") for name in without_abbreviations}
+    if removed:
+        tokenizer.sent_tok.abbreviations -= removed
     return tokenizer.sent_tokenize
+
+
+@contextmanager
+def rules_switched_off(names: Iterable[str]) -> Iterator[None]:
+    """Switch rules off (``R1``, ``R2``, ``R3``, ``R5``, ``R6``, ``R7``, ``R8``) inside the block.
+
+    The rules are module-level patterns of ``textblob_de._sentences``, and R8
+    is a word list that each cached Punkt tokenizer copies. Both are put back
+    when the block ends, and the cache is emptied on entry and on exit, so
+    that no splitter made outside the block is affected. Only for 0.5.0 and
+    later.
+    """
+    import re
+
+    from textblob_de import _sentences
+
+    names = list(names)
+    unknown = [name for name in names if name not in RULES]
+    if unknown:
+        raise ValueError(f"unknown rules: {unknown}")
+    patterns = [pattern for name in names for pattern in RULES[name]]
+    saved = {pattern: getattr(_sentences, pattern) for pattern in patterns}
+    starters = _sentences.SENTENCE_STARTERS
+    try:
+        for pattern in patterns:
+            setattr(_sentences, pattern, re.compile(r"(?!)"))
+        if "R8" in names:
+            _sentences.SENTENCE_STARTERS = frozenset()
+        _sentences._punkt.cache_clear()
+        yield
+    finally:
+        for pattern, value in saved.items():
+            setattr(_sentences, pattern, value)
+        _sentences.SENTENCE_STARTERS = starters
+        _sentences._punkt.cache_clear()
 
 
 def report(results: dict[str, dict]) -> str:
@@ -214,10 +238,14 @@ def main(argv: list[str] | None = None) -> int:
         help="comma-separated rules (R1,R2,R3,R5,R6,R7,R8) or abbreviations to switch off",
     )
     args = parser.parse_args(argv)
+    without = [name for name in args.without.split(",") if name]
+    with rules_switched_off(name for name in without if name in RULES):
+        return measure(args, installed_splitter(name for name in without if name not in RULES))
 
+
+def measure(args: argparse.Namespace, split: Splitter) -> int:
     import textblob_de
 
-    split = installed_splitter([name for name in args.without.split(",") if name])
     sets = heldout_sets() if args.heldout else development_sets()
     print(f"textblob-de {textblob_de.__version__}")
     if args.errors:
@@ -242,7 +270,9 @@ def main(argv: list[str] | None = None) -> int:
             values.pop("characters_per_second", None)
         payload = {"version": textblob_de.__version__, "sets": results, "totals": totals}
         Path(args.json).write_text(
-            json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+            json.dumps(payload, indent=1, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+            newline="\n",
         )
     return 0
 
