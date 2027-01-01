@@ -38,7 +38,7 @@ from .tree import SLASH, WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA, AND, OR
 def decode_string(v, encoding="utf-8"):
     """ Returns the given value as a Unicode string (if possible).
     """
-    if isinstance(encoding, (str, bytes)):
+    if isinstance(encoding, str):
         encoding = ((encoding,),) + (("windows-1252",), ("utf-8", "ignore"))
     if isinstance(v, bytes):
         for e in encoding:
@@ -53,7 +53,7 @@ def decode_string(v, encoding="utf-8"):
 def encode_string(v, encoding="utf-8"):
     """ Returns the given value as a Python byte string (if possible).
     """
-    if isinstance(encoding, (str, bytes)):
+    if isinstance(encoding, str):
         encoding = ((encoding,),) + (("windows-1252",), ("utf-8", "ignore"))
     if isinstance(v, str):
         for e in encoding:
@@ -82,7 +82,9 @@ def ngrams(string, n=3, punctuation=PUNCTUATION, continuous=False):
         return [w for w in s if (isinstance(w, Word) and w.string or w) not in punctuation]
     if n <= 0:
         return []
-    if isinstance(string, (str, bytes)):
+    if isinstance(string, bytes):
+        string = decode_string(string)
+    if isinstance(string, str):
         s = [strip_punctuation(s.split(" ")) for s in tokenize(string)]
     if isinstance(string, Sentence):
         s = [strip_punctuation(string)]
@@ -109,7 +111,9 @@ def pprint(string, token=[WORD, POS, CHUNK, PNP], column=4):
     """ Pretty-prints the output of Parser.parse() as a table with outlined columns.
         Alternatively, you can supply a tree.Text or tree.Sentence object.
     """
-    if isinstance(string, (str, bytes)):
+    if isinstance(string, bytes):
+        string = decode_string(string)
+    if isinstance(string, str):
         print("\n\n".join([table(sentence, fill=column) for sentence in Text(string, token)]))
     if isinstance(string, Text):
         print("\n\n".join([table(sentence, fill=column) for sentence in string]))
@@ -216,22 +220,28 @@ def _read(path, encoding="utf-8", comment=";;;"):
         strippping comments and decoding each line to Unicode.
     """
     if path:
+        opened = None
         if isinstance(path, (str, bytes)) and os.path.exists(path):
             # From file path.
-            f = open(path, 'r', encoding='utf-8')
+            f = opened = open(path, 'r', encoding='utf-8')
         elif isinstance(path, (str, bytes)):
             # From string.
             f = path.splitlines()
         else:
             # From file or buffer.
             f = path
-        for i, line in enumerate(f):
-            line = line.strip(codecs.BOM_UTF8) if i == 0 and isinstance(line, bytes) else line
-            line = line.strip()
-            line = decode_utf8(line, encoding)
-            if not line or (comment and line.startswith(comment)):
-                continue
-            yield line
+        try:
+            for i, line in enumerate(f):
+                line = line.strip(codecs.BOM_UTF8) if i == 0 and isinstance(line, bytes) else line
+                line = line.strip()
+                line = decode_utf8(line, encoding)
+                if not line or (comment and line.startswith(comment)):
+                    continue
+                yield line
+        finally:
+            # Close the file this function opened (no ResourceWarning).
+            if opened is not None:
+                opened.close()
     return
 
 class Lexicon(lazydict):
@@ -768,12 +778,15 @@ class Parser(object):
             Optional parameters are passed to
             the tokenizer, tagger, chunker, labeler and lemmatizer.
         """
+        # Byte strings are decoded first (they were text in Python 2).
+        if isinstance(s, bytes):
+            s = decode_string(s, encoding)
         # Tokenizer.
         if tokenize is True:
             s = self.find_tokens(s, **kwargs)
         if isinstance(s, (list, tuple)):
-            s = [isinstance(s, (str, bytes)) and s.split(" ") or s for s in s]
-        if isinstance(s, (str, bytes)):
+            s = [isinstance(s, str) and s.split(" ") or s for s in s]
+        if isinstance(s, str):
             s = [s.split(" ") for s in s.split("\n")]
         # Unicode.
         for i in range(len(s)):
@@ -969,6 +982,9 @@ def find_tokens(string, punctuation=PUNCTUATION, abbreviations=ABBREVIATIONS, re
         Punctuation marks are split from other words. Periods (or ?!) mark the end of a sentence.
         Headings without an ending period are inferred by line breaks.
     """
+    # Byte strings are decoded first (they were text in Python 2).
+    if isinstance(string, bytes):
+        string = decode_string(string)
     # Handle periods separately.
     punctuation = tuple(punctuation.replace(".", ""))
     # Handle replacements (contractions).
@@ -1939,6 +1955,9 @@ class Sentiment(lazydict):
             An optional weight parameter can be given,
             as a function that takes a list of words and returns a weight.
         """
+        # Byte strings are decoded first (they were text in Python 2).
+        if isinstance(s, bytes):
+            s = decode_string(s)
         def avg(assessments, weighted=lambda w: 1):
             s, n = 0, 0
             for words, score in assessments:
@@ -1953,11 +1972,11 @@ class Sentiment(lazydict):
         # A synset id.
         # Sentiment("a-00193480") => horrible => (-0.6, 1.0)   (English WordNet)
         # Sentiment("c_267") => verschrikkelijk => (-0.9, 1.0) (Dutch Cornetto)
-        elif isinstance(s, (str, bytes)) and RE_SYNSET.match(s):
+        elif isinstance(s, str) and RE_SYNSET.match(s):
             a = [(s.synonyms[0],) + self.synset(s.id, pos=s.pos) + (None,)]
         # A string of words.
         # Sentiment("a horrible movie") => (-0.6, 1.0)
-        elif isinstance(s, (str, bytes)):
+        elif isinstance(s, str):
             a = self.assessments(((w.lower(), None) for w in " ".join(self.tokenizer(s)).split()), negation)
         # A pattern.en.Text.
         elif hasattr(s, "sentences"):
@@ -2172,7 +2191,11 @@ _modules = {}
 def _module(language):
     """ Returns the given language module (e.g., "en" => pattern.en).
     """
-    return _modules.setdefault(language, __import__(language, globals(), {}, [], -1))
+    # Only German is bundled with textblob-de; other languages raise ImportError.
+    if language not in _modules:
+        from importlib import import_module
+        _modules[language] = import_module("." + language, __package__)
+    return _modules[language]
 
 def _multilingual(function, *args, **kwargs):
     """ Returns the value from the function with the given name in the given language module.

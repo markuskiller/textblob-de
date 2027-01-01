@@ -1121,7 +1121,9 @@ class Text(list):
             token, language = string.tags, getattr(string, "language", language)
         if string:
             # From a string.
-            if isinstance(string, (str, bytes)):
+            if isinstance(string, bytes):
+                string = string.decode(encoding)
+            if isinstance(string, str):
                 string = string.splitlines()
             # From an iterable (e.g., string.splitlines(), open('parsed.txt')).
             self.extend(Sentence(s, token, language) for s in string)
@@ -1444,7 +1446,7 @@ def parse_string(xml):
         # This information is returned in TokenString.tags,
         # so the format and order of the token tags is retained when exporting/importing as XML.
         format = sentence.get(XML_TOKEN, [WORD, POS, CHUNK, PNP, REL, ANCHOR, LEMMA])
-        format = not isinstance(format, (str, bytes)) and format or format.replace(" ","").split(",")
+        format = not isinstance(format, str) and format or format.replace(" ","").split(",")
         # Traverse all <chunk> and <chink> elements in the sentence.
         # Find the <word> elements inside and create tokens.
         tokens = []
