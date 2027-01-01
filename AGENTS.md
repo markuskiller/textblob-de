@@ -103,16 +103,16 @@ uv run python -W error -m compileall -q -f src/textblob_de/ext
 ## Handbook (docs)
 
 ```
-uv run python docs/build.py                   # into docs/_build/html
+uv run python docs/build.py                   # both editions, into docs/_build/html
 uv run python tools/record_casts.py           # record the examples again
 uv run python tools/record_casts.py --check   # compare the recordings with a fresh run
 ```
 
-Open `docs/_build/html/index.html`. The build treats a warning as an error and checks that the addresses of the old documentation still exist and that every link inside the handbook leads somewhere. Read the Docs runs the same script from `dev` (`.readthedocs.yaml`); the CI job *Docs* runs it too.
+Open `docs/_build/html/index.html`; the German edition is in `docs/_build/html/de/`. The build treats a warning as an error and checks that both editions have the same pages and that the addresses of the old documentation still exist. Read the Docs runs the same script from `dev` (`.readthedocs.yaml`); the CI job *Docs* runs it too.
 
-- Sources: `docs/en`, Markdown (MyST). Configuration: `docs/conf.py`.
+- Sources: `docs/en` and `docs/de`, Markdown (MyST), the same file names in both. One configuration: `docs/conf.py`.
 - **No example is typed by hand.** An example at the Python prompt is a file `docs/examples/NAME.py` (statements only, no comments). `tools/record_casts.py` runs it and stores input and output in `docs/casts.json`; a page shows it with the directive `{cast} NAME` (option `:steps: 2-4` for a part). After a change to an example or to the output of the library, record again and commit `docs/casts.json`.
-- `tests/test_casts.py` runs every example again, on every Python and TextBlob version of the matrix and in Pyodide. `tests/test_docs.py` fails for a code block that is not a recording (the few allowed command lines are listed there) and for a link to a page or heading that does not exist.
+- `tests/test_casts.py` runs every example again, on every Python and TextBlob version of the matrix and in Pyodide. `tests/test_docs.py` fails for a code block that is not a recording (the few allowed command lines are listed there), for a link to a page or heading that does not exist, and for a page or recording that one edition has and the other lacks.
 - The player of the recordings is `docs/_static/handbook.js`; the pages work without it.
 
 ## Package build
