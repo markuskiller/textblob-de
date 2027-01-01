@@ -306,7 +306,24 @@ class Lexicon(lazydict):
 
     def load(self):
         # Arnold NNP x
-        dict.update(self, (x.split(" ")[:2] for x in _read(self._path)))
+        # textblob-de 0.5.0: the tags after the first are kept aside, see tags().
+        first, more = {}, {}
+        for x in _read(self._path):
+            x = x.split(" ")
+            first[x[0]] = x[1]
+            if len(x) > 2:
+                more[x[0]] = tuple(tag for tag in x[1:] if tag)
+        self._more = more
+        dict.update(self, first)
+
+    def tags(self, word):
+        """ Returns the tags that the lexicon lists for the word (the first is the
+            most frequent one), or None for a word that is not in the lexicon.
+        """
+        self._ensure()
+        if not dict.__contains__(self, word):
+            return None
+        return self._more.get(word) or (dict.__getitem__(self, word),)
 
 #--- FREQUENCY -------------------------------------------------------------------------------------
 
@@ -544,17 +561,26 @@ class Context(lazylist):
         # ["VBD", "VB", "PREVTAG", "TO"]
         list.extend(self, (x.split() for x in _read(self._path)))
 
-    def apply(self, tokens):
+    def apply(self, tokens, listed=None):
         """ Applies contextual rules to the given list of tokens,
             where each token is a [word, tag] list.
+            textblob-de 0.5.0: listed, if given, has for each token the tags that the
+            lexicon lists for the word, or None for an unknown word. A rule then changes
+            the tag of a known word only to one of these tags. This is the condition of
+            Brill's tagger, which the rules were written for: "change X to Y in this
+            context, if the word is unknown or can be Y".
         """
         o = [("STAART", "STAART")] * 3 # Empty delimiters for look ahead/back.
         t = o + tokens + o
+        if listed is not None:
+            listed = [None] * 3 + list(listed) + [None] * 3
         for i, token in enumerate(t):
             for r in self:
                 if token[1] == "STAART":
                     continue
                 if token[1] != r[0] and r[0] != "*":
+                    continue
+                if listed is not None and listed[i] is not None and r[1] not in listed[i]:
                     continue
                 cmd, x, y = r[2], r[3], r[4] if len(r) > 4 else ""
                 cmd = cmd.lower()
@@ -791,7 +817,8 @@ class Parser(object):
                    entities = kwargs.get(  "entities", self.entities),
                    language = kwargs.get(  "language", self.language),
                     default = kwargs.get(   "default", self.default),
-                        map = kwargs.get(       "map", None))
+                        map = kwargs.get(       "map", None),
+                    lexical = kwargs.get(   "lexical", False))
 
     def find_chunks(self, tokens, **kwargs):
         """ Annotates the given list of tokens with chunk tags.
@@ -1126,7 +1153,7 @@ def _suffix_rules(token, tag="NN"):
         tag = "VBP"
     return [token, tag]
 
-def find_tags(tokens, lexicon={}, model=None, morphology=None, context=None, entities=None, default=("NN", "NNP", "CD"), language="en", map=None, **kwargs):
+def find_tags(tokens, lexicon={}, model=None, morphology=None, context=None, entities=None, default=("NN", "NNP", "CD"), language="en", map=None, lexical=False, **kwargs):
     """ Returns a list of [token, tag]-items for the given list of tokens:
         ["The", "cat", "purs"] => [["The", "DT"], ["cat", "NN"], ["purs", "VB"]]
         Words are tagged using the given lexicon of (word, tag)-items.
@@ -1137,11 +1164,18 @@ def find_tags(tokens, lexicon={}, model=None, morphology=None, context=None, ent
         All words are improved with contextual rules.
         If a model is given, uses model for unknown words instead of morphology and context.
         If map is a function, it is applied to each (token, tag) after applying all rules.
+        With lexical=True, a contextual rule changes the tag of a known word only to a tag
+        that the lexicon lists for it (textblob-de 0.5.0, see Context.apply()).
     """
     tagged = []
     # Tag known words.
     for i, token in enumerate(tokens):
         tagged.append([token, lexicon.get(token, i == 0 and lexicon.get(token.lower()) or None)])
+    listed = None
+    if lexical and hasattr(lexicon, "tags"):
+        # The same look-up as above: the first word also in lower case.
+        listed = [lexicon.tags(token) or (i == 0 and lexicon.tags(token.lower()) or None)
+                  for i, token in enumerate(tokens)]
     # Tag unknown words.
     for i, (token, tag) in enumerate(tagged):
         prev, next = (None, None), (None, None)
@@ -1170,7 +1204,7 @@ def find_tags(tokens, lexicon={}, model=None, morphology=None, context=None, ent
                 tagged[i] = [token, default[0]]
     # Tag words by context.
     if context is not None and model is None:
-        tagged = context.apply(tagged)
+        tagged = context.apply(tagged, listed) if listed is not None else context.apply(tagged)
     # Tag named entities.
     if entities is not None:
         tagged = entities.apply(tagged)

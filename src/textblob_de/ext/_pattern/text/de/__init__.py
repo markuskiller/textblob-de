@@ -305,6 +305,8 @@ class Parser(_Parser):
             kwargs.setdefault("map", lambda token,tag: (token, verb_class(token, tag)))
         # The lexicon uses Swiss spelling: "ss" instead of "ß".
         # We restore the "ß" after parsing.
+        # textblob-de 0.5.0: the contextual rules respect the tags of the lexicon.
+        kwargs.setdefault("lexical", True)
         tokens_ss = [t.replace(u"ß", "ss") for t in tokens]
         # textblob-de 0.5.0: a list that holds several sentences is tagged sentence
         # by sentence. The first word of each sentence is then also looked up in lower
