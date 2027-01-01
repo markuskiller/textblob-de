@@ -112,6 +112,22 @@ def test_submodules_are_attributes_of_the_package():
     )
 
 
+def test_an_error_inside_a_dependency_is_not_reported_as_a_missing_name(monkeypatch):
+    """Seen in Pyodide 0.27: NLTK failed with an AttributeError while it was imported, and
+    ``from textblob_de import TextBlobDE`` said "cannot import name 'TextBlobDE'"."""
+
+    def broken(module):
+        raise AttributeError("module 'http.client' has no attribute 'HTTPSConnection'")
+
+    monkeypatch.setattr(textblob_de, "import_module", broken)
+    monkeypatch.delitem(vars(textblob_de), "TextBlobDE", raising=False)
+    monkeypatch.delitem(vars(textblob_de), "blob", raising=False)
+    with pytest.raises(ImportError, match="cannot import textblob_de.blob: module 'http.client'"):
+        textblob_de.TextBlobDE  # noqa: B018
+    with pytest.raises(ImportError, match="cannot import textblob_de.blob: module 'http.client'"):
+        textblob_de.blob  # noqa: B018
+
+
 def test_unknown_attribute():
     with pytest.raises(AttributeError, match="has no attribute 'nothing'"):
         textblob_de.nothing  # noqa: B018
